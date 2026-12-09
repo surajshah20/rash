@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
@@ -31,33 +31,68 @@ export const CaseStudyPage: React.FC = () => {
         </button>
 
         <div className="mb-8">
-          <span
-            className="font-mono-label text-xs uppercase block mb-2"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
-          >
-            {isDevMode ? `// case_study.${project.slug}` : `Case Study ${project.id}`}
-          </span>
+          <div className="flex flex-wrap items-center gap-3 mb-3">
+            <span
+              className="font-mono-label text-xs uppercase"
+              style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            >
+              {isDevMode ? `// case_study.${project.slug}` : `Case Study ${project.id}`}
+            </span>
+            <span
+              className="rounded-full px-3 py-0.5 text-xs font-semibold"
+              style={{
+                backgroundColor: project.isConcept ? 'var(--bg-elevated)' : 'var(--color-lime)',
+                color: project.isConcept ? 'var(--fg)' : 'var(--color-ink)',
+              }}
+            >
+              {project.isConcept ? 'Concept' : 'Real Case Study'}
+            </span>
+          </div>
           <SplitText
             text={project.title}
             as="h1"
             className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight"
             triggerOnScroll={false}
           />
-          <p className="mt-4 text-lg sm:text-2xl max-w-3xl" style={{ color: 'var(--fg-muted)' }}>
-            {project.summary}
-          </p>
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <p className="text-lg sm:text-2xl max-w-3xl" style={{ color: 'var(--fg-muted)' }}>
+              {project.summary}
+            </p>
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="pointer"
+                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shrink-0"
+                style={{ backgroundColor: 'var(--color-lime)', color: 'var(--color-ink)' }}
+              >
+                Visit Live Site
+                <ExternalLink size={15} />
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Hero Visual */}
         <div
-          className="relative w-full h-[300px] sm:h-[460px] lg:h-[540px] rounded-[24px] border mb-10 overflow-hidden"
+          className="relative w-full h-[300px] sm:h-[460px] lg:h-[540px] rounded-[24px] border mb-6 overflow-hidden"
           style={{ borderColor: 'var(--border)' }}
         >
           <ProjectArtwork slug={project.slug} />
-          <span className="absolute bottom-6 left-6 font-mono-label text-xs uppercase px-3 py-1.5 rounded-full bg-[#0B0B0A]/80 text-[#F4F3EE]">
-            Custom CSS/SVG Artwork — {project.title}
-          </span>
         </div>
+
+        {project.requiredAssets && project.requiredAssets.length > 0 && (
+          <div
+            className="rounded-2xl border p-4 mb-10 text-xs"
+            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border)' }}
+          >
+            <strong className="uppercase tracking-wider block mb-1">
+              Placeholder Frame — Needed in /public/work/{project.slug}/:
+            </strong>
+            <span style={{ color: 'var(--fg-muted)' }}>{project.requiredAssets.join(' · ')}</span>
+          </div>
+        )}
 
         {/* Meta Row */}
         <div

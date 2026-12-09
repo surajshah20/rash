@@ -2,7 +2,11 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger);
+try {
+  gsap.registerPlugin(ScrollTrigger);
+} catch (err) {
+  console.warn('[RASH] Failed to register GSAP ScrollTrigger:', err);
+}
 
 let lenisInstance: Lenis | null = null;
 let tickerCallback: ((time: number) => void) | null = null;
@@ -18,29 +22,44 @@ export function isTouchDevice(): boolean {
 }
 
 export function initLenis(): Lenis | null {
-  if (typeof window === 'undefined' || prefersReducedMotion()) {
+  if (typeof window === 'undefined') return null;
+
+  // Under prefers-reduced-motion, skip smooth-scroll hijacking but keep gentle CSS/GSAP fades
+  if (prefersReducedMotion()) {
     return null;
   }
 
   if (lenisInstance) return lenisInstance;
 
-  const lenis = new Lenis({
-    duration: 1.1,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-    touchMultiplier: 1.5,
-  });
+  try {
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4,
+    });
 
-  lenis.on('scroll', ScrollTrigger.update);
+    lenis.on('scroll', ScrollTrigger.update);
 
-  tickerCallback = (time: number) => {
-    lenis.raf(time * 1000);
-  };
-  gsap.ticker.add(tickerCallback);
-  gsap.ticker.lagSmoothing(0);
+    tickerCallback = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tickerCallback);
+    gsap.ticker.lagSmoothing(0);
 
-  lenisInstance = lenis;
-  return lenis;
+    lenisInstance = lenis;
+
+    // Refresh ScrollTrigger once fonts and full page assets settle
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+    window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+
+    return lenis;
+  } catch (err) {
+    console.warn('[RASH] Lenis initialization failed, falling back to native scroll:', err);
+    return null;
+  }
 }
 
 export function getLenis(): Lenis | null {
@@ -48,8 +67,8 @@ export function getLenis(): Lenis | null {
 }
 
 export function scrollToTop(): void {
-  if (lenisInstance) {
-    lenisInstance.scrollTo(0, { immediate: prefersReducedMotion() });
+  if (lenisInstance && !prefersReducedMotion()) {
+    lenisInstance.scrollTo(0);
   } else {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }

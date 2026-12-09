@@ -21,11 +21,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   const browserMockRef = useRef<HTMLDivElement>(null);
   const phoneMockRef = useRef<HTMLDivElement>(null);
 
-  // Entrance animation for wordmark + horizontal info row
+  // Entrance animation (gentle fade even under prefers-reduced-motion)
   useEffect(() => {
     if (!ready) return;
     if (prefersReducedMotion()) {
-      gsap.set([wordmarkRef.current, metaRowRef.current], { opacity: 1, y: 0 });
+      gsap.fromTo(
+        [wordmarkRef.current, metaRowRef.current],
+        { opacity: 0 },
+        { opacity: 1, duration: 0.35, stagger: 0.08, ease: 'power1.out' }
+      );
       return;
     }
 
@@ -45,7 +49,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     return () => ctx.revert();
   }, [ready]);
 
-  // Scroll-linked parallax: mockups start below first viewport, rise to overlap bottom of wordmark, then settle
+  // Scroll-linked parallax: mockups start below first viewport, rise to overlap bottom of wordmark
   useEffect(() => {
     const stage = mockupsStageRef.current;
     const section = sectionRef.current;
@@ -97,11 +101,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     return () => section.removeEventListener('mousemove', onMove);
   }, []);
 
+  // Custom GSAP interaction #1: Elastic glyph-kick on hover/click of R-A-S-H letters
+  const kickGlyph = (e: React.SyntheticEvent<SVGTSpanElement>, flashLime = false) => {
+    if (prefersReducedMotion()) return;
+    const el = e.currentTarget;
+    gsap.killTweensOf(el);
+    gsap.fromTo(
+      el,
+      { y: flashLime ? -14 : -8, fill: flashLime ? '#C8E01C' : 'currentColor' },
+      {
+        y: 0,
+        fill: 'currentColor',
+        duration: 0.65,
+        ease: 'elastic.out(1, 0.4)',
+      }
+    );
+  };
+
   return (
     <section ref={sectionRef} className="relative z-10 overflow-x-clip">
-      {/* First Viewport: Top Meta + Edge-to-Edge Wordmark + Single Horizontal Row */}
+      {/* First Viewport: Top Meta + Edge-to-Edge Interactive Wordmark + Single Horizontal Row */}
       <div className="min-h-[100svh] pt-24 sm:pt-28 pb-8 flex flex-col justify-between">
-        {/* Top Meta Bar */}
         <div className="container-rash flex items-center justify-between text-[11px] sm:text-xs font-mono-label uppercase">
           <span style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}>
             {isDevMode ? 'const studio = "RASH"; // v2.6' : studioData.brand.domain}
@@ -109,13 +129,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           <span style={{ color: 'var(--fg-muted)' }}>{studioData.brand.location}</span>
         </div>
 
-        {/* Full-Width Edge-to-Edge Wordmark + Horizontal Row Directly Underneath */}
         <div className="my-auto py-4 sm:py-6">
           <div ref={wordmarkRef} className="container-rash">
             <h1 className="sr-only">{studioData.brand.name}</h1>
             <svg
               viewBox="0 0 1000 250"
-              className="w-full h-auto block select-none"
+              className="w-full h-auto block select-none overflow-visible"
               style={{ color: 'var(--fg)' }}
               role="img"
               aria-label="RASH"
@@ -132,18 +151,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
                 fontSize="318"
                 letterSpacing="-18"
               >
-                RASH
+                {['R', 'A', 'S', 'H'].map((char) => (
+                  <tspan
+                    key={char}
+                    onMouseEnter={(e) => kickGlyph(e, true)}
+                    onClick={(e) => kickGlyph(e, true)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {char}
+                  </tspan>
+                ))}
               </text>
             </svg>
           </div>
 
-          {/* Single Horizontal Row Directly Under Wordmark */}
           <div
             ref={metaRowRef}
             className="container-rash mt-5 sm:mt-7 pt-5 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6"
             style={{ borderColor: 'var(--border)' }}
           >
-            {/* Tagline */}
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
               <p className="text-base sm:text-lg font-semibold tracking-tight">
                 {studioData.brand.descriptor}
@@ -156,15 +182,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
               </p>
             </div>
 
-            {/* Booking Label */}
-            <span
-              className="font-mono-label text-[11px] sm:text-xs uppercase"
-              style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
-            >
-              {isDevMode ? '// status: booking_q2_q3' : studioData.brand.availability}
+            <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--fg-muted)' }}>
+              {studioData.brand.availability}
             </span>
 
-            {/* Two CTA Buttons */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <Magnet padding={28} magnetStrength={3.5}>
                 <button
@@ -194,7 +215,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           </div>
         </div>
 
-        {/* Subtle Bottom Scroll Cue */}
         <div
           className="container-rash flex items-center justify-between text-[11px] font-mono-label uppercase"
           style={{ color: 'var(--fg-subtle)' }}
@@ -207,9 +227,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
       {/* Below First Viewport: Floating Device Mockups Rising on Scroll */}
       <div
         ref={mockupsStageRef}
-        className="container-rash pt-6 pb-12 sm:pb-20 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8"
+        className="container-rash pt-6 pb-8 sm:pb-14 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8"
       >
-        {/* Browser Window */}
         <div
           ref={browserMockRef}
           className="relative w-full max-w-[540px] rounded-[24px] border overflow-hidden shadow-2xl"
@@ -257,7 +276,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           </div>
         </div>
 
-        {/* Phone Mockup — positioned cleanly beside browser card so 01 / 04 is never covered */}
         <div
           ref={phoneMockRef}
           className="flex flex-col w-[180px] sm:w-[196px] shrink-0 rounded-[24px] border overflow-hidden shadow-2xl sm:mt-12"

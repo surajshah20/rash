@@ -36,7 +36,19 @@ export const SplitText: React.FC<SplitTextProps> = ({
     if (!pieces.length) return;
 
     if (prefersReducedMotion()) {
-      gsap.set(pieces, { opacity: 1, y: 0 });
+      gsap.fromTo(
+        pieces,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 0.35,
+          stagger: 0.015,
+          ease: 'power1.out',
+          scrollTrigger: triggerOnScroll
+            ? { trigger: el, start: 'top 90%', once: true }
+            : undefined,
+        }
+      );
       return;
     }
 

@@ -64,7 +64,7 @@ export const ProcessSection: React.FC = () => {
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className="font-mono-label text-xs px-2.5 py-1 rounded-full font-semibold transition-colors"
+                    className="text-xs px-2.5 py-1 rounded-full font-semibold transition-colors"
                     style={{
                       backgroundColor: isLit ? 'var(--color-lime)' : 'var(--bg-elevated)',
                       color: isLit ? 'var(--color-ink)' : 'var(--fg-muted)',
@@ -72,11 +72,6 @@ export const ProcessSection: React.FC = () => {
                   >
                     {step.number}
                   </span>
-                  {isDevMode && (
-                    <span className="font-mono-label text-[11px]" style={{ color: 'var(--fg-subtle)' }}>
-                      {step.codeLabel}
-                    </span>
-                  )}
                 </div>
 
                 <div className="mt-8">

@@ -13,40 +13,57 @@ const iconMap: Record<ServiceItem['icon'], React.ReactNode> = {
   box: <Box size={20} strokeWidth={1.75} />,
 };
 
+/**
+ * Custom GSAP interaction #2: Sticky Stacking Services Deck.
+ * Each card pins and scales back subtly as the next card rises over it.
+ */
 export const ServicesSection: React.FC = () => {
   const { isDevMode } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el) return;
 
     const cards = el.querySelectorAll<HTMLElement>('[data-service-card]');
-    const ctx = gsap.context(() => {
+    if (!cards.length) return;
+
+    if (prefersReducedMotion()) {
       gsap.fromTo(
         cards,
-        { y: 40, opacity: 0, rotate: -1.5 },
+        { opacity: 0 },
         {
-          y: 0,
           opacity: 1,
-          rotate: 0,
-          duration: 0.65,
-          stagger: 0.09,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 80%',
-            once: true,
-          },
+          duration: 0.35,
+          stagger: 0.06,
+          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
         }
       );
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      cards.forEach((card, idx) => {
+        if (idx === cards.length - 1) return;
+        gsap.to(card, {
+          scale: 0.94,
+          opacity: 0.72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: cards[idx + 1],
+            start: 'top 72%',
+            end: 'top 25%',
+            scrub: 0.5,
+          },
+        });
+      });
     }, containerRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="services" className="relative z-10 py-20 sm:py-32">
+    <section id="services" className="relative z-10 -mt-8 py-20 sm:py-32">
       <div className="container-rash">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -67,15 +84,16 @@ export const ServicesSection: React.FC = () => {
           </p>
         </div>
 
-        <div ref={containerRef} className="flex flex-col gap-4">
-          {studioData.services.map((service) => (
+        <div ref={containerRef} className="flex flex-col gap-5 pb-10">
+          {studioData.services.map((service, idx) => (
             <div
               key={service.id}
               data-service-card
-              className="group rounded-[24px] border p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1"
+              className="group md:sticky rounded-[24px] border p-6 sm:p-9 shadow-lg will-change-transform"
               style={{
+                top: `${96 + idx * 18}px`,
                 backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--border)',
+                borderColor: 'var(--border-strong)',
               }}
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -87,10 +105,7 @@ export const ServicesSection: React.FC = () => {
                     {iconMap[service.icon]}
                   </div>
                   <div>
-                    <span
-                      className="font-mono-label text-[11px] block"
-                      style={{ color: 'var(--fg-muted)' }}
-                    >
+                    <span className="text-xs font-medium block" style={{ color: 'var(--fg-muted)' }}>
                       {service.number}
                     </span>
                     <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
@@ -110,7 +125,7 @@ export const ServicesSection: React.FC = () => {
                   {service.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border px-3 py-1 text-xs font-mono-label"
+                      className="rounded-full border px-3 py-1 text-xs"
                       style={{ borderColor: 'var(--border)' }}
                     >
                       {tag}

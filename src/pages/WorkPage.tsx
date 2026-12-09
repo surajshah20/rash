@@ -88,8 +88,14 @@ export const WorkPage: React.FC = () => {
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                  <span className="rounded-full bg-[#0B0B0A]/75 text-[#F4F3EE] px-3 py-1 text-[11px] font-mono-label">
-                    {project.id}
+                  <span
+                    className="rounded-full px-3 py-1 text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: project.isConcept ? 'rgba(11,11,10,0.78)' : 'var(--color-lime)',
+                      color: project.isConcept ? '#F4F3EE' : 'var(--color-ink)',
+                    }}
+                  >
+                    {project.isConcept ? 'Concept' : 'Real Case Study'}
                   </span>
                   <span className="rounded-full bg-[#F4F3EE]/90 text-[#0B0B0A] px-3 py-1 text-[11px] font-mono-label">
                     {project.year}

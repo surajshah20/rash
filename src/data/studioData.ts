@@ -3,10 +3,12 @@ export interface ProjectItem {
   id: string;
   title: string;
   year: string;
+  isConcept: boolean;
   categories: string[];
   summary: string;
-  gradient: string;
-  accent: string;
+  liveUrl?: string;
+  outcome: string;
+  requiredAssets?: string[];
   client: string;
   role: string;
   timeline: string;
@@ -31,15 +33,6 @@ export interface ProcessStep {
   number: string;
   title: string;
   description: string;
-  codeLabel: string;
-}
-
-export interface ClientItem {
-  name: string;
-  sector: string;
-  year: string;
-  gradient: string;
-  previewLabel: string;
 }
 
 export interface FaqItem {
@@ -73,35 +66,41 @@ export const studioData = {
   },
   projects: [
     {
-      slug: 'kuro-audio',
+      slug: 'blushbook',
       id: '01',
-      title: 'Kuro Audio',
+      title: 'Blushbook',
       year: '2026',
-      categories: ['Brand Identity', 'Web Development', 'Motion'],
+      isConcept: false,
+      categories: ['Brand Identity', 'UI/UX Design', 'Web App'],
       summary:
-        'A tactile flagship storefront and spatial sound playground for an independent studio monitor maker.',
-      gradient:
-        'radial-gradient(circle at 22% 25%, #C8E01C 0%, rgba(14,59,42,0.92) 45%, #0B0B0A 100%)',
-      accent: '#C8E01C',
-      client: 'Kuro Acoustics (Placeholder)',
-      role: 'Brand, UI/UX, WebGL + Storefront',
+        'A warm, editorial beauty & booking platform designed and engineered end-to-end—from visual identity to live scheduling.',
+      liveUrl: 'https://blushbook.app',
+      outcome:
+        'Unified booking, artist portfolios, and checkout into one fast web app—cutting booking drop-off and launching on schedule.',
+      requiredAssets: [
+        '/public/work/blushbook/hero.webp (1600x1000 flagship screen)',
+        '/public/work/blushbook/mobile.webp (mobile booking flow)',
+        '/public/work/blushbook/detail.webp (artist profile / calendar view)',
+      ],
+      client: 'Blushbook',
+      role: 'Brand Identity, Product Design & Full-Stack Frontend',
       timeline: '8 Weeks',
-      deliverables: ['Visual Identity', 'Design System', 'Custom Storefront', 'Interactive Spec Sheet'],
+      deliverables: ['Visual Identity', 'Design System', 'Booking Web App', 'Mobile Flow'],
       blocks: [
         {
           label: '01 / Context',
-          heading: 'Making precision acoustics feel physical in a browser.',
-          body: 'Placeholder case study copy: Kuro needed a launch site that felt as calibrated as their studio monitors. We paired brutalist typographic grids with responsive audio-reactive micro-motion.',
+          heading: 'Making beauty discovery and booking feel effortless.',
+          body: 'Blushbook needed a cohesive brand and a fast, mobile-first booking experience that felt editorial rather than transactional.',
         },
         {
           label: '02 / Execution',
-          heading: 'One shared token system from Figma to TypeScript.',
-          body: 'Placeholder execution copy: Instead of translating static specs, we built interactive frequency curves and zero-layout-shift product configurators directly in React and GSAP.',
+          heading: 'One shared token system from identity to production React.',
+          body: 'We crafted a warm editorial palette, custom UI components, and a streamlined 3-step booking flow built directly in TypeScript.',
         },
         {
           label: '03 / Outcome',
-          heading: 'First batch sold out in 48 hours with 98 Lighthouse performance.',
-          body: 'Placeholder outcome copy: Clean architecture, preloaded display type, and instant page transitions kept bounce rates low and conversion high across mobile and desktop.',
+          heading: 'Shipped end-to-end under one roof.',
+          body: 'Unified booking, artist portfolios, and checkout into one fast web app—cutting booking drop-off and launching on schedule.',
         },
       ],
     },
@@ -110,31 +109,30 @@ export const studioData = {
       id: '02',
       title: 'Solis Grid',
       year: '2025',
+      isConcept: true,
       categories: ['UI/UX Design', 'Product Engineering'],
       summary:
-        'Real-time microgrid telemetry and operator dashboard built for clarity under pressure.',
-      gradient:
-        'linear-gradient(135deg, #0E3B2A 0%, #1B5E43 45%, #C8E01C 100%)',
-      accent: '#0E3B2A',
-      client: 'Solis Energy Labs (Placeholder)',
+        'Concept: Real-time microgrid telemetry and operator dashboard built for clarity under pressure.',
+      outcome: 'Concept exploration for high-contrast control-room telemetry.',
+      client: 'Concept Study',
       role: 'Product Design & Frontend Architecture',
-      timeline: '12 Weeks',
-      deliverables: ['Operator UI', 'Component Library', 'Live Telemetry Views', 'Design Tokens'],
+      timeline: 'Concept',
+      deliverables: ['Operator UI', 'Component Library', 'Live Telemetry Views'],
       blocks: [
         {
           label: '01 / Context',
           heading: 'Replacing legacy spreadsheets with sub-second grid visibility.',
-          body: 'Placeholder case study copy: Energy operators were juggling five disconnected tools. We consolidated load balancing, alerts, and forecasting into one calm interface.',
+          body: 'Concept study exploring how energy operators can monitor load balancing, alerts, and forecasting in one calm interface.',
         },
         {
           label: '02 / Execution',
           heading: 'High-contrast dark & light modes tuned for control rooms.',
-          body: 'Placeholder execution copy: Every data point uses tabular monospace numerals, accessible AA contrast, and keyboard-first navigation.',
+          body: 'Tabular monospace numerals, accessible AA contrast, and keyboard-first navigation.',
         },
         {
           label: '03 / Outcome',
-          heading: '40% faster incident triage across pilot sites.',
-          body: 'Placeholder outcome copy: Field engineers adopted the new console in week one with zero training manuals required.',
+          heading: 'Interactive telemetry prototype.',
+          body: 'Demonstrates RASH’s approach to dense data visualization and responsive system design.',
         },
       ],
     },
@@ -143,31 +141,30 @@ export const studioData = {
       id: '03',
       title: 'Mono Press',
       year: '2025',
-      categories: ['Brand Identity', 'UI/UX Design', 'Web Development'],
+      isConcept: true,
+      categories: ['Brand Identity', 'Web Development'],
       summary:
-        'Editorial publishing platform and kinetic type specimen for an independent architecture imprint.',
-      gradient:
-        'conic-gradient(from 140deg at 60% 45%, #0B0B0A 0deg, #2D2D29 120deg, #C8E01C 240deg, #F4F3EE 360deg)',
-      accent: '#C8E01C',
-      client: 'Mono Architectural Press (Placeholder)',
+        'Concept: Editorial publishing platform and kinetic type specimen for an independent architecture imprint.',
+      outcome: 'Concept exploration for longform digital monographs.',
+      client: 'Concept Study',
       role: 'Art Direction & Editorial Platform',
-      timeline: '6 Weeks',
-      deliverables: ['Editorial System', 'Custom Reader', 'Type Specimens', 'CMS Integration'],
+      timeline: 'Concept',
+      deliverables: ['Editorial System', 'Custom Reader', 'Type Specimens'],
       blocks: [
         {
           label: '01 / Context',
           heading: 'Bringing print-grade pacing to longform digital essays.',
-          body: 'Placeholder case study copy: Mono wanted their online monographs to feel as considered as their sewn-spine books.',
+          body: 'Concept study translating sewn-spine architectural monographs into a fluid web reading experience.',
         },
         {
           label: '02 / Execution',
           heading: 'Fluid clamp() typography and frictionless footnote drawers.',
-          body: 'Placeholder execution copy: We engineered a responsive 12-column editorial grid with subtle scroll choreography that never interrupts reading.',
+          body: 'A 12-column editorial grid with subtle scroll choreography that never interrupts reading.',
         },
         {
           label: '03 / Outcome',
-          heading: 'Average reading session tripled post-launch.',
-          body: 'Placeholder outcome copy: Readers stayed longer and explored deeper into the archive thanks to fast client-side routing.',
+          heading: 'Typographic specimen & reader system.',
+          body: 'Demonstrates RASH’s editorial typography and layout craft.',
         },
       ],
     },
@@ -176,31 +173,30 @@ export const studioData = {
       id: '04',
       title: 'Veloce OS',
       year: '2026',
-      categories: ['Product Engineering', 'Motion', 'UI/UX Design'],
+      isConcept: true,
+      categories: ['Product Engineering', 'Motion'],
       summary:
-        'Developer-first workflow canvas and interactive launch microsite for a local-first AI runtime.',
-      gradient:
-        'radial-gradient(circle at 78% 30%, #C8E01C 0%, #242420 42%, #0B0B0A 100%)',
-      accent: '#C8E01C',
-      client: 'Veloce Systems (Placeholder)',
+        'Concept: Developer-first workflow canvas and interactive launch microsite for a local-first AI runtime.',
+      outcome: 'Concept exploration for developer tool storytelling.',
+      client: 'Concept Study',
       role: 'Launch Site & Interactive Product Demo',
-      timeline: '7 Weeks',
-      deliverables: ['Launch Narrative', 'Interactive Sandbox', 'Motion System', 'Docs Theme'],
+      timeline: 'Concept',
+      deliverables: ['Launch Narrative', 'Interactive Sandbox', 'Motion System'],
       blocks: [
         {
           label: '01 / Context',
           heading: 'Explaining a complex developer runtime in ten seconds flat.',
-          body: 'Placeholder case study copy: Veloce needed engineers to feel the speed of their runtime before installing a single CLI package.',
+          body: 'Concept study showing how interactive node diagrams can replace walls of marketing copy.',
         },
         {
           label: '02 / Execution',
           heading: 'Dual-mode aesthetic that speaks to both founders and engineers.',
-          body: 'Placeholder execution copy: Crisp diagrams, tactile magnetic controls, and live latency counters turned technical specs into a memorable launch.',
+          body: 'Crisp diagrams, tactile magnetic controls, and live latency indicators.',
         },
         {
           label: '03 / Outcome',
-          heading: '18,000+ waitlist signups in launch week.',
-          body: 'Placeholder outcome copy: Organic shares across developer communities drove record signups with zero paid spend.',
+          heading: 'Interactive launch microsite concept.',
+          body: 'Demonstrates RASH’s motion and developer-product engineering.',
         },
       ],
     },
@@ -257,78 +253,37 @@ export const studioData = {
       number: '01',
       title: 'Discover',
       description: 'Audit the product, sharpen the positioning, and cut everything unnecessary.',
-      codeLabel: 'step_01.discover()',
     },
     {
       number: '02',
       title: 'Design',
       description: 'Type, grid, motion studies, and interactive prototypes tested in real browsers.',
-      codeLabel: 'step_02.design()',
     },
     {
       number: '03',
       title: 'Build',
       description: 'Clean TypeScript, GSAP choreography, and accessible markup under one roof.',
-      codeLabel: 'step_03.build()',
     },
     {
       number: '04',
       title: 'Launch',
       description: 'Performance pass, SEO, analytics, and a smooth handoff—or ongoing sprint support.',
-      codeLabel: 'step_04.launch()',
     },
   ] as ProcessStep[],
-  clients: [
-    {
-      name: 'Kuro Acoustics',
-      sector: 'Hardware & Sound',
+  collaborations: {
+    codeLabel: '// 05 collaborations',
+    featured: {
+      name: 'Blushbook',
       year: '2026',
-      gradient: 'linear-gradient(135deg, #0B0B0A 0%, #0E3B2A 60%, #C8E01C 100%)',
-      previewLabel: '01 / Flagship Storefront',
+      scope: 'Brand Identity · Product Design · Web App',
+      note: 'Designed and shipped end-to-end under one roof.',
+      slug: 'blushbook',
     },
-    {
-      name: 'Solis Energy Labs',
-      sector: 'Climate Tech',
-      year: '2025',
-      gradient: 'linear-gradient(135deg, #0E3B2A 0%, #C8E01C 100%)',
-      previewLabel: '02 / Telemetry Console',
+    openSlot: {
+      title: 'Your brand here',
+      subtitle: 'Booking 2–3 studio partnerships for Q2–Q3. Direct senior execution, zero handoff.',
+      cta: 'Start a conversation',
     },
-    {
-      name: 'Mono Architectural Press',
-      sector: 'Publishing',
-      year: '2025',
-      gradient: 'linear-gradient(135deg, #272724 0%, #F4F3EE 55%, #C8E01C 100%)',
-      previewLabel: '03 / Digital Monograph',
-    },
-    {
-      name: 'Veloce Systems',
-      sector: 'Developer Tools',
-      year: '2026',
-      gradient: 'radial-gradient(circle at 30% 30%, #C8E01C 0%, #0B0B0A 75%)',
-      previewLabel: '04 / Runtime Launch',
-    },
-    {
-      name: 'Atelier Nord (Placeholder)',
-      sector: 'Industrial Design',
-      year: '2025',
-      gradient: 'linear-gradient(160deg, #1E1E1B 0%, #4E5438 60%, #C8E01C 100%)',
-      previewLabel: '05 / Archive & Index',
-    },
-    {
-      name: 'Pulse Bio (Placeholder)',
-      sector: 'Biotech',
-      year: '2024',
-      gradient: 'linear-gradient(135deg, #0B0B0A 0%, #1C4D3B 55%, #8CA814 100%)',
-      previewLabel: '06 / Brand + Web',
-    },
-  ] as ClientItem[],
-  testimonial: {
-    codeLabel: '// 07 social_proof',
-    quote:
-      '“RASH felt less like an agency and more like an unfair advantage. They redesigned our entire narrative and shipped the production site in six weeks—without a single lost detail.”',
-    author: 'Maya Lin (Placeholder)',
-    role: 'Co-Founder, Kuro Acoustics',
-    initials: 'ML',
   },
   faqs: [
     {
@@ -380,22 +335,16 @@ export const studioData = {
     ],
     team: [
       {
-        name: 'Alex Rivera (Placeholder)',
-        role: 'Co-Founder / Creative Director',
-        bio: 'Typography, brand systems, and art direction.',
-        initials: 'AR',
+        name: 'Founder / Creative Director',
+        role: 'Brand, Typography & Art Direction',
+        bio: 'Leads visual systems, editorial pacing, and interactive direction.',
+        initials: 'CD',
       },
       {
-        name: 'Samira Patel (Placeholder)',
-        role: 'Co-Founder / Principal Engineer',
-        bio: 'Frontend architecture, GSAP motion, and WebGL.',
-        initials: 'SP',
-      },
-      {
-        name: 'Jonas Lind (Placeholder)',
-        role: 'Senior Product Designer',
-        bio: 'Design systems, product UX, and prototyping.',
-        initials: 'JL',
+        name: 'Founder / Principal Engineer',
+        role: 'Frontend Architecture & Motion',
+        bio: 'Leads React/TypeScript builds, GSAP choreography, and performance.',
+        initials: 'PE',
       },
     ],
   },

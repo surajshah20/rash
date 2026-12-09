@@ -5,7 +5,6 @@ import { SelectedWorkSection } from '../sections/SelectedWorkSection';
 import { ServicesSection } from '../sections/ServicesSection';
 import { ProcessSection } from '../sections/ProcessSection';
 import { ClientsSection } from '../sections/ClientsSection';
-import { TestimonialSection } from '../sections/TestimonialSection';
 import { FaqSection } from '../sections/FaqSection';
 import { CtaSection } from '../sections/CtaSection';
 
@@ -22,7 +21,6 @@ export const HomePage: React.FC<HomePageProps> = ({ preloaderReady }) => {
       <ServicesSection />
       <ProcessSection />
       <ClientsSection />
-      <TestimonialSection />
       <FaqSection />
       <CtaSection />
     </>

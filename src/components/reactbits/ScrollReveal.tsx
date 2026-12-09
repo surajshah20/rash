@@ -32,7 +32,20 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     if (!wordNodes.length) return;
 
     if (prefersReducedMotion()) {
-      gsap.set(wordNodes, { opacity: 1, filter: 'none' });
+      gsap.fromTo(
+        wordNodes,
+        { opacity: 0.35, filter: 'none' },
+        {
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
       return;
     }
 

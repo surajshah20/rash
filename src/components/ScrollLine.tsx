@@ -57,10 +57,10 @@ export const ScrollLine: React.FC = () => {
     <div
       ref={wrapperRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[1] overflow-hidden"
     >
       <svg
-        className="w-full h-full opacity-20 sm:opacity-25"
+        className="w-full h-full opacity-35 sm:opacity-45"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         fill="none"

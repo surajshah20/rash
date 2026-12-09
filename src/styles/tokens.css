@@ -85,17 +85,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    transition: none;
-  }
   ::view-transition-new(root) {
     animation: none;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  html {
     scroll-behavior: auto !important;
   }
 }
