@@ -46,7 +46,7 @@ export const studioData = {
     domain: 'rash.studio',
     descriptor: 'Design + Development Studio',
     tagline: 'Design it. Build it. Ship it.',
-    email: 'hello@rash.studio',
+    email: 'rashstudio.co@gmail.com',
     location: 'Remote / Worldwide',
     availability: 'Booking Q2–Q3 Projects',
   },
@@ -304,7 +304,7 @@ export const studioData = {
     {
       question: 'How soon can we start?',
       answer:
-        'We take on two to three studio engagements per quarter so senior folks stay hands-on. Reach out via hello@rash.studio or the contact form to lock in a slot.',
+        'We take on two to three studio engagements per quarter so senior folks stay hands-on. Reach out via rashstudio.co@gmail.com or the contact form to lock in a slot.',
     },
   ] as FaqItem[],
   behindRash: {
