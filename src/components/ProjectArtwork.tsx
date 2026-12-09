@@ -13,55 +13,15 @@ interface ProjectArtworkProps {
 export const ProjectArtwork: React.FC<ProjectArtworkProps> = ({ slug, className = '' }) => {
   switch (slug) {
     case 'blushbook':
-      // Real Case Study — Warm Blush / Plum Editorial Frame (awaiting /public/work/blushbook/ screenshots)
+      // Real Case Study — Actual Blushbook storefront screenshot
       return (
-        <div
-          className={`relative w-full h-full overflow-hidden ${className}`}
-          style={{
-            background:
-              'linear-gradient(140deg, #2A161D 0%, #5B2333 52%, #E8B4B8 125%)',
-          }}
-        >
-          <svg
-            viewBox="0 0 800 450"
-            className="w-full h-full"
-            preserveAspectRatio="xMidYMid slice"
-            aria-hidden="true"
-          >
-            {/* Editorial App Frame */}
-            <rect
-              x="64"
-              y="44"
-              width="672"
-              height="362"
-              rx="20"
-              fill="#FBF6F5"
-              fillOpacity="0.08"
-              stroke="#F5D0D3"
-              strokeOpacity="0.35"
-              strokeDasharray="6 6"
-              strokeWidth="1.5"
-            />
-            {/* Soft Organic Blush Shapes */}
-            <circle cx="590" cy="145" r="110" fill="#E8B4B8" fillOpacity="0.22" />
-            <circle cx="540" cy="280" r="76" fill="#C8E01C" fillOpacity="0.16" />
-
-            {/* Placeholder Frame Label */}
-            <rect x="96" y="84" width="320" height="34" rx="17" fill="#0B0B0A" fillOpacity="0.65" />
-            <text x="114" y="106" fill="#F5D0D3" fontFamily="monospace" fontSize="12" fontWeight="600">
-              PLACEHOLDER // ADD /public/work/blushbook/
-            </text>
-
-            {/* Booking Flow Preview Skeleton */}
-            <rect x="96" y="148" width="250" height="190" rx="16" fill="#FBF6F5" fillOpacity="0.94" />
-            <rect x="116" y="172" width="110" height="12" rx="6" fill="#5B2333" />
-            <rect x="116" y="196" width="190" height="10" rx="5" fill="#2A161D" fillOpacity="0.25" />
-            <rect x="116" y="216" width="150" height="10" rx="5" fill="#2A161D" fillOpacity="0.2" />
-            <rect x="116" y="264" width="210" height="44" rx="22" fill="#5B2333" />
-            <text x="168" y="291" fill="#FBF6F5" fontFamily="sans-serif" fontSize="13" fontWeight="700">
-              BOOK SESSION
-            </text>
-          </svg>
+        <div className={`relative w-full h-full overflow-hidden bg-[#1A1412] ${className}`}>
+          <img
+            src="/work/blushbook/hero.jpg"
+            alt="Blushbook — Custom photo books storefront (getblushbook.com)"
+            loading="lazy"
+            className="w-full h-full object-cover object-top"
+          />
         </div>
       );
 
