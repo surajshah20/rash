@@ -34,7 +34,7 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-label {
