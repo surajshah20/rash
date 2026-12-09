@@ -21,6 +21,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   const mockupsStageRef = useRef<HTMLDivElement>(null);
   const browserMockRef = useRef<HTMLDivElement>(null);
   const phoneMockRef = useRef<HTMLDivElement>(null);
+  const [hasMockupAssets, setHasMockupAssets] = useState(true);
 
   // Exact ink bounding box viewBox so R's left stem and H's right stem align with content margins
   const [viewBox, setViewBox] = useState('0 0 820 200');
@@ -91,18 +92,36 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     return () => ctx.revert();
   }, [ready]);
 
-  // Scroll-linked parallax: mockups start below first viewport, rise on scroll
+  // Scroll-linked parallax: pair rises to overlap bottom of wordmark with gentle depth difference
   useEffect(() => {
     const stage = mockupsStageRef.current;
+    const browser = browserMockRef.current;
+    const phone = phoneMockRef.current;
     const section = sectionRef.current;
-    if (!stage || !section || prefersReducedMotion()) return;
+    if (!stage || !browser || !phone || !section || prefersReducedMotion() || !hasMockupAssets) {
+      return;
+    }
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        stage,
-        { y: 80 },
+        browser,
+        { y: 40 },
         {
-          y: -140,
+          y: -120,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        }
+      );
+      gsap.fromTo(
+        phone,
+        { y: 75 },
+        {
+          y: -175,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -115,7 +134,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [hasMockupAssets]);
 
   // Subtle cursor depth parallax on mockups (desktop fine pointer only)
   useEffect(() => {
@@ -277,87 +296,86 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         </div>
       </div>
 
-      {/* Below First Viewport: Floating Device Mockups Rising on Scroll */}
-      <div
-        ref={mockupsStageRef}
-        className="container-rash pt-6 pb-8 sm:pb-14 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-8"
-      >
+      {/* Below First Viewport: Centered Real Blushbook Device Pair Rising on Scroll */}
+      {hasMockupAssets && (
         <div
-          ref={browserMockRef}
-          className="relative w-full max-w-[540px] rounded-[24px] border overflow-hidden shadow-2xl"
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-strong)',
-          }}
+          ref={mockupsStageRef}
+          className="container-rash pt-2 pb-10 sm:pb-14 flex flex-col items-center"
         >
-          <div
-            className="flex items-center justify-between px-4 py-3 border-b"
-            style={{ borderColor: 'var(--border)' }}
-          >
-            <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--fg-subtle)]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--fg-subtle)]" />
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: 'var(--color-lime)' }}
+          <div className="relative flex flex-col sm:flex-row items-center justify-center w-full max-w-[780px] mx-auto">
+            {/* Browser Window (Desktop Screenshot) */}
+            <div
+              ref={browserMockRef}
+              className="relative w-full max-w-[620px] rounded-[20px] sm:rounded-[24px] border overflow-hidden shadow-2xl"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-strong)',
+              }}
+            >
+              <div
+                className="flex items-center justify-between px-4 py-2.5 border-b"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--fg-subtle)]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--fg-subtle)]" />
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: 'var(--color-lime)' }}
+                  />
+                </div>
+                <span className="font-mono-label text-[10px]" style={{ color: 'var(--fg-muted)' }}>
+                  getblushbook.com
+                </span>
+                <span className="w-8" />
+              </div>
+
+              <img
+                src="/work/blushbook/desktop.jpg"
+                alt="Blushbook desktop storefront"
+                loading="lazy"
+                onError={() => setHasMockupAssets(false)}
+                className="w-full h-auto block object-cover"
               />
             </div>
-            <span className="font-mono-label text-[10px]" style={{ color: 'var(--fg-muted)' }}>
-              rash.studio / preview
-            </span>
-            <span className="w-8" />
-          </div>
 
-          <div
-            className="relative h-56 sm:h-72 p-6 flex flex-col justify-between"
-            style={{
-              background:
-                'radial-gradient(circle at 75% 22%, #C8E01C 0%, rgba(14,59,42,0.92) 48%, #0B0B0A 100%)',
-            }}
-          >
-            <div className="flex items-center justify-between text-[11px] font-mono-label text-[#F4F3EE]/85">
-              <span>BRAND + CODE</span>
-              <span>01 / 04</span>
-            </div>
-            <div>
-              <p className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F3EE]">
-                One team.
-                <br />
-                Zero handoff.
-              </p>
+            {/* Phone Mockup (Mobile Screenshot) — overlaps browser's bottom-right corner (~25%) */}
+            <div
+              ref={phoneMockRef}
+              className="relative z-10 w-[165px] sm:w-[210px] shrink-0 rounded-[24px] border overflow-hidden shadow-2xl -mt-10 sm:mt-20 sm:-ml-16"
+              style={{
+                backgroundColor: '#0B0B0A',
+                borderColor: 'rgba(244,243,238,0.22)',
+              }}
+            >
+              <div className="flex justify-center py-1.5 bg-[#0B0B0A]">
+                <span className="h-1 w-9 rounded-full bg-[#F4F3EE]/25" />
+              </div>
+              <img
+                src="/work/blushbook/mobile.jpg"
+                alt="Blushbook mobile storefront"
+                loading="lazy"
+                onError={() => setHasMockupAssets(false)}
+                className="w-full h-auto block object-cover"
+              />
             </div>
           </div>
-        </div>
 
-        <div
-          ref={phoneMockRef}
-          className="flex flex-col w-[180px] sm:w-[196px] shrink-0 rounded-[24px] border overflow-hidden shadow-2xl sm:mt-12"
-          style={{
-            backgroundColor: '#0B0B0A',
-            borderColor: 'rgba(244,243,238,0.22)',
-          }}
-        >
-          <div className="flex justify-center py-2">
-            <span className="h-1.5 w-10 rounded-full bg-[#F4F3EE]/20" />
-          </div>
-          <div
-            className="h-52 sm:h-56 p-4 flex flex-col justify-between"
-            style={{
-              background:
-                'linear-gradient(155deg, #0E3B2A 0%, #0B0B0A 60%, #C8E01C 140%)',
-            }}
-          >
-            <span className="font-mono-label text-[10px] text-[#C8E01C]">MOBILE_READY</span>
-            <p className="text-sm font-bold text-[#F4F3EE] leading-tight">
-              Design it.
-              <br />
-              Build it.
-              <br />
-              Ship it.
-            </p>
-          </div>
+          {/* Caption with case study link */}
+          <p className="mt-5 text-xs sm:text-sm text-center" style={{ color: 'var(--fg-muted)' }}>
+            Blushbook,{' '}
+            <button
+              type="button"
+              onClick={() => navigateWithWipe('/work/blushbook')}
+              data-cursor="pointer"
+              className="font-semibold underline underline-offset-4 hover:opacity-75"
+              style={{ color: 'var(--fg)' }}
+            >
+              view case study
+            </button>
+          </p>
         </div>
-      </div>
+      )}
     </section>
   );
 };
