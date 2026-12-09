@@ -5,7 +5,19 @@ import { getLenis, prefersReducedMotion, ScrollTrigger } from '../lib/animations
 interface TransitionContextValue {
   isTransitioning: boolean;
   phase: 'idle' | 'in' | 'out';
+  targetLabel: string;
   navigateWithWipe: (to: string) => void;
+}
+
+function getRouteLabel(path: string): string {
+  if (path === '/') return 'RASH';
+  if (path === '/work') return 'Work';
+  if (path.startsWith('/work/')) {
+    const slug = path.replace('/work/', '');
+    return slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ');
+  }
+  const clean = path.replace('/', '');
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 const TransitionContext = createContext<TransitionContextValue | null>(null);
@@ -14,6 +26,7 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const navigate = useNavigate();
   const location = useLocation();
   const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle');
+  const [targetLabel, setTargetLabel] = useState('RASH');
 
   const navigateWithWipe = useCallback(
     (to: string) => {
@@ -30,8 +43,9 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         return;
       }
 
+      setTargetLabel(getRouteLabel(to));
       setPhase('in');
-      // 250ms wipe in -> navigate -> 250ms wipe out (500ms total)
+      // 260ms wipe in -> navigate -> 260ms wipe out (520ms total)
       window.setTimeout(() => {
         navigate(to);
         window.scrollTo(0, 0);
@@ -42,8 +56,8 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         window.setTimeout(() => {
           setPhase('idle');
           ScrollTrigger.refresh();
-        }, 250);
-      }, 250);
+        }, 260);
+      }, 260);
     },
     [location.pathname, navigate]
   );
@@ -53,6 +67,7 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       value={{
         isTransitioning: phase !== 'idle',
         phase,
+        targetLabel,
         navigateWithWipe,
       }}
     >
