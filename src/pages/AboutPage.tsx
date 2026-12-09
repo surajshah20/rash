@@ -2,6 +2,7 @@ import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
+import { HalftoneFigure } from '../components/HalftoneFigure';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
@@ -22,9 +23,22 @@ export const AboutPage: React.FC = () => {
           className="font-display text-5xl sm:text-7xl font-bold tracking-tight max-w-4xl"
           triggerOnScroll={false}
         />
-        <p className="mt-6 text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-          {studioData.about.intro}
-        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-6 mb-8">
+          <div className="lg:col-span-7">
+            <p className="text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+              {studioData.about.intro}
+            </p>
+            <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
+              <p className="font-display text-xl font-bold">{studioData.behindRash.name}</p>
+              <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>
+                {studioData.behindRash.role}
+              </p>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <HalftoneFigure />
+          </div>
+        </div>
 
         {/* Values */}
         <section className="py-16 sm:py-24">

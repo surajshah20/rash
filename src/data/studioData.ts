@@ -307,6 +307,13 @@ export const studioData = {
         'We take on two to three studio engagements per quarter so senior folks stay hands-on. Reach out via hello@rash.studio or the contact form to lock in a slot.',
     },
   ] as FaqItem[],
+  behindRash: {
+    codeLabel: '// 05 who_is_behind_rash',
+    title: 'Designers who write the code.',
+    name: 'Suraj Shah (Placeholder)',
+    role: 'Founder · Creative Direction & Engineering',
+    bio: 'RASH is led directly by senior makers—no account managers, no handoff layers. Move your cursor across the halftone figure to inspect the craft.',
+  },
   about: {
     headline: 'Small team. High craft. Built to ship.',
     intro:

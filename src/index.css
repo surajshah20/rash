@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
 @import "./styles/tokens.css";
 
 @layer base {
@@ -12,7 +13,7 @@
     margin: 0;
     background-color: var(--bg);
     color: var(--fg);
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     overflow-x: clip;
   }
 
