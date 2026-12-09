@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B0B0A"/>
+  <circle cx="1040" cy="130" r="36" fill="#C8E01C"/>
+  <text x="80" y="340" fill="#F4F3EE" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="220" letter-spacing="-10">RASH</text>
+  <text x="88" y="425" fill="#C8E01C" font-family="monospace" font-size="28" letter-spacing="2">DESIGN + DEVELOPMENT STUDIO — RASH.STUDIO</text>
+  <text x="88" y="485" fill="#F4F3EE" fill-opacity="0.6" font-family="system-ui, -apple-system, sans-serif" font-size="32">Design it. Build it. Ship it.</text>
+</svg>
