@@ -7,21 +7,36 @@ interface ProjectArtworkProps {
 
 /**
  * Distinct CSS + SVG compositions per project.
- * Blushbook uses a clearly marked placeholder frame until screenshots are added in /public/work/blushbook/.
- * Concept projects each have their own palette and composition; only Solis/Vel/Mono remain Concept studies.
+ * Blushbook renders the real storefront screenshot inside a zero-crop editorial showcase frame.
+ * Concept projects each have their own palette and composition.
  */
 export const ProjectArtwork: React.FC<ProjectArtworkProps> = ({ slug, className = '' }) => {
   switch (slug) {
     case 'blushbook':
-      // Real Case Study — Actual Blushbook storefront screenshot
+      // Real Case Study — Zero-crop browser showcase of the Blushbook storefront
       return (
-        <div className={`relative w-full h-full overflow-hidden bg-[#1A1412] ${className}`}>
-          <img
-            src="/work/blushbook/hero.jpg"
-            alt="Blushbook — Custom photo books storefront (getblushbook.com)"
-            loading="lazy"
-            className="w-full h-full object-cover object-top"
-          />
+        <div
+          className={`relative w-full h-full overflow-hidden flex items-center justify-center p-4 sm:p-6 ${className}`}
+          style={{
+            background: 'linear-gradient(145deg, #24171B 0%, #3A2229 60%, #1B1215 100%)',
+          }}
+        >
+          <div className="w-full max-w-[96%] rounded-xl overflow-hidden border border-white/15 shadow-2xl bg-[#141011]">
+            <div className="flex items-center gap-1.5 px-3 py-2 bg-[#1D1517] border-b border-white/10">
+              <span className="h-2 w-2 rounded-full bg-white/25" />
+              <span className="h-2 w-2 rounded-full bg-white/25" />
+              <span className="h-2 w-2 rounded-full bg-[#C8E01C]" />
+              <span className="ml-2 font-mono-label text-[9px] text-white/50">
+                getblushbook.com
+              </span>
+            </div>
+            <img
+              src="/work/blushbook/hero.jpg"
+              alt="Blushbook — Custom photo books storefront (getblushbook.com)"
+              loading="lazy"
+              className="w-full h-auto block object-contain"
+            />
+          </div>
         </div>
       );
 
