@@ -24,7 +24,7 @@ export const AboutPage: React.FC = () => {
           triggerOnScroll={false}
         />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-6 mb-8">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 order-2 lg:order-1">
             <p className="text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
               {studioData.about.intro}
             </p>
@@ -35,7 +35,7 @@ export const AboutPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 order-1 lg:order-2">
             <HalftoneFigure />
           </div>
         </div>

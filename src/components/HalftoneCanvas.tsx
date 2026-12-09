@@ -180,7 +180,7 @@ const ExtrudedHalftoneR: React.FC<{
   });
 
   return (
-    <group ref={groupRef}>
+    <group ref={groupRef} scale={0.76}>
       <mesh geometry={geometry}>
         <shaderMaterial
           vertexShader={HALFTONE_VERT}
@@ -188,9 +188,9 @@ const ExtrudedHalftoneR: React.FC<{
           uniforms={uniforms}
         />
       </mesh>
-      {/* Lime Accent Detail Sphere */}
-      <mesh position={[0.92, 0.95, 0.25]}>
-        <sphereGeometry args={[0.16, 20, 20]} />
+      {/* Single small lime accent dot fully inside the card */}
+      <mesh position={[0.74, 0.88, 0.28]}>
+        <sphereGeometry args={[0.075, 20, 20]} />
         <meshBasicMaterial color="#C8E01C" />
       </mesh>
     </group>

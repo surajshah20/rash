@@ -161,6 +161,24 @@ export const HalftoneFigure: React.FC<{ className?: string }> = ({ className = '
         borderColor: 'var(--border-strong)',
       }}
     >
+      {/* 100% In-House pill anchored at card bottom-left */}
+      <div
+        className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-full border px-3 py-1 shadow-sm backdrop-blur-sm"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--color-lime)',
+          color: 'var(--fg)',
+        }}
+      >
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ backgroundColor: 'var(--color-lime)' }}
+        />
+        <span className="font-mono-label text-[10px] uppercase tracking-wider">
+          100% In-House
+        </span>
+      </div>
+
       {/* Lime-to-paper screen reveal wipe (<1.2s) */}
       <div
         ref={wipeRef}

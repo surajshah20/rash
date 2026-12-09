@@ -55,16 +55,16 @@ export const HalftoneStaticFallback: React.FC<HalftoneStaticFallbackProps> = ({
           <rect width="400" height="400" fill={bg} />
           <text
             x="200"
-            y="310"
+            y="292"
             textAnchor="middle"
             fontFamily="var(--font-display)"
             fontWeight="800"
-            fontSize="320"
+            fontSize="245"
             fill={`url(#${patternId})`}
           >
             R
           </text>
-          <circle cx="298" cy="108" r="16" fill="#C8E01C" />
+          <circle cx="276" cy="126" r="8" fill="#C8E01C" />
         </svg>
       )}
     </div>
