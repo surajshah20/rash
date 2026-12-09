@@ -67,7 +67,7 @@ export const ScrollLine: React.FC = () => {
       >
         <path
           ref={pathRef}
-          d="M 1220 -20 C 1220 180, 220 220, 240 430 C 260 640, 1220 560, 1180 780 C 1150 880, 720 910, 720 940"
+          d="M 1220 -20 C 1220 180, 220 220, 240 430 C 260 640, 1120 560, 1100 840"
           stroke="#C8E01C"
           strokeWidth="2.5"
           strokeLinecap="round"

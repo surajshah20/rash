@@ -4,14 +4,20 @@ import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { scrollToTop } from '../lib/animations';
-import { DotGrid } from './reactbits/DotGrid';
+import { FooterWordmark } from './FooterWordmark';
 
 export const Footer: React.FC = () => {
   const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
 
   return (
-    <footer className="relative z-10 pt-16 sm:pt-24 pb-8 overflow-hidden border-t" style={{ borderColor: 'var(--border)' }}>
+    <footer
+      className="relative z-20 pt-16 sm:pt-24 pb-8 overflow-hidden border-t"
+      style={{
+        borderColor: 'var(--border)',
+        backgroundColor: 'var(--bg)',
+      }}
+    >
       <div className="container-rash">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-16">
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
@@ -104,26 +110,8 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Giant Halftone / Dotted RASH Wordmark */}
-        <div className="relative rounded-[24px] overflow-hidden border py-8 sm:py-12 px-4" style={{ borderColor: 'var(--border)' }}>
-          <DotGrid className="absolute inset-0 opacity-25" gap={12} radius={1.4} />
-          <div className="relative z-10 text-center">
-            <span
-              className="wordmark-hero block w-full tracking-[-0.06em]"
-              style={{
-                color: 'transparent',
-                WebkitTextStroke: '1.5px var(--fg)',
-                backgroundImage:
-                  'radial-gradient(var(--fg) 1.5px, transparent 1.5px)',
-                backgroundSize: '8px 8px',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-              }}
-            >
-              {studioData.brand.name}
-            </span>
-          </div>
-        </div>
+        {/* Halftone Dotted RASH Wordmark with Cursor Light */}
+        <FooterWordmark />
 
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-label" style={{ color: 'var(--fg-muted)' }}>
           <span>© {new Date().getFullYear()} RASH Studio. All rights reserved.</span>
