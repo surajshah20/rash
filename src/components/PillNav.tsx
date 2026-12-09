@@ -75,7 +75,7 @@ export const PillNav: React.FC = () => {
           type="button"
           onClick={() => navigateWithWipe('/')}
           data-cursor="pointer"
-          className="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase px-2 py-1 rounded-full transition-opacity hover:opacity-75"
+          className="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase px-2 py-1 rounded-full transition-opacity hover:opacity-75 text-[var(--fg)]"
           aria-label="RASH Home"
         >
           {studioData.brand.name}

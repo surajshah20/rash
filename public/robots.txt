@@ -1,0 +1,3 @@
+# DEMO: remove or replace before launch
+User-agent: *
+Disallow: /

@@ -16,6 +16,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<StudioTheme>(() => {
     if (typeof window === 'undefined') return 'design';
+    const param = new URLSearchParams(window.location.search).get('mode');
+    if (param === 'dev' || param === 'design') return param;
     const saved = window.localStorage.getItem(STORAGE_KEY);
     return saved === 'dev' ? 'dev' : 'design';
   });

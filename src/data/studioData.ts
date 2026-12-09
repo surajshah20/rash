@@ -54,7 +54,7 @@ export const studioData = {
     descriptor: 'Design + Development Studio',
     tagline: 'Design it. Build it. Ship it.',
     email: 'hello@rash.studio',
-    location: 'City, Country',
+    location: 'Remote / Worldwide',
     availability: 'Booking Q2–Q3 Projects',
   },
   nav: {
