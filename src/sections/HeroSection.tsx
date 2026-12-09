@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
@@ -23,31 +23,45 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   const phoneMockRef = useRef<HTMLDivElement>(null);
 
   // Exact ink bounding box viewBox so R's left stem and H's right stem align with content margins
-  const [viewBox, setViewBox] = useState('0 0 820 210');
+  const [viewBox, setViewBox] = useState('0 0 820 200');
 
-  useEffect(() => {
-    const updateViewBox = () => {
-      const textEl = svgTextRef.current;
-      if (!textEl) return;
-      try {
-        const bbox = textEl.getBBox();
-        if (bbox.width > 0 && bbox.height > 0) {
-          setViewBox(
-            `${bbox.x.toFixed(1)} ${bbox.y.toFixed(1)} ${bbox.width.toFixed(1)} ${bbox.height.toFixed(1)}`
-          );
-        }
-      } catch {
-        // Fallback viewBox remains active
+  const updateWordmarkBounds = useCallback(() => {
+    const textEl = svgTextRef.current;
+    if (!textEl) return;
+    try {
+      const bbox = textEl.getBBox();
+      if (bbox.width > 0 && bbox.height > 0) {
+        setViewBox(
+          `${bbox.x.toFixed(1)} ${bbox.y.toFixed(1)} ${bbox.width.toFixed(1)} ${bbox.height.toFixed(1)}`
+        );
       }
-    };
-
-    updateViewBox();
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(updateViewBox);
+    } catch {
+      // Keep fallback viewBox if SVG is not yet laid out
     }
-    window.addEventListener('resize', updateViewBox);
-    return () => window.removeEventListener('resize', updateViewBox);
   }, []);
+
+  // Recompute immediately on mount, after fonts load (before preloader ends), and on container resize
+  useEffect(() => {
+    updateWordmarkBounds();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(updateWordmarkBounds);
+    }
+
+    const wrap = wordmarkRef.current;
+    const ro = wrap ? new ResizeObserver(updateWordmarkBounds) : null;
+    if (wrap && ro) ro.observe(wrap);
+    window.addEventListener('resize', updateWordmarkBounds);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateWordmarkBounds);
+    };
+  }, [updateWordmarkBounds]);
+
+  // Also ensure bounds are refreshed right as preloader completes
+  useEffect(() => {
+    if (ready) updateWordmarkBounds();
+  }, [ready, updateWordmarkBounds]);
 
   // Entrance animation (gentle fade even under prefers-reduced-motion)
   useEffect(() => {
@@ -64,20 +78,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wordmarkRef.current,
-        { opacity: 0, y: 24 },
+        { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }
       );
       gsap.fromTo(
         metaRowRef.current,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.55, delay: 0.12, ease: 'power3.out' }
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.55, delay: 0.1, ease: 'power3.out' }
       );
     }, sectionRef);
 
     return () => ctx.revert();
   }, [ready]);
 
-  // Scroll-linked parallax: mockups start below first viewport, rise to overlap bottom of wordmark
+  // Scroll-linked parallax: mockups start below first viewport, rise on scroll
   useEffect(() => {
     const stage = mockupsStageRef.current;
     const section = sectionRef.current;
@@ -88,7 +102,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         stage,
         { y: 80 },
         {
-          y: -150,
+          y: -140,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -156,22 +170,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
 
   return (
     <section ref={sectionRef} className="relative z-10 overflow-x-clip">
-      {/* First Viewport: Top Meta + Edge-to-Edge Wordmark + Single Horizontal Row */}
+      {/* First Viewport: Top Meta + Full-Width Wordmark (~1700px at 1920) + Horizontal Info Row */}
       <div className="min-h-[100svh] pt-20 sm:pt-24 pb-6 flex flex-col justify-between">
-        <div className="container-rash flex items-center justify-between text-[11px] sm:text-xs font-mono-label uppercase">
-          <span style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}>
-            {isDevMode ? 'const studio = "RASH"; // v2.6' : studioData.brand.domain}
-          </span>
-          <span style={{ color: 'var(--fg-muted)' }}>{studioData.brand.location}</span>
-        </div>
+        <div className="w-full max-w-[1780px] mx-auto px-[var(--gutter)]">
+          {/* Top Meta Bar */}
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono-label uppercase">
+            <span style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}>
+              {isDevMode ? 'const studio = "RASH"; // v2.6' : studioData.brand.domain}
+            </span>
+            <span style={{ color: 'var(--fg-muted)' }}>{studioData.brand.location}</span>
+          </div>
 
-        <div className="my-auto py-2 sm:py-4">
-          <div ref={wordmarkRef} className="container-rash">
+          {/* Full-Width Edge-to-Edge Wordmark — tight to nav and divider */}
+          <div ref={wordmarkRef} className="mt-4 sm:mt-6">
             <h1 className="sr-only">{studioData.brand.name}</h1>
             <svg
               viewBox={viewBox}
               preserveAspectRatio="xMidYMid meet"
-              className="w-full h-auto max-h-[44vh] block select-none overflow-visible"
+              className="w-full h-auto block select-none overflow-visible"
               style={{ color: 'var(--fg)' }}
               role="img"
               aria-label="RASH"
@@ -201,61 +217,59 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
             </svg>
           </div>
 
-          {/* Horizontal Divider + Info Row aligned strictly inside content margins */}
-          <div className="container-rash">
-            <div
-              ref={metaRowRef}
-              className="mt-5 sm:mt-7 pt-5 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6 tracking-normal"
-              style={{ borderColor: 'var(--border)' }}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-                <p className="text-base sm:text-lg font-semibold">
-                  {studioData.brand.descriptor}
-                </p>
-                <span className="hidden sm:inline text-sm" style={{ color: 'var(--fg-subtle)' }}>
-                  /
-                </span>
-                <p className="text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
-                  {studioData.brand.tagline}
-                </p>
-              </div>
-
-              <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--fg-muted)' }}>
-                {studioData.brand.availability}
+          {/* Horizontal Divider + Info Row aligned strictly with wordmark edges */}
+          <div
+            ref={metaRowRef}
+            className="mt-4 sm:mt-6 pt-4 sm:pt-5 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6 tracking-normal"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+              <p className="text-base sm:text-lg font-semibold">
+                {studioData.brand.descriptor}
+              </p>
+              <span className="hidden sm:inline text-sm" style={{ color: 'var(--fg-subtle)' }}>
+                /
               </span>
+              <p className="text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
+                {studioData.brand.tagline}
+              </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                <Magnet padding={28} magnetStrength={3.5}>
-                  <button
-                    type="button"
-                    onClick={() => navigateWithWipe('/work')}
-                    data-cursor="pointer"
-                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform active:scale-95"
-                    style={{
-                      backgroundColor: 'var(--color-lime)',
-                      color: 'var(--color-ink)',
-                    }}
-                  >
-                    Explore Work
-                    <ArrowUpRight size={16} />
-                  </button>
-                </Magnet>
+            <span className="text-xs sm:text-sm font-medium" style={{ color: 'var(--fg-muted)' }}>
+              {studioData.brand.availability}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <Magnet padding={28} magnetStrength={3.5}>
                 <button
                   type="button"
-                  onClick={() => navigateWithWipe('/contact')}
+                  onClick={() => navigateWithWipe('/work')}
                   data-cursor="pointer"
-                  className="inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)]"
-                  style={{ borderColor: 'var(--border-strong)' }}
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform active:scale-95"
+                  style={{
+                    backgroundColor: 'var(--color-lime)',
+                    color: 'var(--color-ink)',
+                  }}
                 >
-                  {studioData.brand.email}
+                  Explore Work
+                  <ArrowUpRight size={16} />
                 </button>
-              </div>
+              </Magnet>
+              <button
+                type="button"
+                onClick={() => navigateWithWipe('/contact')}
+                data-cursor="pointer"
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)]"
+                style={{ borderColor: 'var(--border-strong)' }}
+              >
+                {studioData.brand.email}
+              </button>
             </div>
           </div>
         </div>
 
         <div
-          className="container-rash flex items-center justify-between text-[11px] font-mono-label uppercase"
+          className="w-full max-w-[1780px] mx-auto px-[var(--gutter)] pt-4 flex items-center justify-between text-[11px] font-mono-label uppercase"
           style={{ color: 'var(--fg-subtle)' }}
         >
           <span>Scroll to explore</span>
