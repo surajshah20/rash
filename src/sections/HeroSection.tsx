@@ -31,13 +31,67 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     if (!textEl) return;
     try {
       const bbox = textEl.getBBox();
-      if (bbox.width > 0 && bbox.height > 0) {
-        setViewBox(
-          `${bbox.x.toFixed(1)} ${bbox.y.toFixed(1)} ${bbox.width.toFixed(1)} ${bbox.height.toFixed(1)}`
-        );
+      if (bbox.width <= 0 || bbox.height <= 0) return;
+
+      // Measure actual ink pixels on an offscreen canvas to strip font side bearings & ascender/descender padding
+      const cw = 1200;
+      const ch = 360;
+      const off = document.createElement('canvas');
+      off.width = cw;
+      off.height = ch;
+      const ctx = off.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.fillStyle = '#000';
+        ctx.font = '800 260px "Bricolage Grotesque", system-ui, sans-serif';
+        ctx.textBaseline = 'alphabetic';
+
+        const chars = [
+          { ch: 'R', dx: 0 },
+          { ch: 'A', dx: 4 },
+          { ch: 'S', dx: 2 },
+          { ch: 'H', dx: 6 },
+        ];
+        let cursorX = 80;
+        const baseY = 270;
+        for (const item of chars) {
+          cursorX += item.dx;
+          ctx.fillText(item.ch, cursorX, baseY);
+          cursorX += ctx.measureText(item.ch).width - 4; // matches letterSpacing="-4"
+        }
+
+        const data = ctx.getImageData(0, 0, cw, ch).data;
+        let minX = cw;
+        let maxX = 0;
+        let minY = ch;
+        let maxY = 0;
+        for (let y = 0; y < ch; y++) {
+          for (let x = 0; x < cw; x++) {
+            if (data[(y * cw + x) * 4 + 3] > 20) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX > minX && maxY > minY) {
+          // Translate canvas pixel offsets (origin 80, 270) into SVG text space (origin 0, 210)
+          const svgX = minX - 80;
+          const svgY = minY - 270 + 210;
+          const svgW = maxX - minX + 1;
+          const svgH = maxY - minY + 1;
+          setViewBox(`${svgX.toFixed(1)} ${svgY.toFixed(1)} ${svgW.toFixed(1)} ${svgH.toFixed(1)}`);
+          return;
+        }
       }
+
+      setViewBox(
+        `${bbox.x.toFixed(1)} ${bbox.y.toFixed(1)} ${bbox.width.toFixed(1)} ${bbox.height.toFixed(1)}`
+      );
     } catch {
-      // Keep fallback viewBox if SVG is not yet laid out
+      // Keep fallback viewBox
     }
   }, []);
 
@@ -189,8 +243,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
 
   return (
     <section ref={sectionRef} className="relative z-10 overflow-x-clip">
-      {/* First Viewport: Top Meta + Full-Width Wordmark (~1700px at 1920) + Horizontal Info Row */}
-      <div className="min-h-[100svh] pt-20 sm:pt-24 pb-6 flex flex-col justify-between">
+      {/* First Viewport: Tight vertical spacing so wordmark sits close to nav & divider */}
+      <div className="pt-20 sm:pt-24 pb-6">
         <div className="w-full max-w-[1780px] mx-auto px-[var(--gutter)]">
           {/* Top Meta Bar */}
           <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono-label uppercase">
@@ -200,8 +254,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
             <span style={{ color: 'var(--fg-muted)' }}>{studioData.brand.location}</span>
           </div>
 
-          {/* Full-Width Edge-to-Edge Wordmark — tight to nav and divider */}
-          <div ref={wordmarkRef} className="mt-4 sm:mt-6">
+          {/* Full-Width Edge-to-Edge Wordmark — tight to top row and divider */}
+          <div ref={wordmarkRef} className="mt-3 sm:mt-5">
             <h1 className="sr-only">{studioData.brand.name}</h1>
             <svg
               viewBox={viewBox}
