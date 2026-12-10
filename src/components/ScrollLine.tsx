@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 
 export const ScrollLine: React.FC = () => {
+  const { isDevMode } = useTheme();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
 
@@ -45,15 +47,15 @@ export const ScrollLine: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-[1] overflow-hidden"
     >
       <svg
-        className="w-full h-full opacity-20 sm:opacity-25"
+        className={`w-full h-full ${isDevMode ? 'opacity-25 sm:opacity-30' : 'opacity-45 sm:opacity-55'}`}
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         fill="none"
       >
         <path
           ref={pathRef}
-          d="M 1220 -20 C 1220 180, 220 220, 240 430 C 260 640, 1120 560, 1100 840"
-          stroke="#C8E01C"
+          d="M 1220 -20 C 1220 175, 220 205, 240 400 C 260 585, 1140 540, 1260 725"
+          stroke={isDevMode ? '#C8E01C' : '#7C8F0A'}
           strokeWidth="2.5"
           strokeLinecap="round"
         />

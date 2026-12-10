@@ -170,23 +170,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         browser,
-        { y: 60 },
+        { y: 28 },
         {
-          y: -110,
+          y: -20,
           ease: 'none',
           scrollTrigger: {
             trigger: stage,
             start: 'top 95%',
-            end: 'top 15%',
+            end: 'top 20%',
             scrub: 0.6,
           },
         }
       );
       gsap.fromTo(
         phone,
-        { y: 95 },
+        { y: 48 },
         {
-          y: -160,
+          y: -36,
           ease: 'none',
           scrollTrigger: {
             trigger: stage,
@@ -278,13 +278,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         </div>
       </div>
 
-      {/* Below 100svh Fold: Centered Real Blushbook Device Pair Appearing on Scroll */}
+      {/* Below 100svh Fold: Selected Work Heading + Clickable Blushbook Device Pair */}
       {hasMockupAssets && (
         <div
+          id="selected-work"
           ref={mockupsStageRef}
-          className="container-rash pt-16 sm:pt-24 pb-12 sm:pb-16 flex flex-col items-center"
+          className="w-full max-w-[1780px] mx-auto px-[var(--gutter)] pt-8 sm:pt-12 pb-10 sm:pb-14 flex flex-col items-center"
         >
-          <div className="relative flex flex-col sm:flex-row items-center justify-center w-full max-w-[780px] mx-auto">
+          <div
+            className="w-full pb-3.5 mb-6 sm:mb-8 border-b flex items-baseline justify-between"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">
+              Selected work
+            </h2>
+          </div>
+
+          <a
+            href="/work/blushbook"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateWithWipe('/work/blushbook');
+            }}
+            data-cursor="view"
+            aria-label="Blushbook, view case study"
+            className="group relative flex flex-col sm:flex-row items-center justify-center w-full max-w-[820px] mx-auto transition-transform duration-300 ease-out hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8E01C] rounded-[24px]"
+          >
             {/* Browser Window */}
             <div
               ref={browserMockRef}
@@ -309,19 +328,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
                 <span className="w-8" />
               </div>
 
-              <img
-                src="/work/blushbook/desktop.jpg"
-                alt="Blushbook desktop storefront"
-                loading="lazy"
-                onError={() => setHasMockupAssets(false)}
-                className="w-full h-auto block object-cover"
-              />
+              <div className="w-full aspect-[16/10] overflow-hidden">
+                <img
+                  src="/work/blushbook/desktop.jpg"
+                  alt="Blushbook desktop storefront"
+                  loading="lazy"
+                  onError={() => setHasMockupAssets(false)}
+                  className="w-full h-full block object-cover object-top"
+                />
+              </div>
             </div>
 
-            {/* Phone Mockup — overlaps browser's bottom-right corner (~25%) */}
+            {/* Phone Mockup — shifted ~40px right so top-right of desktop site shows */}
             <div
               ref={phoneMockRef}
-              className="relative z-10 w-[165px] sm:w-[210px] shrink-0 rounded-[24px] border overflow-hidden shadow-2xl -mt-10 sm:mt-20 sm:-ml-16"
+              className="relative z-10 w-[165px] sm:w-[210px] shrink-0 rounded-[24px] border overflow-hidden shadow-2xl -mt-10 sm:mt-20 sm:-ml-6"
               style={{
                 backgroundColor: '#0B0B0A',
                 borderColor: 'rgba(244,243,238,0.22)',
@@ -335,12 +356,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
                 alt="Blushbook mobile storefront"
                 loading="lazy"
                 onError={() => setHasMockupAssets(false)}
-                className="w-full h-auto block object-cover"
+                className="w-full h-auto block object-cover object-top"
               />
             </div>
-          </div>
+          </a>
 
-          <p className="mt-5 text-xs sm:text-sm text-center" style={{ color: 'var(--fg-muted)' }}>
+          <p className="mt-3.5 text-xs sm:text-sm text-center" style={{ color: 'var(--fg-muted)' }}>
             Blushbook,{' '}
             <button
               type="button"
