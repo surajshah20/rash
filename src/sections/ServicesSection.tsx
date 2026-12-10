@@ -1,14 +1,14 @@
 import React, { useEffect, useRef } from 'react';
-import { Box, Code2, Cpu, Layout, Sparkles } from 'lucide-react';
+import { Box, Code2, Layout, Package, Sparkles } from 'lucide-react';
 import { studioData, type ServiceItem } from '../data/studioData';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 
 const iconMap: Record<ServiceItem['icon'], React.ReactNode> = {
   sparkles: <Sparkles size={20} strokeWidth={1.75} />,
+  package: <Package size={20} strokeWidth={1.75} />,
   layout: <Layout size={20} strokeWidth={1.75} />,
   code: <Code2 size={20} strokeWidth={1.75} />,
-  cpu: <Cpu size={20} strokeWidth={1.75} />,
   box: <Box size={20} strokeWidth={1.75} />,
 };
 
@@ -64,26 +64,20 @@ export const ServicesSection: React.FC = () => {
     <section id="services" className="relative z-10 -mt-8 py-20 sm:py-32">
       <div className="container-rash">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span
-              className="text-xs uppercase tracking-wider block mb-2"
-              style={{ color: 'var(--fg-muted)' }}
-            >
-              Services
-            </span>
-            <SplitText
-              text="What we design & ship."
-              as="h2"
-              className="font-display text-4xl sm:text-6xl font-bold tracking-tight"
-            />
-          </div>
+          <SplitText
+            text={studioData.servicesMeta.heading}
+            as="h2"
+            className="font-display text-4xl sm:text-6xl font-bold tracking-tight"
+          />
           <p className="max-w-md text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
-            Five disciplines, one integrated team. No bloated retainers or mystery subcontractors.
+            {studioData.servicesMeta.subtitle}
           </p>
         </div>
 
         <div ref={containerRef} className="flex flex-col gap-5 pb-10">
-          {studioData.services.map((service, idx) => (
+          {studioData.services
+            .filter((s) => s.showOnSite)
+            .map((service, idx) => (
             <div
               key={service.id}
               data-service-card
@@ -95,7 +89,7 @@ export const ServicesSection: React.FC = () => {
               }}
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                <div className="lg:col-span-4 flex items-center gap-4">
+                <div className="lg:col-span-5 flex items-center gap-4">
                   <div
                     className="h-11 w-11 shrink-0 rounded-full flex items-center justify-center border transition-colors group-hover:bg-[var(--color-lime)] group-hover:text-[var(--color-ink)] group-hover:border-transparent"
                     style={{ borderColor: 'var(--border-strong)' }}
@@ -104,7 +98,7 @@ export const ServicesSection: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-xs font-medium block" style={{ color: 'var(--fg-muted)' }}>
-                      {service.number}
+                      {service.discipline}
                     </span>
                     <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
                       {service.title}
@@ -113,23 +107,11 @@ export const ServicesSection: React.FC = () => {
                 </div>
 
                 <p
-                  className="lg:col-span-5 text-sm sm:text-base leading-relaxed"
+                  className="lg:col-span-7 text-sm sm:text-base leading-relaxed"
                   style={{ color: 'var(--fg-muted)' }}
                 >
                   {service.description}
                 </p>
-
-                <div className="lg:col-span-3 flex flex-wrap lg:justify-end gap-2">
-                  {service.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border px-3 py-1 text-xs"
-                      style={{ borderColor: 'var(--border)' }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
               </div>
             </div>
           ))}

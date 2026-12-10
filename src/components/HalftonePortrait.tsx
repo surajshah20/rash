@@ -265,7 +265,7 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
       ref={containerRef}
       role="img"
       aria-label={alt}
-      className="relative w-full aspect-[4/5] rounded-[24px] border overflow-hidden select-none"
+      className="relative w-full aspect-[4/5] max-h-[60vh] rounded-[24px] border overflow-hidden select-none"
       style={{
         backgroundColor: 'var(--bg-card)',
         borderColor: 'var(--border-strong)',
@@ -274,9 +274,9 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
       <canvas ref={canvasRef} className="block w-full h-full" />
 
       {!photoLoaded && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+        <div className="pointer-events-none absolute inset-0 flex items-end justify-start p-5 sm:p-6">
           <span
-            className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-center"
+            className="font-display text-lg sm:text-xl font-medium tracking-tight"
             style={{ color: 'var(--fg)' }}
           >
             {fallbackWord}

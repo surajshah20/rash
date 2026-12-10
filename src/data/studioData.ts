@@ -127,11 +127,17 @@ export interface ProjectItem {
 
 export interface ServiceItem {
   id: string;
-  number: string;
+  discipline: 'Design' | 'Build';
   title: string;
   description: string;
-  tags: [string, string, string];
-  icon: 'sparkles' | 'layout' | 'code' | 'cpu' | 'box';
+  showOnSite: boolean;
+  proofProjects: string[];
+  icon: 'sparkles' | 'package' | 'layout' | 'code' | 'box';
+}
+
+export interface SocialLinkItem {
+  label: string;
+  url: string;
 }
 
 export interface ProcessStep {
@@ -166,9 +172,8 @@ export const studioData = {
     cta: "Let's talk",
   },
   manifesto: {
-    codeLabel: '// 01 manifesto',
     eyebrow: 'One roof. Zero handoff.',
-    copy: 'Most studios hand a static deck over a wall and hope the build survives. At RASH, the people shaping the typography also write the shaders, tune the spring curves, and ship the production repo. Design and code are one craft.',
+    copy: 'Most studios split design and development into two companies, and the idea gets lost between them. At RASH, a designer and a developer work on every project together, from the first sketch to launch.',
   },
   projects: [
     {
@@ -207,53 +212,66 @@ export const studioData = {
       ],
     },
   ] as ProjectItem[],
+  servicesMeta: {
+    heading: 'What we design & ship.',
+    subtitle: 'One designs, one builds.',
+  },
   services: [
     {
-      id: 'brand-identity',
-      number: '01',
-      title: 'Brand Identity',
-      description:
-        'Sharp visual systems, wordmarks, and art direction built to hold attention across every screen.',
-      tags: ['Wordmarks', 'Type Systems', 'Art Direction'],
+      id: 'logo-brand-identity',
+      discipline: 'Design',
+      title: 'Logo & Brand Identity',
+      description: 'Marks, colour, type, and visual systems built to hold up in print and on screen.',
+      showOnSite: false,
+      proofProjects: [],
       icon: 'sparkles',
     },
     {
+      id: 'packaging-design',
+      discipline: 'Design',
+      title: 'Packaging Design',
+      description: 'Tactile packaging, print collateral, and physical unboxing details designed for real shelves.',
+      showOnSite: false,
+      proofProjects: [],
+      icon: 'package',
+    },
+    {
       id: 'ui-ux-design',
-      number: '02',
+      discipline: 'Design',
       title: 'UI/UX Design',
-      description:
-        'Interfaces with clear hierarchy, tactile micro-interactions, and scalable component tokens.',
-      tags: ['Design Systems', 'Product UI', 'Prototyping'],
+      description: 'Interfaces, flows, and component systems designed for clarity and real-world use.',
+      showOnSite: true,
+      proofProjects: ['blushbook'],
       icon: 'layout',
     },
     {
-      id: 'web-development',
-      number: '03',
-      title: 'Web Development',
-      description:
-        'Production React, TypeScript, and modern web builds engineered for speed and 90+ Lighthouse.',
-      tags: ['React + TS', 'Performance', 'Accessibility'],
+      id: 'websites-web-apps',
+      discipline: 'Build',
+      title: 'Websites & Web Apps',
+      description: 'Marketing sites, custom storefronts, and full-stack web apps engineered from scratch.',
+      showOnSite: true,
+      proofProjects: ['blushbook'],
       icon: 'code',
     },
     {
-      id: 'product-engineering',
-      number: '04',
-      title: 'Product Engineering',
-      description:
-        'Full-stack web apps, custom tools, and resilient frontends shipped with clean architecture.',
-      tags: ['Web Apps', 'Architecture', 'APIs'],
-      icon: 'cpu',
-    },
-    {
-      id: 'motion-3d',
-      number: '05',
-      title: 'Motion & 3D',
-      description:
-        'Choreographed GSAP scroll stories, fluid transitions, and lightweight interactive 3D moments.',
-      tags: ['GSAP', 'Scroll Craft', 'Interactive'],
+      id: '3d-interactive',
+      discipline: 'Build',
+      title: '3D & Interactive',
+      description: 'Custom motion, WebGL, and interactive details that make a product feel alive.',
+      showOnSite: true,
+      proofProjects: ['rash-studio'],
       icon: 'box',
     },
   ] as ServiceItem[],
+  socialLinks: [
+    { label: 'X / Twitter', url: '' },
+    { label: 'GitHub', url: '' },
+    { label: 'Instagram', url: '' },
+    { label: 'LinkedIn', url: '' },
+  ] as SocialLinkItem[],
+  faqMeta: {
+    showOnSite: false,
+  },
   process: [
     {
       number: '01',

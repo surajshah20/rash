@@ -35,6 +35,20 @@ export const ScrollLine: React.FC = () => {
           scrub: 0.4,
         },
       });
+
+      const footer = document.querySelector('footer');
+      if (footer) {
+        gsap.to(wrapper, {
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top 95%',
+            end: 'top 72%',
+            scrub: true,
+          },
+        });
+      }
     }, wrapperRef);
 
     return () => ctx.revert();
@@ -47,14 +61,14 @@ export const ScrollLine: React.FC = () => {
       className="pointer-events-none fixed inset-0 z-[1] overflow-hidden"
     >
       <svg
-        className={`w-full h-full ${isDevMode ? 'opacity-25 sm:opacity-30' : 'opacity-45 sm:opacity-55'}`}
+        className="w-full h-full opacity-25"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         fill="none"
       >
         <path
           ref={pathRef}
-          d="M 1220 -20 C 1220 175, 220 205, 240 400 C 260 585, 1140 540, 1260 725"
+          d="M 1220 -20 C 1220 175, 220 205, 240 390 C 260 560, 1180 520, 1320 680"
           stroke={isDevMode ? '#C8E01C' : '#7C8F0A'}
           strokeWidth="2.5"
           strokeLinecap="round"

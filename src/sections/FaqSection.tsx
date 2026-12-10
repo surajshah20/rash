@@ -10,12 +10,6 @@ export const FaqSection: React.FC = () => {
     <section className="relative z-10 py-20 sm:py-32">
       <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-4">
-          <span
-            className="text-xs uppercase tracking-wider block mb-2"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            FAQ
-          </span>
           <SplitText
             text="Common questions."
             as="h2"

@@ -66,33 +66,30 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          <div className="lg:col-span-2">
-            <p className="text-xs uppercase tracking-wider mb-4" style={{ color: 'var(--fg-muted)' }}>
-              Social
-            </p>
-            <ul className="flex flex-col gap-2.5 text-sm font-medium">
-              <li>
-                <a href="https://x.com" target="_blank" rel="noreferrer" data-cursor="pointer" className="hover:opacity-70">
-                  X / Twitter
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com" target="_blank" rel="noreferrer" data-cursor="pointer" className="hover:opacity-70">
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <a href="https://instagram.com" target="_blank" rel="noreferrer" data-cursor="pointer" className="hover:opacity-70">
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a href="https://linkedin.com" target="_blank" rel="noreferrer" data-cursor="pointer" className="hover:opacity-70">
-                  LinkedIn
-                </a>
-              </li>
-            </ul>
-          </div>
+          {studioData.socialLinks.some((s) => s.url.trim().length > 0) && (
+            <div className="lg:col-span-2">
+              <p className="text-xs uppercase tracking-wider mb-4" style={{ color: 'var(--fg-muted)' }}>
+                Social
+              </p>
+              <ul className="flex flex-col gap-2.5 text-sm font-medium">
+                {studioData.socialLinks
+                  .filter((s) => s.url.trim().length > 0)
+                  .map((s) => (
+                    <li key={s.label}>
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-cursor="pointer"
+                        className="hover:opacity-70"
+                      >
+                        {s.label}
+                      </a>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
 
           <div className="lg:col-span-2 flex lg:justify-end items-start">
             <button

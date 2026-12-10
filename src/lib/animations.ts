@@ -68,7 +68,28 @@ export function getLenis(): Lenis | null {
 
 export function scrollToTop(): void {
   if (lenisInstance && !prefersReducedMotion()) {
-    lenisInstance.scrollTo(0);
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    let cancelled = false;
+    const cancelOnManualInput = () => {
+      if (cancelled || !lenisInstance) return;
+      cancelled = true;
+      lenisInstance.stop();
+      lenisInstance.start();
+    };
+
+    window.addEventListener('wheel', cancelOnManualInput, { once: true, passive: true });
+    window.addEventListener('touchstart', cancelOnManualInput, { once: true, passive: true });
+
+    lenisInstance.scrollTo(0, {
+      duration: 1.6,
+      easing: easeInOutCubic,
+      onComplete: () => {
+        window.removeEventListener('wheel', cancelOnManualInput);
+        window.removeEventListener('touchstart', cancelOnManualInput);
+      },
+    });
   } else {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
