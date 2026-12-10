@@ -205,6 +205,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         <div ref={wordmarkRef} className="w-full max-w-[1780px] mx-auto px-[var(--gutter)]">
           <h1 className="sr-only">{studioData.brand.name}</h1>
           <svg
+            data-hero-wordmark
             viewBox={viewBox}
             preserveAspectRatio="xMidYMid meet"
             className="w-full h-auto block select-none overflow-visible"
