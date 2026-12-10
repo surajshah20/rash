@@ -337,16 +337,10 @@ const BlushbookCaseStudy: React.FC = () => {
         <div className="container-rash">
           <div data-reveal className="max-w-5xl">
             <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
-              {data.result.headline}
+              {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
             </h2>
             <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight">
-              {data.result.sub}{' '}
-              <span className="text-sm sm:text-base font-normal opacity-90">
-                {data.result.confirmPeriod}
-              </span>
-            </p>
-            <p className="mt-8 text-base sm:text-lg font-medium opacity-95">
-              Admin dashboard total revenue: Rs. {revenueCount.toLocaleString('en-IN')}
+              {data.result.sub}
             </p>
           </div>
         </div>

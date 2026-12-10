@@ -171,8 +171,7 @@ export const studioData = {
       summary:
         'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
       liveUrl: 'https://www.getblushbook.com/',
-      outcome:
-        'NPR 1 lakh+ in sales (admin dashboard total revenue Rs. 103,188) within about 1.5 months [CONFIRM: period].',
+      outcome: 'NPR 1 lakh+ in sales.',
       client: 'Own product',
       role: 'Founder & sole developer',
       timeline: '~6 months',
@@ -191,103 +190,7 @@ export const studioData = {
         {
           label: '03 / Outcome',
           heading: 'Real printed books delivered across Nepal and NPR 1 lakh+ in sales.',
-          body: 'Within about 1.5 months [CONFIRM: period], the business crossed NPR 1 lakh+ in sales (Rs. 103,188 recorded in the admin dashboard).',
-        },
-      ],
-    },
-    {
-      slug: 'solis-climate',
-      id: '02',
-      title: 'Solis Grid',
-      year: '2025',
-      isConcept: true,
-      categories: ['UI/UX Design', 'Product Engineering'],
-      summary:
-        'Concept: Real-time microgrid telemetry and operator dashboard built for clarity under pressure.',
-      outcome: 'Concept exploration for high-contrast control-room telemetry.',
-      client: 'Concept Study',
-      role: 'Product Design & Frontend Architecture',
-      timeline: 'Concept',
-      deliverables: ['Operator UI', 'Component Library', 'Live Telemetry Views'],
-      blocks: [
-        {
-          label: '01 / Context',
-          heading: 'Replacing legacy spreadsheets with sub-second grid visibility.',
-          body: 'Concept study exploring how energy operators can monitor load balancing, alerts, and forecasting in one calm interface.',
-        },
-        {
-          label: '02 / Execution',
-          heading: 'High-contrast dark & light modes tuned for control rooms.',
-          body: 'Tabular monospace numerals, accessible AA contrast, and keyboard-first navigation.',
-        },
-        {
-          label: '03 / Outcome',
-          heading: 'Interactive telemetry prototype.',
-          body: 'Demonstrates RASH’s approach to dense data visualization and responsive system design.',
-        },
-      ],
-    },
-    {
-      slug: 'mono-press',
-      id: '03',
-      title: 'Mono Press',
-      year: '2025',
-      isConcept: true,
-      categories: ['Brand Identity', 'Web Development'],
-      summary:
-        'Concept: Editorial publishing platform and kinetic type specimen for an independent architecture imprint.',
-      outcome: 'Concept exploration for longform digital monographs.',
-      client: 'Concept Study',
-      role: 'Art Direction & Editorial Platform',
-      timeline: 'Concept',
-      deliverables: ['Editorial System', 'Custom Reader', 'Type Specimens'],
-      blocks: [
-        {
-          label: '01 / Context',
-          heading: 'Bringing print-grade pacing to longform digital essays.',
-          body: 'Concept study translating sewn-spine architectural monographs into a fluid web reading experience.',
-        },
-        {
-          label: '02 / Execution',
-          heading: 'Fluid clamp() typography and frictionless footnote drawers.',
-          body: 'A 12-column editorial grid with subtle scroll choreography that never interrupts reading.',
-        },
-        {
-          label: '03 / Outcome',
-          heading: 'Typographic specimen & reader system.',
-          body: 'Demonstrates RASH’s editorial typography and layout craft.',
-        },
-      ],
-    },
-    {
-      slug: 'veloce-os',
-      id: '04',
-      title: 'Veloce OS',
-      year: '2026',
-      isConcept: true,
-      categories: ['Product Engineering', 'Motion'],
-      summary:
-        'Concept: Developer-first workflow canvas and interactive launch microsite for a local-first AI runtime.',
-      outcome: 'Concept exploration for developer tool storytelling.',
-      client: 'Concept Study',
-      role: 'Launch Site & Interactive Product Demo',
-      timeline: 'Concept',
-      deliverables: ['Launch Narrative', 'Interactive Sandbox', 'Motion System'],
-      blocks: [
-        {
-          label: '01 / Context',
-          heading: 'Explaining a complex developer runtime in ten seconds flat.',
-          body: 'Concept study showing how interactive node diagrams can replace walls of marketing copy.',
-        },
-        {
-          label: '02 / Execution',
-          heading: 'Dual-mode aesthetic that speaks to both founders and engineers.',
-          body: 'Crisp diagrams, tactile magnetic controls, and live latency indicators.',
-        },
-        {
-          label: '03 / Outcome',
-          heading: 'Interactive launch microsite concept.',
-          body: 'Demonstrates RASH’s motion and developer-product engineering.',
+          body: 'NPR 1 lakh+ in sales.',
         },
       ],
     },
@@ -444,10 +347,10 @@ export const studioData = {
     },
     result: {
       headline: 'NPR 1 lakh+',
-      sub: 'in sales within 1.5 months',
-      confirmPeriod: '[CONFIRM: period]',
-      adminRevenueNumber: 103188,
-      adminRevenueLabel: 'Recorded in admin dashboard: Rs. 103,188',
+      sub: 'in sales.',
+      confirmPeriod: '',
+      adminRevenueNumber: 100000,
+      adminRevenueLabel: '',
     },
     builder: {
       heading: 'The Builder',
