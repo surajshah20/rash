@@ -166,13 +166,13 @@ export const HalftoneFigure: React.FC<{ className?: string }> = ({ className = '
         className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-full border px-3 py-1 shadow-sm backdrop-blur-sm"
         style={{
           backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--color-lime)',
+          borderColor: 'var(--accent)',
           color: 'var(--fg)',
         }}
       >
         <span
           className="h-2 w-2 rounded-full"
-          style={{ backgroundColor: 'var(--color-lime)' }}
+          style={{ backgroundColor: 'var(--accent)' }}
         />
         <span className="text-[11px] font-medium uppercase tracking-wider">
           100% In-House
@@ -184,7 +184,7 @@ export const HalftoneFigure: React.FC<{ className?: string }> = ({ className = '
         ref={wipeRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20"
-        style={{ backgroundColor: 'var(--color-lime)' }}
+        style={{ backgroundColor: 'var(--accent)' }}
       />
 
       {useStaticFallback ? (

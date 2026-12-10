@@ -64,7 +64,7 @@ export const HalftoneStaticFallback: React.FC<HalftoneStaticFallbackProps> = ({
           >
             R
           </text>
-          <circle cx="276" cy="126" r="8" fill="#C8E01C" />
+          <circle cx="276" cy="126" r="8" fill="#0E3B2A" />
         </svg>
       )}
     </div>

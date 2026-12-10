@@ -56,9 +56,9 @@ export const WorkPage: React.FC = () => {
                 aria-pressed={active}
                 className="rounded-full border px-4 py-2 text-xs sm:text-sm font-mono-label transition-colors"
                 style={{
-                  backgroundColor: active ? 'var(--color-lime)' : 'transparent',
-                  color: active ? 'var(--color-ink)' : 'var(--fg)',
-                  borderColor: active ? 'var(--color-lime)' : 'var(--border-strong)',
+                  backgroundColor: active ? 'var(--accent)' : 'transparent',
+                  color: active ? 'var(--accent-fg)' : 'var(--fg)',
+                  borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
                 }}
               >
                 {cat}
@@ -89,8 +89,8 @@ export const WorkPage: React.FC = () => {
                   <span
                     className="rounded-full px-3 py-1 text-[11px] font-semibold"
                     style={{
-                      backgroundColor: project.isConcept ? 'rgba(11,11,10,0.78)' : 'var(--color-lime)',
-                      color: project.isConcept ? '#F4F3EE' : 'var(--color-ink)',
+                      backgroundColor: project.isConcept ? 'rgba(11,11,10,0.78)' : 'var(--accent)',
+                      color: project.isConcept ? '#F4F3EE' : 'var(--accent-fg)',
                     }}
                   >
                     {project.isConcept ? 'Concept' : 'Own product'}
@@ -105,7 +105,7 @@ export const WorkPage: React.FC = () => {
                   </h2>
                   <span
                     className="h-10 w-10 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: 'var(--color-lime)', color: 'var(--color-ink)' }}
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                   >
                     <ArrowUpRight size={18} />
                   </span>

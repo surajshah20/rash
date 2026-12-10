@@ -42,8 +42,8 @@ export const AboutPage: React.FC = () => {
                 <span
                   className="font-mono-label text-xs px-2.5 py-1 rounded-full inline-block mb-6"
                   style={{
-                    backgroundColor: 'var(--color-lime)',
-                    color: 'var(--color-ink)',
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-fg)',
                   }}
                 >
                   {val.number}

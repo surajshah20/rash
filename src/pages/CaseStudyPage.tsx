@@ -728,7 +728,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 onClick={() => navigateWithWipe(data.closingCta.buttonTo)}
                 data-cursor="pointer"
                 className="inline-flex items-center justify-center rounded-full px-8 py-4 text-base font-semibold transition-transform hover:scale-[1.02]"
-                style={{ backgroundColor: 'var(--color-lime)', color: '#0B0B0A' }}
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 {data.closingCta.buttonLabel}
               </button>
@@ -792,8 +792,8 @@ export const CaseStudyPage: React.FC = () => {
             <span
               className="rounded-full px-3 py-0.5 text-xs font-semibold"
               style={{
-                backgroundColor: project.isConcept ? 'var(--bg-elevated)' : 'var(--color-lime)',
-                color: project.isConcept ? 'var(--fg)' : 'var(--color-ink)',
+                backgroundColor: project.isConcept ? 'var(--bg-elevated)' : 'var(--accent)',
+                color: project.isConcept ? 'var(--fg)' : 'var(--accent-fg)',
               }}
             >
               Concept

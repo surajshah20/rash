@@ -69,12 +69,12 @@ export const ContactPage: React.FC = () => {
               className="rounded-[24px] border p-8 sm:p-12"
               style={{
                 backgroundColor: 'var(--bg-card)',
-                borderColor: 'var(--color-lime)',
+                borderColor: 'var(--accent)',
               }}
             >
               <div
                 className="h-12 w-12 rounded-full flex items-center justify-center mb-6"
-                style={{ backgroundColor: 'var(--color-lime)', color: 'var(--color-ink)' }}
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 <Check size={22} />
               </div>
@@ -156,9 +156,9 @@ export const ContactPage: React.FC = () => {
                         aria-pressed={active}
                         className="rounded-full border px-4 py-2 text-xs sm:text-sm font-mono-label transition-colors"
                         style={{
-                          backgroundColor: active ? 'var(--color-lime)' : 'transparent',
-                          color: active ? 'var(--color-ink)' : 'var(--fg)',
-                          borderColor: active ? 'var(--color-lime)' : 'var(--border-strong)',
+                          backgroundColor: active ? 'var(--accent)' : 'transparent',
+                          color: active ? 'var(--accent-fg)' : 'var(--fg)',
+                          borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
                         }}
                       >
                         {option}
@@ -197,8 +197,8 @@ export const ContactPage: React.FC = () => {
                     data-cursor="pointer"
                     className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm sm:text-base font-semibold transition-transform active:scale-95"
                     style={{
-                      backgroundColor: 'var(--color-lime)',
-                      color: 'var(--color-ink)',
+                      backgroundColor: 'var(--accent)',
+                      color: 'var(--accent-fg)',
                     }}
                   >
                     Send Inquiry
