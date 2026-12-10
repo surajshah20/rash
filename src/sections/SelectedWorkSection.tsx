@@ -1,121 +1,192 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
-import { SplitText } from '../components/reactbits/SplitText';
+import { gsap, prefersReducedMotion } from '../lib/animations';
 
 export const SelectedWorkSection: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
+  const reelWrapRef = useRef<HTMLDivElement>(null);
+  const reelTrackRef = useRef<HTMLDivElement>(null);
 
   const realProjects = studioData.projects.filter((p) => !p.isConcept);
   const featured = realProjects[0];
+  const useHorizontalReel = realProjects.length >= 3;
+
+  // Horizontal pinned reel activates automatically when 3+ real projects exist
+  useEffect(() => {
+    if (!useHorizontalReel || prefersReducedMotion()) return;
+    const wrap = reelWrapRef.current;
+    const track = reelTrackRef.current;
+    if (!wrap || !track) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px)', () => {
+      const getScrollAmount = () => -(track.scrollWidth - window.innerWidth);
+      const tween = gsap.to(track, {
+        x: getScrollAmount,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: wrap,
+          start: 'top top',
+          end: () => `+=${Math.abs(getScrollAmount())}`,
+          pin: true,
+          scrub: 0.75,
+          invalidateOnRefresh: true,
+        },
+      });
+      return () => tween.kill();
+    });
+
+    return () => mm.revert();
+  }, [useHorizontalReel]);
 
   if (!featured) return null;
 
+  // Horizontal reel path for 3+ real projects
+  if (useHorizontalReel) {
+    return (
+      <section id="work" ref={reelWrapRef} className="relative z-10 overflow-hidden">
+        <div ref={reelTrackRef} className="flex flex-col md:flex-row md:w-max">
+          {realProjects.map((project) => (
+            <article
+              key={project.slug}
+              data-cursor="view"
+              onClick={() => navigateWithWipe(`/work/${project.slug}`)}
+              className="w-full md:w-screen min-h-[85vh] flex items-center cursor-pointer py-16"
+              style={{ backgroundColor: '#FB5093', color: '#322D2A' }}
+            >
+              <div className="container-rash">
+                <h2 className="type-display font-bold uppercase text-white">{project.title}</h2>
+                <p className="mt-4 type-body max-w-xl text-[#322D2A]">{project.summary}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // Single real project: full-bleed Blushbook colour-takeover panel (no empty slots)
   return (
     <section
       id="work"
-      className="relative z-10 -mt-6 pt-16 sm:pt-24 pb-16 sm:pb-24 overflow-hidden"
-      style={{
-        background:
-          'linear-gradient(180deg, transparent 0%, var(--bg-elevated) 14%, var(--bg-elevated) 86%, transparent 100%)',
-      }}
+      className="relative z-10 w-full py-14 sm:py-20 lg:py-24"
+      style={{ backgroundColor: '#FB5093', color: '#0B0B0A' }}
     >
-      {/* Section Header */}
-      <div className="container-rash mb-10 sm:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <SplitText
-          text="Selected work"
-          as="h2"
-          className="font-display text-4xl sm:text-6xl font-bold tracking-tight"
-        />
-        <button
-          type="button"
-          onClick={() => navigateWithWipe('/work')}
-          data-cursor="pointer"
-          className="self-start sm:self-auto inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)]"
-          style={{ borderColor: 'var(--border-strong)' }}
-        >
-          All Projects ({realProjects.length})
-          <ArrowUpRight size={15} />
-        </button>
-      </div>
-
-      {/* Full-width Blushbook Feature Card (no outer border, natural image colours) */}
       <div className="container-rash">
+        {/* Top bar */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 border-b"
+          style={{ borderColor: 'rgba(11, 11, 10, 0.18)' }}
+        >
+          <span className="type-caption font-semibold uppercase tracking-wider text-[#0B0B0A]">
+            Selected work
+          </span>
+          <button
+            type="button"
+            onClick={() => navigateWithWipe('/work')}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+            style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
+          >
+            All Projects ({realProjects.length})
+            <ArrowUpRight size={15} />
+          </button>
+        </div>
+
+        {/* Full-bleed takeover grid */}
         <article
           data-cursor="view"
           onClick={() => navigateWithWipe(`/work/${featured.slug}`)}
-          className="group cursor-pointer"
+          className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center cursor-pointer"
         >
-          {/* Full-width image block */}
-          <div className="relative w-full h-[320px] sm:h-[480px] lg:h-[580px] rounded-[12px] overflow-hidden bg-[#FB5093]">
-            <img
-              src="/work/blushbook/work-card.jpg"
-              alt="Blushbook — Thank-you postcard and printed Dashain 2025 photo book"
-              loading="lazy"
-              className="w-full h-full object-cover object-[72%_center] sm:object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
-
-            {/* Subtle gradient only behind lower-left text for legibility */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-44"
-              style={{
-                background:
-                  'linear-gradient(to top, rgba(11,11,10,0.38) 0%, rgba(11,11,10,0.12) 55%, transparent 100%)',
-              }}
-            />
-
-            <h3 className="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-[#F4F3EE]">
-              {featured.title}
-            </h3>
-          </div>
-
-          {/* Two-column meta + description row underneath */}
-          <div className="mt-5 sm:mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
-            <div className="lg:col-span-5 flex flex-wrap items-center gap-2.5">
-              <span className="text-sm font-medium" style={{ color: 'var(--fg-muted)' }}>
-                {featured.year}
-              </span>
+          {/* Left: Blushbook Typography, Outcome & Meta */}
+          <div className="lg:col-span-6 flex flex-col items-start gap-6">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className="rounded-full px-3 py-1 text-xs font-semibold"
-                style={{
-                  backgroundColor: 'var(--color-lime)',
-                  color: 'var(--color-ink)',
-                }}
+                className="rounded-full px-3.5 py-1 text-xs font-semibold"
+                style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
               >
-                Own product
+                {featured.year} · Own product
               </span>
               {featured.categories.map((cat) => (
                 <span
                   key={cat}
-                  className="rounded-full border px-3 py-1 text-xs"
-                  style={{ borderColor: 'var(--border)', color: 'var(--fg-muted)' }}
+                  className="rounded-full px-3.5 py-1 text-xs font-medium"
+                  style={{ backgroundColor: 'rgba(249, 242, 234, 0.85)', color: '#0B0B0A' }}
                 >
                   {cat}
                 </span>
               ))}
             </div>
 
-            <div className="lg:col-span-7 flex flex-col gap-2">
-              <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-                {featured.summary}
-              </p>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-sm sm:text-base font-bold">{featured.outcome}</p>
+            <h2
+              className="font-display text-6xl sm:text-7xl lg:text-[6.5rem] font-bold uppercase tracking-tight leading-[0.88]"
+              style={{ color: '#FFFFFF' }}
+            >
+              {featured.title}
+            </h2>
+
+            <p className="type-body max-w-xl font-medium" style={{ color: '#0B0B0A' }}>
+              {featured.summary}
+            </p>
+
+            {/* Cream outcome + actions bar (16.1:1 contrast) */}
+            <div
+              className="w-full max-w-xl rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
+            >
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider block opacity-75">
+                  Outcome
+                </span>
+                <p className="font-display text-xl sm:text-2xl font-bold mt-0.5">
+                  {featured.outcome}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 shrink-0">
                 {featured.liveUrl && (
                   <a
                     href={featured.liveUrl}
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    data-cursor="pointer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:opacity-75"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:opacity-70"
+                    style={{ color: '#0B0B0A' }}
                   >
                     Live site
                     <ExternalLink size={14} />
                   </a>
                 )}
+                <span
+                  aria-hidden="true"
+                  className="h-12 w-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                  style={{ backgroundColor: '#0B0B0A', color: '#F9F2EA' }}
+                >
+                  <ArrowUpRight size={20} />
+                </span>
               </div>
+            </div>
+          </div>
+
+          {/* Right: Real Blushbook Photography */}
+          <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-end">
+            <div className="col-span-8 rounded-[16px] overflow-hidden shadow-2xl aspect-[4/5] bg-[#F9F2EA]">
+              <img
+                src="/work/blushbook/book-dashain-kathmandu.jpg"
+                alt="Printed Blushbook Dashain 2025 photo book held over Kathmandu"
+                loading="lazy"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="col-span-4 rounded-[16px] overflow-hidden shadow-xl aspect-[3/4] bg-[#F9F2EA]">
+              <img
+                src="/work/blushbook/postcard-front.jpg"
+                alt="Blushbook thank-you postcard"
+                loading="lazy"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
             </div>
           </div>
         </article>
