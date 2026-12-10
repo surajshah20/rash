@@ -104,7 +104,7 @@ export const SelectedWorkSection: React.FC = () => {
           <div className="lg:col-span-6 flex flex-col items-start gap-5 sm:gap-6">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="rounded-full px-3.5 py-1 text-xs font-semibold"
+                className="rounded-full px-3.5 py-1 text-[13px] font-semibold"
                 style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
               >
                 {featured.year} · Own product
@@ -112,7 +112,7 @@ export const SelectedWorkSection: React.FC = () => {
               {featured.categories.map((cat) => (
                 <span
                   key={cat}
-                  className="rounded-full px-3.5 py-1 text-xs font-medium"
+                  className="rounded-full px-3.5 py-1 text-[13px] font-medium"
                   style={{ backgroundColor: 'rgba(249, 242, 234, 0.88)', color: '#0B0B0A' }}
                 >
                   {cat}

@@ -231,9 +231,10 @@ const BlushbookCaseStudy: React.FC = () => {
                 {data.hero.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border px-3.5 py-1 text-xs font-medium"
+                    className="rounded-full border px-3.5 py-1 text-[13px] font-medium"
                     style={{
-                      borderColor: 'rgba(50, 45, 42, 0.22)',
+                      backgroundColor: palette.cream,
+                      borderColor: 'rgba(50, 45, 42, 0.28)',
                       color: palette.ink,
                     }}
                   >
@@ -289,16 +290,28 @@ const BlushbookCaseStudy: React.FC = () => {
         style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
       >
         <div className="container-rash">
-          <div data-reveal className="max-w-5xl">
-            <span className="text-xs font-semibold uppercase tracking-wider block mb-3 text-[#322D2A]">
+          <div data-reveal>
+            <span className="text-[13px] font-semibold uppercase tracking-wider block mb-6 text-[#322D2A]">
               Outcome
             </span>
-            <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
-              {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
-            </h2>
-            <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
-              {data.result.sub}
-            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-end">
+              <div>
+                <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
+                  {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
+                </h2>
+                <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
+                  {data.result.sub}
+                </p>
+              </div>
+              <div>
+                <p className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
+                  {data.result.secondaryHeadline}
+                </p>
+                <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
+                  {data.result.secondarySub}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -389,18 +402,13 @@ const BlushbookCaseStudy: React.FC = () => {
         >
           {/* Walkthrough Video Card */}
           <div
-            className="shrink-0 rounded-[16px] border p-5 sm:p-6 flex flex-col justify-between w-[88vw] md:w-[64vw] max-w-[920px]"
+            className="shrink-0 rounded-[16px] border overflow-hidden flex flex-col w-[90vw] md:w-[76vw] max-w-[1120px]"
             style={{
               backgroundColor: '#FFFFFF',
               borderColor: 'rgba(50, 45, 42, 0.16)',
             }}
           >
-            <div className="flex items-center justify-between text-sm mb-3" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
-              <span>Walkthrough</span>
-              <span>AI Mode</span>
-            </div>
-
-            <div className="w-full aspect-video rounded-xl overflow-hidden bg-[#141110]">
+            <div className="w-full aspect-video bg-[#141110]">
               <video
                 src={data.builder.video}
                 poster={data.builder.poster}
@@ -409,30 +417,34 @@ const BlushbookCaseStudy: React.FC = () => {
                 loop
                 autoPlay={!prefersReducedMotion()}
                 controls
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover block"
               />
             </div>
 
-            <p className="mt-4 text-base sm:text-lg font-medium leading-snug">
-              End-to-end AI Mode flow from photo selection to editable spreads.
-            </p>
+            <div
+              className="px-5 py-4 sm:px-6 sm:py-5 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+              style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+            >
+              <span className="text-[13px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                Walkthrough · AI Mode
+              </span>
+              <p className="text-base sm:text-lg font-medium leading-snug">
+                End-to-end AI Mode flow from photo selection to editable spreads.
+              </p>
+            </div>
           </div>
 
           {data.builder.screens.map((screen, idx) => (
             <div
               key={screen.image}
-              className="shrink-0 rounded-[16px] border p-5 sm:p-6 flex flex-col justify-between w-[88vw] md:w-[64vw] max-w-[920px]"
+              className="shrink-0 rounded-[16px] border overflow-hidden flex flex-col w-[90vw] md:w-[76vw] max-w-[1120px]"
               style={{
                 backgroundColor: '#FFFFFF',
                 borderColor: 'rgba(50, 45, 42, 0.16)',
               }}
             >
-              <div className="flex items-center justify-between text-sm mb-3" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
-                <span>Step {String(idx + 1).padStart(2, '0')}</span>
-              </div>
-
               <div
-                className="w-full aspect-video rounded-xl overflow-hidden"
+                className="w-full aspect-video"
                 style={{ backgroundColor: palette.cream }}
               >
                 <img
@@ -443,7 +455,15 @@ const BlushbookCaseStudy: React.FC = () => {
                 />
               </div>
 
-              <p className="mt-4 text-base sm:text-lg font-medium leading-snug">{screen.caption}</p>
+              <div
+                className="px-5 py-4 sm:px-6 sm:py-5 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+              >
+                <span className="text-[13px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                  Step {String(idx + 1).padStart(2, '0')}
+                </span>
+                <p className="text-base sm:text-lg font-medium leading-snug">{screen.caption}</p>
+              </div>
             </div>
           ))}
         </div>

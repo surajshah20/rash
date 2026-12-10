@@ -38,6 +38,8 @@ export interface BlushbookCaseStudyData {
   result: {
     headline: string;
     sub: string;
+    secondaryHeadline: string;
+    secondarySub: string;
     adminRevenueNumber: number;
     adminRevenueLabel: string;
   };
@@ -360,6 +362,10 @@ export const studioData = {
     blushbookLine: 'I also run Blushbook, a photo book business I built end to end.',
     blushbookTo: '/work/blushbook',
   },
+  proofStats: [
+    { value: 'NPR 1 lakh+', label: 'in sales' },
+    { value: '55+', label: 'books printed' },
+  ],
   blushbookCaseStudy: {
     palette: {
       blushPink: '#FB5093',
@@ -394,7 +400,9 @@ export const studioData = {
     },
     result: {
       headline: 'NPR 1 lakh+',
-      sub: 'in sales.',
+      sub: 'in sales',
+      secondaryHeadline: '55+',
+      secondarySub: 'books printed',
       adminRevenueNumber: 100000,
       adminRevenueLabel: '',
     },
