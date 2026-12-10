@@ -30,6 +30,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const { isDevMode } = useTheme();
   const [shouldShow, setShouldShow] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
+    if (prefersReducedMotion()) return false;
     return window.sessionStorage.getItem(SESSION_KEY) !== '1';
   });
 
@@ -100,12 +101,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       });
       timelineRef.current = tl;
 
-      // 0.0s - 1.2s: Big R fills bottom-up while odometer counter runs 0 -> 100
+      // 0.0s - 0.7s: Big R fills bottom-up while odometer counter runs 0 -> 100
       tl.to(
         prog,
         {
           val: 100,
-          duration: 1.2,
+          duration: 0.7,
           ease: 'power2.inOut',
           onUpdate: () => {
             const p = Math.round(prog.val);
@@ -124,46 +125,46 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         0
       );
 
-      // 1.2s - 1.6s: Center group with transform x:0 as A, S, H slide in (60ms stagger)
+      // 0.7s - 0.92s: Center group with transform x:0 as A, S, H slide in (40ms stagger)
       tl.to(
         group,
         {
           x: 0,
-          duration: 0.38,
+          duration: 0.24,
           ease: 'expo.out',
         },
-        1.2
+        0.7
       );
 
       const ashSpans = ashWrap.querySelectorAll('span');
       if (ashSpans.length) {
         tl.fromTo(
           ashSpans,
-          { x: 36, opacity: 0 },
+          { x: 32, opacity: 0 },
           {
             x: 0,
             opacity: 1,
-            duration: 0.28,
-            stagger: 0.06,
+            duration: 0.2,
+            stagger: 0.04,
             ease: 'expo.out',
             immediateRender: false,
           },
-          1.2
+          0.7
         );
       }
 
-      // Fade out counter & Skip at start of handoff so neither overlaps Hero
+      // Fade out counter & Skip at start of handoff
       tl.to(
         [counterRef.current, skipRef.current],
         {
           opacity: 0,
-          duration: 0.22,
+          duration: 0.16,
           ease: 'power2.out',
         },
-        1.42
+        0.84
       );
 
-      // 1.6s - 2.0s: Transform-only shared-element flip to exact Hero wordmark position & scale
+      // 0.92s - 1.15s: Transform-only shared-element flip to Hero wordmark
       tl.add(() => {
         const heroTarget = document.querySelector<HTMLElement>('[data-hero-wordmark]');
         if (!heroTarget) return;
@@ -181,20 +182,20 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             x: dx,
             y: dy,
             scale,
-            duration: 0.4,
+            duration: 0.23,
             ease: 'power4.inOut',
           });
         }
-      }, 1.6);
+      }, 0.92);
 
       tl.to(
         bgRef.current,
         {
           opacity: 0,
-          duration: 0.38,
+          duration: 0.22,
           ease: 'expo.out',
         },
-        1.62
+        0.93
       );
     };
 

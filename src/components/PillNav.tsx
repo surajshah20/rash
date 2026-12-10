@@ -1,18 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { prefersReducedMotion } from '../lib/animations';
-import { Magnet } from './reactbits/Magnet';
 
 export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
-  const { theme, isDevMode, toggleTheme } = useTheme();
+  const { isDevMode, toggleTheme } = useTheme();
   const { navigateWithWipe } = usePageTransition();
   const location = useLocation();
 
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -24,8 +22,6 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
-      setIsScrolled(currentY > 48);
-
       if (!prefersReducedMotion() && !mobileOpen) {
         if (currentY > 140 && currentY > lastScrollY.current + 6) {
           setIsHidden(true);
@@ -35,7 +31,6 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
       } else {
         setIsHidden(false);
       }
-
       lastScrollY.current = currentY;
     };
 
@@ -53,159 +48,138 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center pointer-events-none px-3 sm:px-6 pt-3 sm:pt-5"
+      className="fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md"
       style={{
+        backgroundColor: 'var(--nav-bg)',
+        borderColor: 'var(--border)',
         opacity: ready ? 1 : 0,
         transform: !ready
-          ? 'translateY(-16px)'
+          ? 'translateY(-12px)'
           : isHidden
-            ? 'translateY(-130%)'
+            ? 'translateY(-100%)'
             : 'translateY(0%)',
         transition:
-          'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+          'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       <nav
         aria-label="Primary navigation"
-        className={`${ready ? 'pointer-events-auto' : 'pointer-events-none'} flex items-center justify-between gap-2 sm:gap-4 rounded-full border backdrop-blur-md transition-all duration-300 ${
-          isScrolled ? 'px-3 py-1.5 sm:px-4 sm:py-2 scale-[0.96]' : 'px-3.5 py-2 sm:px-5 sm:py-2.5 scale-100'
+        className={`container-rash h-16 sm:h-[72px] flex items-center justify-between gap-4 ${
+          ready ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
-        style={{
-          backgroundColor: 'var(--pill-bg)',
-          borderColor: 'var(--pill-border)',
-          boxShadow: '0 10px 30px -12px rgba(0,0,0,0.16)',
-        }}
       >
-        {/* Logo */}
+        {/* Left: RASH wordmark */}
         <button
           type="button"
           onClick={() => navigateWithWipe('/')}
-          data-cursor="pointer"
-          className="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase px-2 py-1 rounded-full transition-opacity hover:opacity-75 text-[var(--fg)]"
-          aria-label="RASH Home"
+          className="font-display text-xl sm:text-2xl font-extrabold tracking-tight uppercase hover:opacity-75 transition-opacity"
         >
           {studioData.brand.name}
         </button>
 
-        {/* Desktop Links */}
-        <ul className="hidden md:flex items-center gap-1">
-          {studioData.nav.links.map((link) => {
-            const active =
-              location.pathname === link.to ||
-              (link.to === '/work' && location.pathname.startsWith('/work/'));
-            return (
-              <li key={link.to}>
+        {/* Center/Right: Links + Plain Light/Dark toggle + Main CTA */}
+        <div className="hidden md:flex items-center gap-7">
+          <div className="flex items-center gap-6">
+            {studioData.nav.links.map((link) => {
+              const active =
+                location.pathname === link.to ||
+                (link.to === '/work' && location.pathname.startsWith('/work/'));
+              return (
                 <button
+                  key={link.to}
                   type="button"
                   onClick={() => navigateWithWipe(link.to)}
-                  data-cursor="pointer"
-                  className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[var(--fg)] text-[var(--bg)]'
-                      : 'text-[var(--fg)] hover:bg-[var(--border)]'
-                  }`}
+                  className="text-sm font-medium transition-opacity hover:opacity-100"
+                  style={{
+                    color: 'var(--fg)',
+                    opacity: active ? 1 : 0.72,
+                    textDecoration: active ? 'underline' : 'none',
+                    textUnderlineOffset: '6px',
+                  }}
                 >
                   {link.label}
                 </button>
-              </li>
-            );
-          })}
-        </ul>
+              );
+            })}
+          </div>
 
-        {/* Mode Toggle + CTA + Mobile Menu */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
+
           <button
             type="button"
             onClick={handleToggle}
-            data-cursor="pointer"
-            aria-label={`Switch to ${isDevMode ? 'Design' : 'Dev'} Mode`}
-            aria-pressed={isDevMode}
-            className="flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-label uppercase transition-colors hover:border-[var(--border-strong)]"
+            aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-1.5 rounded-md border transition-colors hover:bg-[var(--border)]"
             style={{ borderColor: 'var(--border)' }}
           >
-            <span
-              className="h-2 w-2 rounded-full transition-colors"
-              style={{
-                backgroundColor: theme === 'dev' ? 'var(--color-lime)' : 'var(--fg)',
-              }}
-            />
-            <span className="hidden xs:inline sm:inline">
-              {isDevMode ? 'DEV MODE' : 'DESIGN MODE'}
-            </span>
-            <span className="xs:hidden sm:hidden">{isDevMode ? 'DEV' : 'DES'}</span>
+            {isDevMode ? <Sun size={14} /> : <Moon size={14} />}
+            <span>{isDevMode ? 'Light' : 'Dark'}</span>
           </button>
-
-          <Magnet padding={28} magnetStrength={4} className="hidden sm:inline-block">
-            <button
-              type="button"
-              onClick={() => navigateWithWipe('/contact')}
-              data-cursor="pointer"
-              className="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-transform active:scale-95"
-              style={{
-                backgroundColor: 'var(--color-lime)',
-                color: 'var(--color-ink)',
-              }}
-            >
-              {studioData.nav.cta}
-            </button>
-          </Magnet>
 
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center rounded-full p-2 border"
-            style={{ borderColor: 'var(--border)' }}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
+            onClick={() => navigateWithWipe('/contact')}
+            className="rounded-full px-5 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-fg)',
+            }}
           >
-            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+            {studioData.nav.cta}
+          </button>
+        </div>
+
+        {/* Mobile controls */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggle}
+            aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            {isDevMode ? <Sun size={14} /> : <Moon size={14} />}
+            <span>{isDevMode ? 'Light' : 'Dark'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="p-2 rounded-md border"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Dropdown Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
-          className="pointer-events-auto md:hidden mt-2 w-full max-w-[340px] rounded-[24px] border p-4 backdrop-blur-xl"
+          className="md:hidden border-t px-4 py-5 flex flex-col gap-3"
           style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-strong)',
-            boxShadow: '0 20px 50px -12px rgba(0,0,0,0.28)',
+            backgroundColor: 'var(--bg)',
+            borderColor: 'var(--border)',
           }}
         >
-          <ul className="flex flex-col gap-1">
-            {studioData.nav.links.map((link) => {
-              const active = location.pathname === link.to;
-              return (
-                <li key={link.to}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      navigateWithWipe(link.to);
-                    }}
-                    className={`w-full text-left px-4 py-2.5 rounded-full text-base font-medium transition-colors ${
-                      active
-                        ? 'bg-[var(--fg)] text-[var(--bg)]'
-                        : 'text-[var(--fg)] hover:bg-[var(--border)]'
-                    }`}
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {studioData.nav.links.map((link) => (
+            <button
+              key={link.to}
+              type="button"
+              onClick={() => navigateWithWipe(link.to)}
+              className="py-2 text-left font-display text-2xl font-bold tracking-tight"
+            >
+              {link.label}
+            </button>
+          ))}
           <button
             type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              navigateWithWipe('/contact');
-            }}
-            className="mt-3 w-full rounded-full px-4 py-2.5 text-sm font-semibold"
+            onClick={() => navigateWithWipe('/contact')}
+            className="mt-2 rounded-full px-5 py-3 text-base font-semibold text-center"
             style={{
-              backgroundColor: 'var(--color-lime)',
-              color: 'var(--color-ink)',
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-fg)',
             }}
           >
             {studioData.nav.cta}

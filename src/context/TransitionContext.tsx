@@ -45,7 +45,7 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       setTargetLabel(getRouteLabel(to));
       setPhase('in');
-      // 260ms wipe in -> navigate -> 260ms wipe out (520ms total)
+      // 220ms wipe in -> navigate -> 220ms wipe out (440ms total)
       window.setTimeout(() => {
         navigate(to);
         window.scrollTo(0, 0);
@@ -56,8 +56,8 @@ export const TransitionProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         window.setTimeout(() => {
           setPhase('idle');
           ScrollTrigger.refresh();
-        }, 260);
-      }, 260);
+        }, 220);
+      }, 220);
     },
     [location.pathname, navigate]
   );

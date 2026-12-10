@@ -1,66 +1,78 @@
 :root {
-  /* Core Palette */
-  --color-lime: #C8E01C;
-  --color-ink: #0B0B0A;
+  /* Core Palette: Warm Paper + Ink + Deep Green Accent */
   --color-paper: #F4F3EE;
+  --color-ink: #0B0B0A;
   --color-deep-green: #0E3B2A;
+  --color-deep-green-soft: #175B41;
+  --color-deep-green-tint: #8FD4B4;
 
   /* Radii */
   --radius-pill: 999px;
-  --radius-card: 24px;
+  --radius-card: 16px;
 
   /* Typography */
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Type Scale (min 16px body, size contrast over weight alone) */
+  --text-display: clamp(3.25rem, 10vw, 8.5rem);
+  --text-h1: clamp(2.5rem, 6vw, 5.25rem);
+  --text-h2: clamp(1.875rem, 3.8vw, 3.5rem);
+  --text-h3: clamp(1.375rem, 2vw, 1.875rem);
+  --text-body: clamp(1rem, 1.1vw, 1.125rem);
+  --text-caption: 0.875rem;
+
   /* Layout */
   --max-width: 1440px;
   --gutter: clamp(1rem, 3vw, 2.5rem);
 
-  /* Theme Defaults: DESIGN MODE */
+  /* Theme Defaults: Light (Paper + Ink) */
   --bg: var(--color-paper);
-  --bg-elevated: #ECEAE2;
+  --bg-elevated: #EAE8E0;
   --bg-card: #FFFFFF;
   --bg-invert: var(--color-ink);
   --fg: var(--color-ink);
-  --fg-muted: rgba(11, 11, 10, 0.62);
-  --fg-subtle: rgba(11, 11, 10, 0.42);
+  --fg-muted: rgba(11, 11, 10, 0.72);
+  --fg-subtle: rgba(11, 11, 10, 0.56);
   --fg-on-invert: var(--color-paper);
-  --border: rgba(11, 11, 10, 0.12);
-  --border-strong: rgba(11, 11, 10, 0.24);
-  --pill-bg: rgba(244, 243, 238, 0.84);
-  --pill-border: rgba(11, 11, 10, 0.14);
-  --wordmark-size: clamp(3.25rem, 21vw, 21rem);
+  --border: rgba(11, 11, 10, 0.14);
+  --border-strong: rgba(11, 11, 10, 0.28);
+  --nav-bg: rgba(244, 243, 238, 0.9);
+  --accent: var(--color-deep-green);
+  --accent-fg: var(--color-paper);
+  --focus-ring: var(--color-deep-green);
 }
 
 [data-theme='dev'] {
   --bg: var(--color-ink);
   --bg-elevated: #141412;
-  --bg-card: #181815;
-  --bg-invert: #181815;
+  --bg-card: #171715;
+  --bg-invert: #171715;
   --fg: var(--color-paper);
-  --fg-muted: rgba(244, 243, 238, 0.62);
-  --fg-subtle: rgba(244, 243, 238, 0.42);
+  --fg-muted: rgba(244, 243, 238, 0.74);
+  --fg-subtle: rgba(244, 243, 238, 0.56);
   --fg-on-invert: var(--color-paper);
-  --border: rgba(244, 243, 238, 0.14);
-  --border-strong: rgba(244, 243, 238, 0.28);
-  --pill-bg: rgba(11, 11, 10, 0.84);
-  --pill-border: rgba(244, 243, 238, 0.16);
+  --border: rgba(244, 243, 238, 0.16);
+  --border-strong: rgba(244, 243, 238, 0.3);
+  --nav-bg: rgba(11, 11, 10, 0.9);
+  --accent: var(--color-deep-green-soft);
+  --accent-fg: var(--color-paper);
+  --focus-ring: var(--color-deep-green-tint);
 }
 
-/* Smooth theme crossfade fallback when View Transitions API is unavailable */
 html {
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Circular reveal via View Transitions API (< 600ms) */
+/* Circular reveal via View Transitions API (< 520ms) */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -73,7 +85,7 @@ html {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: rash-theme-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rash-theme-reveal 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes rash-theme-reveal {

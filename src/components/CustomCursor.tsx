@@ -1,145 +1,73 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { isTouchDevice, prefersReducedMotion } from '../lib/animations';
 
-type CursorMode = 'default' | 'pointer' | 'view' | 'native';
-
+/**
+ * Contextual cursor pill: appears ONLY over project cards ([data-cursor="view"])
+ * with a clean "View" label. Never covers text; disabled on touch and reduced motion.
+ */
 export const CustomCursor: React.FC = () => {
-  const cursorRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [hasPointer, setHasPointer] = useState(false);
-  const [mode, setMode] = useState<CursorMode>('default');
+  const [isVisible, setIsVisible] = useState(false);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef({ x: -100, y: -100, active: false });
 
   useEffect(() => {
-    const checkEligible = () => !isTouchDevice() && !prefersReducedMotion();
-
-    if (!checkEligible()) {
-      document.documentElement.classList.remove('has-custom-cursor');
+    const check = () => !isTouchDevice() && !prefersReducedMotion();
+    if (!check()) {
       setEnabled(false);
       return;
     }
-
     setEnabled(true);
 
     let rafId = 0;
-    let initialized = false;
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    const renderFrame = () => {
+    const renderPosition = () => {
+      rafId = 0;
       const el = cursorRef.current;
-      if (el && initialized) {
-        currentX += (targetX - currentX) * 0.28;
-        currentY += (targetY - currentY) * 0.28;
-        el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
-      }
-      rafId = window.requestAnimationFrame(renderFrame);
+      if (!el || !posRef.current.active) return;
+      el.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0) translate(-50%, -50%)`;
     };
 
-    const onMove = (e: MouseEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-
-      if (!initialized) {
-        initialized = true;
-        currentX = e.clientX;
-        currentY = e.clientY;
-        const el = cursorRef.current;
-        if (el) {
-          el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
-        }
-        document.documentElement.classList.add('has-custom-cursor');
-        setHasPointer(true);
-      }
+    const onMouseMove = (e: MouseEvent) => {
+      posRef.current.x = e.clientX;
+      posRef.current.y = e.clientY;
+      posRef.current.active = true;
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      const overView = Boolean(target?.closest('[data-cursor="view"]'));
+      setIsVisible(overView);
 
-      // Use native cursor over form inputs, textareas, selects, and active text selections
-      const selection = window.getSelection();
-      const isSelectingText = Boolean(selection && selection.type === 'Range' && selection.toString().length > 0);
-      if (
-        isSelectingText ||
-        target.closest('input, textarea, select, [contenteditable="true"]')
-      ) {
-        setMode('native');
-        return;
-      }
-
-      if (target.closest('[data-cursor="view"]')) {
-        setMode('view');
-        return;
-      }
-
-      if (target.closest('a, button, [data-cursor="pointer"]')) {
-        setMode('pointer');
-        return;
-      }
-
-      setMode('default');
-    };
-
-    const onLeave = () => {
-      setHasPointer(false);
-      initialized = false;
-      document.documentElement.classList.remove('has-custom-cursor');
-    };
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onMotionChange = () => {
-      if (!checkEligible()) {
-        onLeave();
-        setEnabled(false);
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(renderPosition);
       }
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    window.addEventListener('mousemove', onMove, { passive: true });
+    const onLeave = () => setIsVisible(false);
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
-    motionQuery.addEventListener?.('change', onMotionChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      document.documentElement.classList.remove('has-custom-cursor');
-      window.removeEventListener('mousemove', onMove);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseleave', onLeave);
-      motionQuery.removeEventListener?.('change', onMotionChange);
     };
   }, []);
 
   if (!enabled) return null;
 
-  const sizeClass =
-    mode === 'view'
-      ? 'h-14 w-14 text-[11px] font-semibold tracking-wider'
-      : mode === 'pointer'
-      ? 'h-8 w-8'
-      : 'h-[14px] w-[14px]';
-
-  const isVisible = hasPointer && mode !== 'native';
-
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 pointer-events-none"
+      className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider shadow-lg transition-opacity duration-150"
       style={{
-        zIndex: 2147483647,
+        backgroundColor: 'var(--fg)',
+        color: 'var(--bg)',
         opacity: isVisible ? 1 : 0,
+        transform: 'translate3d(-100px, -100px, 0)',
       }}
     >
-      <div
-        className={`flex items-center justify-center rounded-full font-mono-label uppercase transition-[width,height,transform] duration-150 ease-out ${sizeClass}`}
-        style={{
-          backgroundColor: '#C8E01C',
-          color: '#0B0B0A',
-          border: '1.5px solid #0B0B0A',
-          boxShadow: '0 2px 8px rgba(11, 11, 10, 0.22)',
-        }}
-      >
-        {mode === 'view' ? 'View' : null}
-      </div>
+      View
     </div>
   );
 };

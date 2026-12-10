@@ -6,7 +6,6 @@ import { destroyLenis, initLenis } from './lib/animations';
 import { Preloader } from './components/Preloader';
 import { PillNav } from './components/PillNav';
 import { CustomCursor } from './components/CustomCursor';
-import { ScrollLine } from './components/ScrollLine';
 import { PageTransition } from './components/PageTransition';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -39,7 +38,6 @@ const AppShell: React.FC = () => {
       />
       <CustomCursor />
       <PageTransition />
-      <ScrollLine />
       <PillNav ready={preloaderReady} />
       <main className="relative z-10 flex-1">
         <Routes>

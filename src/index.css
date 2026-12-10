@@ -14,12 +14,14 @@
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.55;
     overflow-x: clip;
   }
 
   ::selection {
-    background-color: var(--color-lime);
-    color: var(--color-ink);
+    background-color: var(--accent);
+    color: var(--accent-fg);
   }
 
   a:focus-visible,
@@ -27,14 +29,14 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid var(--color-lime);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-label {
@@ -49,32 +51,40 @@
   padding-inline: var(--gutter);
 }
 
-.wordmark-hero {
-  font-size: var(--wordmark-size);
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-  font-weight: 800;
-  text-transform: uppercase;
-  user-select: none;
+.type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
 }
 
-/* Custom cursor hiding on fine pointers only after first mousemove */
-@media (hover: hover) and (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor body,
-  html.has-custom-cursor a,
-  html.has-custom-cursor button,
-  html.has-custom-cursor [data-cursor] {
-    cursor: none;
-  }
+.type-h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
 
-  html.has-custom-cursor input,
-  html.has-custom-cursor textarea,
-  html.has-custom-cursor [contenteditable='true'] {
-    cursor: text !important;
-  }
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
 
-  html.has-custom-cursor select {
-    cursor: auto !important;
-  }
+.type-h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.type-caption {
+  font-size: var(--text-caption);
+  line-height: 1.45;
 }

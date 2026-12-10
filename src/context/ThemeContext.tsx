@@ -17,7 +17,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<StudioTheme>(() => {
     if (typeof window === 'undefined') return 'design';
     const param = new URLSearchParams(window.location.search).get('mode');
-    if (param === 'dev' || param === 'design') return param;
+    if (param === 'dev' || param === 'dark') return 'dev';
+    if (param === 'design' || param === 'light') return 'design';
     const saved = window.localStorage.getItem(STORAGE_KEY);
     return saved === 'dev' ? 'dev' : 'design';
   });
