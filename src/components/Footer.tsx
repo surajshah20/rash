@@ -96,7 +96,7 @@ export const Footer: React.FC = () => {
               type="button"
               onClick={scrollToTop}
               data-cursor="pointer"
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition-colors hover:bg-[var(--color-lime)] hover:text-[var(--color-ink)] hover:border-transparent"
+              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] hover:border-transparent"
               style={{ borderColor: 'var(--border-strong)' }}
             >
               Back to top

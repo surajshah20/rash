@@ -159,7 +159,8 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
 
         const r = Math.max(0.8, pt.weight * maxDot * (1 + boost * 0.9));
         if (boost > 0.16) {
-          ctx.fillStyle = `rgba(200, 224, 28, ${Math.min(1, 0.45 + boost * 0.55)})`;
+          const accentRgb = isDevMode ? '143, 212, 180' : '14, 59, 42';
+          ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, 0.5 + boost * 0.5)})`;
         } else {
           const alpha = photoLoaded ? Math.min(0.92, 0.18 + pt.weight * 0.72) : Math.min(0.42, 0.1 + pt.weight * 0.35);
           ctx.fillStyle = `rgba(${dotRgb}, ${alpha})`;
@@ -274,7 +275,13 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
       <canvas ref={canvasRef} className="block w-full h-full" />
 
       {!photoLoaded && (
-        <div className="pointer-events-none absolute inset-0 flex items-end justify-start p-5 sm:p-6">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
+          <span
+            className="text-xs font-medium uppercase tracking-wider"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Portrait Placeholder · Photo pending
+          </span>
           <span
             className="font-display text-lg sm:text-xl font-medium tracking-tight"
             style={{ color: 'var(--fg)' }}

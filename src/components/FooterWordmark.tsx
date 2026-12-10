@@ -145,7 +145,7 @@ export const FooterWordmark: React.FC = () => {
 
       const dev = isDevRef.current;
       const baseRgb: [number, number, number] = dev ? [244, 243, 238] : [11, 11, 10];
-      const limeRgb: [number, number, number] = [200, 224, 28];
+      const accentRgb: [number, number, number] = dev ? [143, 212, 180] : [14, 59, 42];
       const bgDotStyle = dev ? 'rgba(244, 243, 238, 0.13)' : 'rgba(11, 11, 10, 0.13)';
 
       const pTarget = pointerTargetRef.current;
@@ -205,7 +205,7 @@ export const FooterWordmark: React.FC = () => {
 
         if (dot.isLetter) {
           const r = dot.baseRadius * (1 + influence * 0.95);
-          ctx.fillStyle = influence > 0.01 ? mixRgb(baseRgb, limeRgb, influence) : mixRgb(baseRgb, limeRgb, 0);
+          ctx.fillStyle = influence > 0.01 ? mixRgb(baseRgb, accentRgb, influence) : mixRgb(baseRgb, accentRgb, 0);
           ctx.beginPath();
           ctx.arc(dot.x, dot.y, r, 0, Math.PI * 2);
           ctx.fill();
