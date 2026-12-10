@@ -31,55 +31,56 @@ export const ProcessSection: React.FC = () => {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative z-10 py-20 sm:py-32">
+    <section
+      ref={sectionRef}
+      className="relative z-10 py-20 sm:py-28 border-t"
+      style={{ borderColor: 'var(--border)' }}
+    >
       <div className="container-rash">
-        <div className="mb-12">
-          <span
-            className="text-xs uppercase tracking-wider block mb-2"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            Process
-          </span>
+        <div className="mb-12 sm:mb-16 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
           <SplitText
-            text="Four steps, zero drag."
+            text="How we work."
             as="h2"
-            className="font-display text-4xl sm:text-6xl font-bold tracking-tight"
+            className="type-h1 font-bold"
           />
+          <p className="type-body" style={{ color: 'var(--fg-muted)' }}>
+            Four steps, no handoff tax.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Scroll-driven 4-step sequence */}
+        <div className="border-t" style={{ borderColor: 'var(--border)' }}>
           {studioData.process.map((step, idx) => {
-            const isLit = idx <= activeIndex;
+            const isCurrent = idx === activeIndex;
+            const isPast = idx < activeIndex;
             return (
               <div
                 key={step.number}
-                className="rounded-[24px] border p-6 sm:p-7 flex flex-col justify-between min-h-[220px] transition-all duration-300"
+                className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-7 sm:py-9 border-b items-baseline transition-opacity duration-300"
                 style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: isLit ? 'var(--color-lime)' : 'var(--border)',
-                  boxShadow: isLit ? '0 0 0 1px var(--color-lime)' : 'none',
+                  borderColor: isCurrent ? 'var(--border-strong)' : 'var(--border)',
+                  opacity: isCurrent ? 1 : isPast ? 0.78 : 0.48,
                 }}
               >
-                <div className="flex items-center justify-between">
+                <div className="md:col-span-2 flex items-center gap-3">
                   <span
-                    className="text-xs px-2.5 py-1 rounded-full font-semibold transition-colors"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-300"
                     style={{
-                      backgroundColor: isLit ? 'var(--color-lime)' : 'var(--bg-elevated)',
-                      color: isLit ? 'var(--color-ink)' : 'var(--fg-muted)',
+                      backgroundColor: isCurrent ? 'var(--accent)' : 'var(--bg-elevated)',
+                      color: isCurrent ? 'var(--accent-fg)' : 'var(--fg)',
                     }}
                   >
                     {step.number}
                   </span>
                 </div>
 
-                <div className="mt-8">
-                  <h3 className="font-display text-2xl font-bold tracking-tight mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-                    {step.description}
-                  </p>
-                </div>
+                <h3 className="md:col-span-4 type-h2 font-bold">
+                  {step.title}
+                </h3>
+
+                <p className="md:col-span-6 type-body" style={{ color: 'var(--fg-muted)' }}>
+                  {step.description}
+                </p>
               </div>
             );
           })}

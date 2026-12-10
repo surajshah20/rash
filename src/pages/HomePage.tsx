@@ -1,8 +1,9 @@
 import React from 'react';
 import { HeroSection } from '../sections/HeroSection';
-import { ManifestoSection } from '../sections/ManifestoSection';
 import { SelectedWorkSection } from '../sections/SelectedWorkSection';
+import { ManifestoSection } from '../sections/ManifestoSection';
 import { ServicesSection } from '../sections/ServicesSection';
+import { ProcessSection } from '../sections/ProcessSection';
 import { BehindRashSection } from '../sections/BehindRashSection';
 import { FaqSection } from '../sections/FaqSection';
 import { CtaSection } from '../sections/CtaSection';
@@ -19,6 +20,7 @@ export const HomePage: React.FC<HomePageProps> = ({ preloaderReady }) => {
       <SelectedWorkSection />
       <ManifestoSection />
       <ServicesSection />
+      <ProcessSection />
       <BehindRashSection />
       {studioData.faqMeta.showOnSite && <FaqSection />}
       <CtaSection />
