@@ -16,8 +16,8 @@ export const HomePage: React.FC<HomePageProps> = ({ preloaderReady }) => {
   return (
     <>
       <HeroSection ready={preloaderReady} />
-      <ManifestoSection />
       <SelectedWorkSection />
+      <ManifestoSection />
       <ServicesSection />
       <BehindRashSection />
       {studioData.faqMeta.showOnSite && <FaqSection />}

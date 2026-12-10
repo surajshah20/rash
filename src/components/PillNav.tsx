@@ -109,11 +109,10 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             type="button"
             onClick={handleToggle}
             aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex items-center gap-1.5 text-sm font-medium px-2.5 py-1.5 rounded-md border transition-colors hover:bg-[var(--border)]"
+            className="inline-flex items-center justify-center h-9 w-9 rounded-full border transition-colors hover:bg-[var(--border)]"
             style={{ borderColor: 'var(--border)' }}
           >
-            {isDevMode ? <Sun size={14} /> : <Moon size={14} />}
-            <span>{isDevMode ? 'Light' : 'Dark'}</span>
+            {isDevMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           <button
@@ -135,11 +134,10 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             type="button"
             onClick={handleToggle}
             aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md border"
+            className="inline-flex items-center justify-center h-9 w-9 rounded-full border"
             style={{ borderColor: 'var(--border)' }}
           >
-            {isDevMode ? <Sun size={14} /> : <Moon size={14} />}
-            <span>{isDevMode ? 'Light' : 'Dark'}</span>
+            {isDevMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <button
             type="button"

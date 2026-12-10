@@ -34,7 +34,7 @@
   --bg-invert: var(--color-ink);
   --fg: var(--color-ink);
   --fg-muted: rgba(11, 11, 10, 0.72);
-  --fg-subtle: rgba(11, 11, 10, 0.56);
+  --fg-subtle: rgba(11, 11, 10, 0.64);
   --fg-on-invert: var(--color-paper);
   --border: rgba(11, 11, 10, 0.14);
   --border-strong: rgba(11, 11, 10, 0.28);
@@ -51,7 +51,7 @@
   --bg-invert: #171715;
   --fg: var(--color-paper);
   --fg-muted: rgba(244, 243, 238, 0.74);
-  --fg-subtle: rgba(244, 243, 238, 0.56);
+  --fg-subtle: rgba(244, 243, 238, 0.64);
   --fg-on-invert: var(--color-paper);
   --border: rgba(244, 243, 238, 0.16);
   --border-strong: rgba(244, 243, 238, 0.3);

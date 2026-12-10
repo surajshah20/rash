@@ -87,10 +87,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wordmark,
-        { scale: 1, letterSpacing: '-0.05em' },
+        { scale: 1, letterSpacing: '-0.045em' },
         {
           scale: 1.07,
-          letterSpacing: '-0.015em',
+          letterSpacing: '-0.01em',
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -108,20 +108,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 min-h-[100svh] pt-24 sm:pt-28 pb-8 sm:pb-10 flex flex-col justify-between overflow-x-clip"
+      className="relative z-10 min-h-[calc(100svh-100px)] pt-24 sm:pt-28 pb-7 sm:pb-9 flex flex-col justify-between overflow-x-clip"
     >
-      {/* Cropped, edge-bleeding RASH wordmark */}
+      {/* Subtle ~2% edge-cropped RASH wordmark (all 4 letters clearly legible) */}
       <div className="flex-1 flex items-center overflow-hidden">
         <div
           ref={wordmarkRef}
           data-hero-wordmark
-          className="w-[116vw] -ml-[8vw] select-none will-change-transform origin-center"
+          className="w-[104vw] -ml-[2vw] select-none will-change-transform origin-center"
           style={{ opacity: ready ? 1 : 0 }}
         >
           <h1
-            className="font-display font-bold uppercase text-center leading-[0.8] tracking-[-0.055em] whitespace-nowrap"
+            className="font-display font-bold uppercase text-center leading-[0.82] tracking-[-0.045em] whitespace-nowrap"
             style={{
-              fontSize: 'clamp(9.5rem, 44vw, 52rem)',
+              fontSize: 'clamp(6.8rem, 35vw, 37rem)',
               color: 'var(--fg)',
             }}
           >
@@ -130,23 +130,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         </div>
       </div>
 
-      {/* Bottom Row: Two concise columns + live Kathmandu time + scroll cue */}
+      {/* Bottom Row: Both columns aligned to one baseline & header grid */}
       <div className="container-rash">
         <div
           ref={bottomRowRef}
-          className="pt-5 border-t grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-end"
+          className="pt-5 border-t grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline"
           style={{ borderColor: 'var(--border)' }}
         >
-          <div className="md:col-span-5 flex flex-col gap-1.5">
+          <div className="md:col-span-5">
             <p className="type-body font-medium" style={{ color: 'var(--fg)' }}>
-              Two-person design + development studio from Nepal.
-            </p>
-            <p className="type-caption" style={{ color: 'var(--fg-muted)' }}>
-              Kathmandu{ktmTime ? ` · ${ktmTime} NPT` : ''}
+              Two-person design + development studio from Nepal.{' '}
+              <span className="font-normal" style={{ color: 'var(--fg-muted)' }}>
+                Kathmandu{ktmTime ? ` · ${ktmTime} NPT` : ''}
+              </span>
             </p>
           </div>
 
-          <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 sm:gap-6">
             <p className="type-body max-w-xl" style={{ color: 'var(--fg-muted)' }}>
               {studioData.brand.summary}
             </p>
