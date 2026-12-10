@@ -39,7 +39,7 @@ export const WorkPage: React.FC = () => {
             triggerOnScroll={false}
           />
           <p className="max-w-md text-base" style={{ color: 'var(--fg-muted)' }}>
-            Placeholder case studies showcasing how we pair sharp art direction with production engineering.
+            Selected work designed and built by our two-person studio.
           </p>
         </div>
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
-import { HalftoneFigure } from '../components/HalftoneFigure';
+import { HalftonePortrait } from '../components/HalftonePortrait';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
@@ -20,22 +20,9 @@ export const AboutPage: React.FC = () => {
           className="font-display text-5xl sm:text-7xl font-bold tracking-tight max-w-4xl"
           triggerOnScroll={false}
         />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-6 mb-8">
-          <div className="lg:col-span-7 order-2 lg:order-1">
-            <p className="text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-              {studioData.about.intro}
-            </p>
-            <div className="mt-8 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <p className="font-display text-xl font-bold">{studioData.behindRash.name}</p>
-              <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>
-                {studioData.behindRash.role}
-              </p>
-            </div>
-          </div>
-          <div className="lg:col-span-5 order-1 lg:order-2">
-            <HalftoneFigure />
-          </div>
-        </div>
+        <p className="mt-6 text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+          {studioData.about.intro}
+        </p>
 
         {/* Values */}
         <section className="py-16 sm:py-24">
@@ -70,39 +57,39 @@ export const AboutPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Team Placeholders */}
+        {/* Founders */}
         <section className="pb-16">
-          <h2 className="font-mono-label text-xs uppercase mb-8" style={{ color: 'var(--fg-muted)' }}>
-            Team (Placeholders)
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {studioData.about.team.map((member) => (
-              <div
-                key={member.name}
-                className="rounded-[24px] border p-7 flex flex-col justify-between gap-6"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border)',
-                }}
-              >
-                <div
-                  className="h-14 w-14 rounded-full flex items-center justify-center font-mono-label font-bold"
-                  style={{
-                    backgroundColor: 'var(--fg)',
-                    color: 'var(--bg)',
-                  }}
-                >
-                  {member.initials}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+            {studioData.founders.map((founder) => (
+              <div key={founder.name} className="flex flex-col">
+                <HalftonePortrait
+                  src={founder.portraitSrc}
+                  alt={`${founder.name} — ${founder.role}`}
+                  fallbackWord={founder.fallbackWord}
+                />
+                <div className="mt-5 flex items-baseline justify-between gap-4">
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                    {founder.name}
+                  </h3>
+                  {founder.linkedinUrl && (
+                    <a
+                      href={founder.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-cursor="pointer"
+                      className="text-xs font-medium underline underline-offset-4 hover:opacity-75"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      LinkedIn
+                    </a>
+                  )}
                 </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold tracking-tight">{member.name}</h3>
-                  <p className="font-mono-label text-xs mt-1" style={{ color: 'var(--fg-muted)' }}>
-                    {member.role}
-                  </p>
-                  <p className="text-sm mt-3" style={{ color: 'var(--fg-muted)' }}>
-                    {member.bio}
-                  </p>
-                </div>
+                <p className="text-sm font-medium mt-1" style={{ color: 'var(--fg-muted)' }}>
+                  {founder.role}
+                </p>
+                <p className="text-sm sm:text-base leading-relaxed mt-3" style={{ color: 'var(--fg-muted)' }}>
+                  {founder.bio}
+                </p>
               </div>
             ))}
           </div>

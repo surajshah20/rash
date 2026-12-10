@@ -24,26 +24,26 @@ export interface BlushbookCaseStudyData {
     imageAlt: string;
     liveUrl: string;
   };
-  intro: {
+    intro: {
     sentence: string;
     meta: {
       role: string;
       timeline: string;
       platform: string;
       project: string;
+      designBy: string;
+      devBy: string;
     };
   };
   result: {
     headline: string;
     sub: string;
-    confirmPeriod: string;
     adminRevenueNumber: number;
     adminRevenueLabel: string;
   };
   builder: {
     heading: string;
     intro: string;
-    confirmDemoNote: string;
     video: string;
     poster: string;
     screens: BlushbookBuilderScreen[];
@@ -51,7 +51,6 @@ export interface BlushbookCaseStudyData {
   realBooks: {
     heading: string;
     caption: string;
-    confirmPhoto: string;
     lastPageNote: string;
     dashainImage: string;
     dashainAlt: string;
@@ -93,6 +92,15 @@ export interface BlushbookCaseStudyData {
   };
 }
 
+export interface FounderItem {
+  name: string;
+  role: string;
+  bio: string;
+  linkedinUrl: string;
+  portraitSrc: string;
+  fallbackWord: string;
+}
+
 export interface ProjectItem {
   slug: string;
   id: string;
@@ -107,6 +115,8 @@ export interface ProjectItem {
   client: string;
   role: string;
   timeline: string;
+  designBy?: string;
+  devBy?: string;
   deliverables: string[];
   blocks: {
     label: string;
@@ -140,7 +150,7 @@ export const studioData = {
     name: 'RASH',
     domain: 'rash.studio',
     descriptor: 'Design + Development Studio',
-    summary: 'We design brands and build the websites they live on, as one team.',
+    summary: "We're two people: one designs, one builds. Together we take your idea from first sketch to a live product.",
     tagline: 'Design it. Build it. Ship it.',
     email: 'rashstudio.co@gmail.com',
     location: 'Remote / Worldwide',
@@ -175,6 +185,8 @@ export const studioData = {
       client: 'Own product',
       role: 'Founder & sole developer',
       timeline: '~6 months',
+      designBy: '',
+      devBy: 'Suraj Shah',
       deliverables: ['Storefront', 'Interactive Book Builder', 'Order Admin Dashboard', 'Printed Books'],
       blocks: [
         {
@@ -275,7 +287,7 @@ export const studioData = {
     },
     openSlot: {
       title: 'Your brand here',
-      subtitle: 'Booking 2–3 studio partnerships for Q2–Q3. Direct senior execution, zero handoff.',
+      subtitle: 'Booking Q2–Q3 projects. A two-person studio working directly with you, zero handoff.',
       cta: 'Start a conversation',
     },
   },
@@ -303,15 +315,30 @@ export const studioData = {
     {
       question: 'How soon can we start?',
       answer:
-        'We take on two to three studio engagements per quarter so senior folks stay hands-on. Reach out via rashstudio.co@gmail.com or the contact form to lock in a slot.',
+        'We take on two to three projects per quarter so both of us stay hands-on. Reach out via rashstudio.co@gmail.com or the contact form to lock in a slot.',
     },
   ] as FaqItem[],
+  founders: [
+    {
+      name: 'Sagar Shah',
+      role: 'UI/UX Designer',
+      bio: 'Designs the experience: layout, type, flows and the details people notice.',
+      linkedinUrl: '',
+      portraitSrc: '/team/sagar.jpg',
+      fallbackWord: 'Design',
+    },
+    {
+      name: 'Suraj Shah',
+      role: 'Full-Stack Developer',
+      bio: 'Builds the product: front end, back end and everything that has to work in production.',
+      linkedinUrl: '',
+      portraitSrc: '/team/suraj.jpg',
+      fallbackWord: 'Development',
+    },
+  ] as FounderItem[],
   behindRash: {
-    codeLabel: '// 05 who_is_behind_rash',
-    title: 'Designers who write the code.',
-    name: 'Suraj Shah (Placeholder)',
-    role: 'Founder · Creative Direction & Engineering',
-    bio: 'RASH is led directly by senior makers—no account managers, no handoff layers. Move your cursor across the halftone figure to inspect the craft.',
+    title: 'Two people. One studio.',
+    subtitle: 'One designs, one builds, and we take your idea from first sketch to a live product.',
     blushbookLine: 'I also run Blushbook, a photo book business I built end to end.',
     blushbookTo: '/work/blushbook',
   },
@@ -343,19 +370,19 @@ export const studioData = {
         timeline: '~6 months',
         platform: 'Web (storefront, builder, admin)',
         project: 'My own business',
+        designBy: '',
+        devBy: 'Suraj Shah',
       },
     },
     result: {
       headline: 'NPR 1 lakh+',
       sub: 'in sales.',
-      confirmPeriod: '',
       adminRevenueNumber: 100000,
       adminRevenueLabel: '',
     },
     builder: {
       heading: 'The Builder',
       intro: 'Customers design their own photo books directly inside the browser before checkout.',
-      confirmDemoNote: '[CONFIRM: demo photo permission]',
       video: '/work/blushbook/builder/builder-walkthrough.mp4',
       poster: '/work/blushbook/builder/builder-poster.jpg',
       screens: [
@@ -394,7 +421,6 @@ export const studioData = {
     realBooks: {
       heading: 'Real Books',
       caption: 'Printed and delivered in Nepal.',
-      confirmPhoto: '[CONFIRM: photo permission, blur faces if needed]',
       lastPageNote: 'The Blushbook logo is printed on the last page of every book.',
       dashainImage: '/work/blushbook/book-dashain-kathmandu.jpg',
       dashainAlt: 'Real printed Blushbook Dashain 2025 photo book held over Kathmandu',
@@ -436,9 +462,9 @@ export const studioData = {
     },
   } as BlushbookCaseStudyData,
   about: {
-    headline: 'Small team. High craft. Built to ship.',
+    headline: 'Two people. One studio.',
     intro:
-      'RASH was founded on a simple frustration: great design dies in handoff. We operate as one compact unit of designers and engineers building brands, interfaces, and websites that move.',
+      'RASH is a two-person studio: one designs, one builds, and we take your idea from first sketch to a live product.',
     values: [
       {
         number: '01',

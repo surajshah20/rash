@@ -323,6 +323,21 @@ const BlushbookCaseStudy: React.FC = () => {
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.project}</dd>
               </div>
+              {(data.intro.meta.designBy || data.intro.meta.devBy) && (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                    Credits
+                  </dt>
+                  <dd className="font-semibold text-base">
+                    {[
+                      data.intro.meta.designBy ? `Design: ${data.intro.meta.designBy}` : null,
+                      data.intro.meta.devBy ? `Development: ${data.intro.meta.devBy}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
         </div>
@@ -362,9 +377,6 @@ const BlushbookCaseStudy: React.FC = () => {
                 {data.builder.intro}
               </p>
             </div>
-            <span className="text-xs" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
-              {data.builder.confirmDemoNote}
-            </span>
           </div>
         </div>
 
@@ -445,8 +457,7 @@ const BlushbookCaseStudy: React.FC = () => {
               {data.realBooks.heading}
             </h2>
             <p className="mt-3 text-lg sm:text-xl" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
-              {data.realBooks.caption}{' '}
-              <span className="text-sm">{data.realBooks.confirmPhoto}</span>
+              {data.realBooks.caption}
             </p>
             <p className="mt-2 text-sm" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
               {data.realBooks.lastPageNote}
