@@ -23,6 +23,8 @@ const BlushbookCaseStudy: React.FC = () => {
   const [revenueCount, setRevenueCount] = useState<number>(
     prefersReducedMotion() ? data.result.adminRevenueNumber : 0
   );
+  const totalBuilderSteps = data.builder.screens.length;
+  const [builderStep, setBuilderStep] = useState<number>(1);
 
   useEffect(() => {
     const page = pageRef.current;
@@ -155,7 +157,7 @@ const BlushbookCaseStudy: React.FC = () => {
         const container = builderSectionRef.current;
         if (!track || !container) return;
 
-        const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 80);
+        const getScrollAmount = () => -(track.scrollWidth - window.innerWidth);
 
         const tween = gsap.to(track, {
           x: getScrollAmount,
@@ -167,6 +169,13 @@ const BlushbookCaseStudy: React.FC = () => {
             pin: true,
             scrub: 0.7,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const step = Math.min(
+                totalBuilderSteps,
+                Math.max(1, Math.round(self.progress * (totalBuilderSteps - 1)) + 1)
+              );
+              setBuilderStep(step);
+            },
           },
         });
 
@@ -207,7 +216,7 @@ const BlushbookCaseStudy: React.FC = () => {
     }, pageRef);
 
     return () => ctx.revert();
-  }, [data.result.adminRevenueNumber]);
+  }, [data.result.adminRevenueNumber, totalBuilderSteps]);
 
   return (
     <article ref={pageRef} style={{ backgroundColor: palette.cream, color: palette.ink }}>
@@ -377,75 +386,47 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. BUILDER: Pinned horizontal scroll on desktop, vertical stack on mobile */}
+      {/* 4. BUILDER: Pinned 100svh horizontal scroll on desktop, vertical stack on mobile */}
       <section
         ref={builderSectionRef}
-        className="py-20 sm:py-24 overflow-hidden"
+        className="py-16 md:pt-20 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
         style={{ backgroundColor: palette.cream, color: palette.ink }}
       >
-        <div className="container-rash mb-10">
+        <div className="container-rash mb-8 md:mb-0 shrink-0">
           <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+              <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
                 {data.builder.heading}
               </h2>
-              <p className="mt-2 text-base sm:text-lg max-w-xl" style={{ color: 'rgba(50, 45, 42, 0.74)' }}>
+              <p className="mt-2 text-base sm:text-lg max-w-xl" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
                 {data.builder.intro}
               </p>
+            </div>
+            <div
+              className="hidden md:block font-display text-lg font-semibold tabular-nums tracking-tight"
+              style={{ color: palette.ink }}
+              aria-live="polite"
+            >
+              {String(builderStep).padStart(2, '0')} / {String(totalBuilderSteps).padStart(2, '0')}
             </div>
           </div>
         </div>
 
         <div
           ref={builderTrackRef}
-          className="flex flex-col md:flex-row gap-6 px-[var(--gutter)] md:w-max"
+          className="flex flex-col md:flex-row gap-8 md:w-max items-start"
+          style={{
+            paddingInline: 'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
+          }}
         >
-          {/* Walkthrough Video Card */}
-          <div
-            className="shrink-0 rounded-[16px] border overflow-hidden flex flex-col w-[90vw] md:w-[76vw] max-w-[1120px]"
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderColor: 'rgba(50, 45, 42, 0.16)',
-            }}
-          >
-            <div className="w-full aspect-video bg-[#141110]">
-              <video
-                src={data.builder.video}
-                poster={data.builder.poster}
-                muted
-                playsInline
-                loop
-                autoPlay={!prefersReducedMotion()}
-                controls
-                className="w-full h-full object-cover block"
-              />
-            </div>
-
-            <div
-              className="px-5 py-4 sm:px-6 sm:py-5 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
-              style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
-            >
-              <span className="text-[13px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
-                Walkthrough · AI Mode
-              </span>
-              <p className="text-base sm:text-lg font-medium leading-snug">
-                End-to-end AI Mode flow from photo selection to editable spreads.
-              </p>
-            </div>
-          </div>
-
           {data.builder.screens.map((screen, idx) => (
-            <div
-              key={screen.image}
-              className="shrink-0 rounded-[16px] border overflow-hidden flex flex-col w-[90vw] md:w-[76vw] max-w-[1120px]"
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderColor: 'rgba(50, 45, 42, 0.16)',
-              }}
-            >
+            <figure key={screen.image} className="shrink-0 flex flex-col gap-3.5 w-full md:w-auto">
               <div
-                className="w-full aspect-video"
-                style={{ backgroundColor: palette.cream }}
+                className="aspect-[16/10] w-full md:h-[calc(100svh-290px)] md:max-h-[520px] md:min-h-[280px] rounded-[24px] border shadow-lg overflow-hidden"
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderColor: 'rgba(50, 45, 42, 0.14)',
+                }}
               >
                 <img
                   src={screen.image}
@@ -455,16 +436,18 @@ const BlushbookCaseStudy: React.FC = () => {
                 />
               </div>
 
-              <div
-                className="px-5 py-4 sm:px-6 sm:py-5 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
-              >
-                <span className="text-[13px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+              <figcaption className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-left">
+                <span
+                  className="text-[13px] font-semibold uppercase tracking-wider shrink-0"
+                  style={{ color: 'rgba(50, 45, 42, 0.76)' }}
+                >
                   Step {String(idx + 1).padStart(2, '0')}
                 </span>
-                <p className="text-base sm:text-lg font-medium leading-snug">{screen.caption}</p>
-              </div>
-            </div>
+                <p className="text-base sm:text-lg font-medium leading-snug" style={{ color: palette.ink }}>
+                  {screen.caption}
+                </p>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
