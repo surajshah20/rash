@@ -1,18 +1,627 @@
-import React from 'react';
-import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
-import { SplitText } from '../components/reactbits/SplitText';
+import { gsap, prefersReducedMotion } from '../lib/animations';
+import { Magnet } from '../components/reactbits/Magnet';
 import { ProjectArtwork } from '../components/ProjectArtwork';
+
+const BlushbookCaseStudy: React.FC = () => {
+  const { navigateWithWipe } = usePageTransition();
+  const data = studioData.blushbookCaseStudy;
+  const { palette } = data;
+
+  const pageRef = useRef<HTMLElement>(null);
+  const builderSectionRef = useRef<HTMLElement>(null);
+  const builderTrackRef = useRef<HTMLDivElement>(null);
+  const bookLeftRef = useRef<HTMLDivElement>(null);
+  const bookRightRef = useRef<HTMLDivElement>(null);
+  const resultSectionRef = useRef<HTMLElement>(null);
+
+  const [revenueCount, setRevenueCount] = useState<number>(
+    prefersReducedMotion() ? data.result.adminRevenueNumber : 0
+  );
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+
+    const reduced = prefersReducedMotion();
+
+    const ctx = gsap.context(() => {
+      // One reveal style: fade + 24px rise, 600ms (or gentle fade only when reduced motion)
+      const reveals = page.querySelectorAll<HTMLElement>('[data-reveal]');
+      reveals.forEach((el) => {
+        if (reduced) {
+          gsap.fromTo(
+            el,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.45,
+              ease: 'power1.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        } else {
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.6,
+              ease: 'power3.out',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          );
+        }
+      });
+
+      // Section 3: Count-up animation on scroll
+      if (resultSectionRef.current) {
+        if (reduced) {
+          setRevenueCount(data.result.adminRevenueNumber);
+        } else {
+          const counter = { val: 0 };
+          gsap.to(counter, {
+            val: data.result.adminRevenueNumber,
+            duration: 1.1,
+            ease: 'power2.out',
+            onUpdate: () => setRevenueCount(Math.round(counter.val)),
+            scrollTrigger: {
+              trigger: resultSectionRef.current,
+              start: 'top 78%',
+              once: true,
+            },
+          });
+        }
+      }
+
+      if (reduced) return;
+
+      // Section 4: Pinned horizontal scroll for Builder screens on desktop
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        const track = builderTrackRef.current;
+        const container = builderSectionRef.current;
+        if (!track || !container) return;
+
+        const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 80);
+
+        const tween = gsap.to(track, {
+          x: getScrollAmount,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top top',
+            end: () => `+=${Math.max(400, Math.abs(getScrollAmount()))}`,
+            pin: true,
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        return () => tween.kill();
+      });
+
+      // Section 5: Staggered books scroll-linked parallax
+      if (bookLeftRef.current && bookRightRef.current) {
+        gsap.fromTo(
+          bookLeftRef.current,
+          { y: 28 },
+          {
+            y: -28,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: bookLeftRef.current,
+              start: 'top 90%',
+              end: 'bottom 15%',
+              scrub: 0.6,
+            },
+          }
+        );
+        gsap.fromTo(
+          bookRightRef.current,
+          { y: 64 },
+          {
+            y: -48,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: bookLeftRef.current,
+              start: 'top 90%',
+              end: 'bottom 15%',
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, [data.result.adminRevenueNumber]);
+
+  return (
+    <article ref={pageRef} style={{ backgroundColor: palette.cream, color: palette.ink }}>
+      {/* 1. HERO: Split layout on cream */}
+      <section className="pt-28 sm:pt-36 pb-16 sm:pb-24">
+        <div className="container-rash">
+          <button
+            type="button"
+            onClick={() => navigateWithWipe('/work')}
+            data-cursor="pointer"
+            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-wider mb-10 transition-opacity hover:opacity-70"
+            style={{ borderColor: 'rgba(50, 45, 42, 0.25)', color: palette.ink }}
+          >
+            <ArrowLeft size={14} />
+            Back to Work
+          </button>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 flex flex-col items-start">
+              <div className="flex flex-wrap gap-2 mb-5">
+                {data.hero.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border px-3.5 py-1 text-xs font-medium"
+                    style={{
+                      borderColor: 'rgba(50, 45, 42, 0.22)',
+                      color: palette.ink,
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <h1 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-[0.94]">
+                {data.hero.title}
+              </h1>
+
+              <p
+                className="mt-6 text-lg sm:text-2xl leading-relaxed max-w-2xl"
+                style={{ color: 'rgba(50, 45, 42, 0.78)' }}
+              >
+                {data.hero.sub}
+              </p>
+
+              <a
+                href={data.hero.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="pointer"
+                className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+                style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
+              >
+                Visit getblushbook.com
+                <ExternalLink size={15} />
+              </a>
+            </div>
+
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div
+                className="w-full max-w-[440px] rounded-[24px] overflow-hidden shadow-xl border"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+              >
+                <img
+                  src={data.hero.image}
+                  alt={data.hero.imageAlt}
+                  className="w-full h-auto block object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. INTRO: Large first-person statement + Meta column */}
+      <section
+        className="py-16 sm:py-24 border-t"
+        style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-7">
+              <p className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.15]">
+                {data.intro.sentence}
+              </p>
+            </div>
+
+            <dl
+              className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t lg:border-t-0 lg:border-l lg:pl-10"
+              style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+            >
+              <div>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                  Role
+                </dt>
+                <dd className="font-semibold text-base">{data.intro.meta.role}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                  Timeline
+                </dt>
+                <dd className="font-semibold text-base">{data.intro.meta.timeline}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                  Platform
+                </dt>
+                <dd className="font-semibold text-base">{data.intro.meta.platform}</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                  Project
+                </dt>
+                <dd className="font-semibold text-base">{data.intro.meta.project}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. RESULT BLOCK: Full-width on blush pink */}
+      <section
+        ref={resultSectionRef}
+        className="py-20 sm:py-28"
+        style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="max-w-5xl">
+            <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
+              {data.result.headline}
+            </h2>
+            <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight">
+              {data.result.sub}{' '}
+              <span className="text-sm sm:text-base font-normal opacity-90">
+                {data.result.confirmPeriod}
+              </span>
+            </p>
+            <p className="mt-8 text-base sm:text-lg font-medium opacity-95">
+              Admin dashboard total revenue: Rs. {revenueCount.toLocaleString('en-IN')}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. BUILDER: Pinned horizontal scroll on desktop, vertical stack on mobile */}
+      <section
+        ref={builderSectionRef}
+        className="py-20 sm:py-24 overflow-hidden"
+        style={{ backgroundColor: palette.cream, color: palette.ink }}
+      >
+        <div className="container-rash mb-10">
+          <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+                {data.builder.heading}
+              </h2>
+              <p className="mt-2 text-base sm:text-lg max-w-xl" style={{ color: 'rgba(50, 45, 42, 0.74)' }}>
+                {data.builder.intro}
+              </p>
+            </div>
+            <p
+              className="text-xs max-w-md rounded-2xl border px-4 py-3"
+              style={{
+                borderColor: 'rgba(50, 45, 42, 0.2)',
+                backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                color: palette.ink,
+              }}
+            >
+              {data.builder.missingNote}
+            </p>
+          </div>
+        </div>
+
+        <div
+          ref={builderTrackRef}
+          className="flex flex-col md:flex-row gap-6 px-[var(--gutter)] md:w-max"
+        >
+          {data.builder.screens.map((screen, idx) => (
+            <div
+              key={screen.filename}
+              className={`shrink-0 rounded-[24px] border p-5 flex flex-col justify-between ${
+                screen.device === 'desktop'
+                  ? 'w-full md:w-[540px] h-[340px] sm:h-[380px]'
+                  : 'w-full md:w-[270px] h-[340px] sm:h-[380px]'
+              }`}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderColor: 'rgba(50, 45, 42, 0.16)',
+              }}
+            >
+              <div className="flex items-center justify-between text-xs" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
+                <span>Step {String(idx + 1).padStart(2, '0')}</span>
+                <span className="uppercase">{screen.device}</span>
+              </div>
+
+              <div
+                className="my-4 flex-1 rounded-2xl border border-dashed flex flex-col items-center justify-center p-4 text-center"
+                style={{
+                  borderColor: 'rgba(251, 80, 147, 0.45)',
+                  backgroundColor: palette.cream,
+                }}
+              >
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: palette.hotPink }}>
+                  Placeholder Frame
+                </span>
+                <span className="mt-1 text-sm font-medium">{screen.filename}</span>
+              </div>
+
+              <p className="text-sm font-medium leading-snug">{screen.caption}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. REAL BOOKS: Staggered pair with scroll-linked motion */}
+      <section
+        className="py-20 sm:py-28 border-t"
+        style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="mb-12 max-w-2xl">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+              {data.realBooks.heading}
+            </h2>
+            <p className="mt-3 text-lg sm:text-xl" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+              {data.realBooks.caption}{' '}
+              <span className="text-sm">{data.realBooks.confirmPhoto}</span>
+            </p>
+            <p className="mt-2 text-sm" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
+              {data.realBooks.lastPageNote}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-start">
+            <div ref={bookLeftRef} className="md:col-span-6">
+              <div
+                className="rounded-[24px] overflow-hidden border shadow-xl max-w-[520px]"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+              >
+                <img
+                  src={data.realBooks.dashainImage}
+                  alt={data.realBooks.dashainAlt}
+                  loading="lazy"
+                  className="w-full h-auto block object-cover"
+                />
+              </div>
+            </div>
+
+            <div ref={bookRightRef} className="md:col-span-6 md:mt-20">
+              <div
+                className="rounded-[24px] overflow-hidden border shadow-xl max-w-[560px]"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+              >
+                <img
+                  src={data.realBooks.lastPageImage}
+                  alt={data.realBooks.lastPageAlt}
+                  loading="lazy"
+                  className="w-full h-auto block object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. BRAND: Three colour blocks + four palette swatches */}
+      <section
+        className="py-20 sm:py-28 border-t"
+        style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="mb-10 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+              {data.brand.label}
+            </h2>
+            <span className="text-sm" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
+              {data.brand.confirmCredit}
+            </span>
+          </div>
+
+          {/* Three colour blocks: cream, blush pink, ink */}
+          <div data-reveal className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div
+              className="rounded-[24px] border p-8 h-[240px] flex items-center justify-center"
+              style={{ backgroundColor: palette.cream, borderColor: 'rgba(50, 45, 42, 0.16)' }}
+            >
+              <img
+                src={data.brand.avatarImage}
+                alt="Blushbook circular avatar logo"
+                loading="lazy"
+                className="h-[140px] w-[140px] rounded-full object-cover shadow-sm"
+              />
+            </div>
+
+            <div
+              className="rounded-[24px] p-8 h-[240px] flex items-center justify-center"
+              style={{ backgroundColor: palette.blushPink }}
+            >
+              <img
+                src={data.brand.faviconImage}
+                alt="Blushbook b mark icon"
+                loading="lazy"
+                className="max-h-[120px] w-auto object-contain rounded-2xl shadow-lg"
+              />
+            </div>
+
+            <div
+              className="rounded-[24px] p-8 h-[240px] flex items-center justify-center overflow-hidden"
+              style={{ backgroundColor: palette.ink }}
+            >
+              <div className="w-full max-w-[260px] aspect-[16/9] rounded-xl overflow-hidden shadow-lg">
+                <img
+                  src={data.brand.wordmarkCropImage}
+                  alt="Blushbook wordmark and tagline"
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center scale-110"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Four palette swatches */}
+          <div data-reveal className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {data.swatches.map((swatch) => (
+              <div
+                key={swatch.hex}
+                className="rounded-2xl border p-4 bg-white/70"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+              >
+                <div
+                  className="h-16 w-full rounded-xl mb-3 border"
+                  style={{ backgroundColor: swatch.hex, borderColor: 'rgba(50, 45, 42, 0.12)' }}
+                />
+                <p className="font-semibold text-sm">{swatch.name}</p>
+                <p className="text-xs mt-0.5" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
+                  {swatch.hex}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. PRINT: Postcard front and back side by side on blush pink */}
+      <section
+        className="py-20 sm:py-28"
+        style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="mb-12 max-w-xl">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+              {data.print.heading}
+            </h2>
+            <p className="mt-2 text-base sm:text-lg opacity-95">{data.print.caption}</p>
+          </div>
+
+          <div data-reveal className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
+            <div className="flex justify-center">
+              <img
+                src={data.print.frontImage}
+                alt={data.print.frontAlt}
+                loading="lazy"
+                className="w-full max-w-[440px] rounded-2xl shadow-2xl -rotate-2"
+              />
+            </div>
+            <div className="flex justify-center">
+              <img
+                src={data.print.backImage}
+                alt={data.print.backAlt}
+                loading="lazy"
+                className="w-full max-w-[440px] rounded-2xl shadow-2xl rotate-2"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. BEHIND THE SCENES: Admin dashboard in a browser frame */}
+      <section className="py-20 sm:py-28" style={{ backgroundColor: palette.cream, color: palette.ink }}>
+        <div className="container-rash">
+          <div data-reveal className="max-w-5xl mx-auto">
+            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-8">
+              {data.admin.heading}
+            </h2>
+
+            <div
+              className="rounded-[24px] border overflow-hidden shadow-2xl bg-white"
+              style={{ borderColor: 'rgba(50, 45, 42, 0.16)' }}
+            >
+              <div
+                className="flex items-center gap-1.5 px-4 py-3 border-b"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.1)', backgroundColor: '#FAF7F3' }}
+              >
+                <span className="h-2.5 w-2.5 rounded-full bg-black/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-black/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-black/20" />
+              </div>
+              <img
+                src={data.admin.image}
+                alt={data.admin.imageAlt}
+                loading="lazy"
+                className="w-full h-auto block"
+              />
+            </div>
+
+            <p className="mt-5 text-base sm:text-lg font-medium text-center" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+              {data.admin.caption}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. CLOSING CTA ON INK */}
+      <section
+        className="py-20 sm:py-28"
+        style={{ backgroundColor: palette.ink, color: palette.cream }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight max-w-2xl">
+              {data.closingCta.headline}
+            </h2>
+            <Magnet>
+              <button
+                type="button"
+                onClick={() => navigateWithWipe(data.closingCta.buttonTo)}
+                data-cursor="pointer"
+                className="inline-flex items-center justify-center rounded-full px-8 py-4 text-base font-semibold transition-transform hover:scale-[1.02]"
+                style={{ backgroundColor: 'var(--color-lime)', color: '#0B0B0A' }}
+              >
+                {data.closingCta.buttonLabel}
+              </button>
+            </Magnet>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. NEXT PROJECT: Single "More work coming soon" row */}
+      <section
+        className="py-12 border-t"
+        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.14)' }}
+      >
+        <div className="container-rash flex items-center justify-between">
+          <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+            {data.nextRow.label}
+          </span>
+          <button
+            type="button"
+            onClick={() => navigateWithWipe('/work')}
+            data-cursor="pointer"
+            className="text-sm font-medium underline underline-offset-4 hover:opacity-70"
+          >
+            All work
+          </button>
+        </div>
+      </section>
+    </article>
+  );
+};
 
 export const CaseStudyPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { navigateWithWipe } = usePageTransition();
 
-  const index = studioData.projects.findIndex((p) => p.slug === slug);
-  const project = index >= 0 ? studioData.projects[index] : studioData.projects[0];
-  const nextProject = studioData.projects[(index + 1) % studioData.projects.length];
+  if (!slug || slug === 'blushbook') {
+    return <BlushbookCaseStudy />;
+  }
+
+  const project = studioData.projects.find((p) => p.slug === slug) ?? studioData.projects[0];
+  if (project.slug === 'blushbook') {
+    return <BlushbookCaseStudy />;
+  }
 
   return (
     <article className="pt-28 sm:pt-36 pb-20">
@@ -21,7 +630,7 @@ export const CaseStudyPage: React.FC = () => {
           type="button"
           onClick={() => navigateWithWipe('/work')}
           data-cursor="pointer"
-          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-mono-label uppercase mb-8 transition-colors hover:bg-[var(--border)]"
+          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs uppercase mb-8 transition-colors hover:bg-[var(--border)]"
           style={{ borderColor: 'var(--border-strong)' }}
         >
           <ArrowLeft size={14} />
@@ -31,104 +640,35 @@ export const CaseStudyPage: React.FC = () => {
         <div className="mb-8">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <span
-              className="text-xs uppercase tracking-wider"
-              style={{ color: 'var(--fg-muted)' }}
-            >
-              Case Study {project.id}
-            </span>
-            <span
               className="rounded-full px-3 py-0.5 text-xs font-semibold"
               style={{
                 backgroundColor: project.isConcept ? 'var(--bg-elevated)' : 'var(--color-lime)',
                 color: project.isConcept ? 'var(--fg)' : 'var(--color-ink)',
               }}
             >
-              {project.isConcept ? 'Concept' : 'Real Case Study'}
+              Concept
             </span>
           </div>
-          <SplitText
-            text={project.title}
-            as="h1"
-            className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight"
-            triggerOnScroll={false}
-          />
-          <div className="mt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <p className="text-lg sm:text-2xl max-w-3xl" style={{ color: 'var(--fg-muted)' }}>
-              {project.summary}
-            </p>
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="pointer"
-                className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shrink-0"
-                style={{ backgroundColor: 'var(--color-lime)', color: 'var(--color-ink)' }}
-              >
-                Visit Live Site
-                <ExternalLink size={15} />
-              </a>
-            )}
-          </div>
+          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight">
+            {project.title}
+          </h1>
+          <p className="mt-4 text-lg sm:text-2xl max-w-3xl" style={{ color: 'var(--fg-muted)' }}>
+            {project.summary}
+          </p>
         </div>
 
-        {/* Hero Visual */}
         <div
-          className="relative w-full h-[300px] sm:h-[460px] lg:h-[540px] rounded-[24px] border mb-6 overflow-hidden"
+          className="relative w-full h-[300px] sm:h-[460px] lg:h-[540px] rounded-[24px] border mb-12 overflow-hidden"
           style={{ borderColor: 'var(--border)' }}
         >
           <ProjectArtwork slug={project.slug} />
         </div>
 
-        {project.requiredAssets && project.requiredAssets.length > 0 && (
-          <div
-            className="rounded-2xl border p-4 mb-10 text-xs"
-            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border)' }}
-          >
-            <strong className="uppercase tracking-wider block mb-1">
-              Placeholder Frame — Needed in /public/work/{project.slug}/:
-            </strong>
-            <span style={{ color: 'var(--fg-muted)' }}>{project.requiredAssets.join(' · ')}</span>
-          </div>
-        )}
-
-        {/* Meta Row */}
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8 border-y mb-16"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          <div>
-            <span className="font-mono-label text-xs uppercase block mb-1" style={{ color: 'var(--fg-muted)' }}>
-              Client
-            </span>
-            <p className="font-semibold text-base">{project.client}</p>
-          </div>
-          <div>
-            <span className="font-mono-label text-xs uppercase block mb-1" style={{ color: 'var(--fg-muted)' }}>
-              Role
-            </span>
-            <p className="font-semibold text-base">{project.role}</p>
-          </div>
-          <div>
-            <span className="font-mono-label text-xs uppercase block mb-1" style={{ color: 'var(--fg-muted)' }}>
-              Timeline
-            </span>
-            <p className="font-semibold text-base">{project.timeline}</p>
-          </div>
-          <div>
-            <span className="font-mono-label text-xs uppercase block mb-1" style={{ color: 'var(--fg-muted)' }}>
-              Deliverables
-            </span>
-            <p className="font-semibold text-sm">{project.deliverables.join(' · ')}</p>
-          </div>
-        </div>
-
-        {/* 3 Content Blocks */}
-        <div className="flex flex-col gap-12 max-w-4xl mb-24">
+        <div className="flex flex-col gap-12 max-w-4xl mb-20">
           {project.blocks.map((block) => (
             <section key={block.label} className="grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-4">
-                <span className="font-mono-label text-xs uppercase" style={{ color: 'var(--fg-muted)' }}>
+                <span className="text-xs uppercase" style={{ color: 'var(--fg-muted)' }}>
                   {block.label}
                 </span>
               </div>
@@ -144,30 +684,11 @@ export const CaseStudyPage: React.FC = () => {
           ))}
         </div>
 
-        {/* Next Project */}
         <div
-          data-cursor="view"
-          onClick={() => navigateWithWipe(`/work/${nextProject.slug}`)}
-          className="group rounded-[24px] border p-8 sm:p-12 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-6 transition-colors hover:bg-[var(--bg-elevated)]"
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            borderColor: 'var(--border-strong)',
-          }}
+          className="rounded-[24px] border p-8 sm:p-10 flex items-center justify-between"
+          style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-elevated)' }}
         >
-          <div>
-            <span className="font-mono-label text-xs uppercase block mb-2" style={{ color: 'var(--fg-muted)' }}>
-              Next Project →
-            </span>
-            <h3 className="font-display text-3xl sm:text-5xl font-bold tracking-tight group-hover:translate-x-2 transition-transform">
-              {nextProject.title}
-            </h3>
-          </div>
-          <span
-            className="h-14 w-14 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
-            style={{ backgroundColor: 'var(--color-lime)', color: 'var(--color-ink)' }}
-          >
-            <ArrowUpRight size={22} />
-          </span>
+          <span className="font-display text-2xl sm:text-3xl font-bold">More work coming soon</span>
         </div>
       </div>
     </article>

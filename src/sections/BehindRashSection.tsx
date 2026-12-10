@@ -7,7 +7,7 @@ import { HalftoneFigure } from '../components/HalftoneFigure';
 
 export const BehindRashSection: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
-  const { title, name, role, bio } = studioData.behindRash;
+  const { title, name, role, bio, blushbookLine, blushbookTo } = studioData.behindRash;
 
   return (
     <section className="relative z-10 -mt-6 py-20 sm:py-28">
@@ -35,6 +35,18 @@ export const BehindRashSection: React.FC = () => {
 
             <p className="text-base sm:text-lg leading-relaxed max-w-xl" style={{ color: 'var(--fg-muted)' }}>
               {bio}
+            </p>
+
+            <p className="text-sm sm:text-base max-w-xl" style={{ color: 'var(--fg-muted)' }}>
+              <button
+                type="button"
+                onClick={() => navigateWithWipe(blushbookTo)}
+                data-cursor="pointer"
+                className="text-left underline underline-offset-4 hover:opacity-75 transition-opacity"
+                style={{ color: 'var(--fg)' }}
+              >
+                {blushbookLine}
+              </button>
             </p>
 
             <div className="pt-4 border-t w-full max-w-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4" style={{ borderColor: 'var(--border)' }}>

@@ -1,3 +1,92 @@
+export interface BlushbookBuilderScreen {
+  filename: string;
+  device: 'desktop' | 'mobile';
+  caption: string;
+}
+
+export interface BlushbookCaseStudyData {
+  palette: {
+    blushPink: string;
+    hotPink: string;
+    cream: string;
+    ink: string;
+  };
+  swatches: {
+    name: string;
+    hex: string;
+    note: string;
+  }[];
+  hero: {
+    title: string;
+    sub: string;
+    tags: string[];
+    image: string;
+    imageAlt: string;
+    liveUrl: string;
+  };
+  intro: {
+    sentence: string;
+    meta: {
+      role: string;
+      timeline: string;
+      platform: string;
+      project: string;
+    };
+  };
+  result: {
+    headline: string;
+    sub: string;
+    confirmPeriod: string;
+    adminRevenueNumber: number;
+    adminRevenueLabel: string;
+  };
+  builder: {
+    heading: string;
+    intro: string;
+    missingNote: string;
+    screens: BlushbookBuilderScreen[];
+  };
+  realBooks: {
+    heading: string;
+    caption: string;
+    confirmPhoto: string;
+    lastPageNote: string;
+    dashainImage: string;
+    dashainAlt: string;
+    lastPageImage: string;
+    lastPageAlt: string;
+  };
+  brand: {
+    label: string;
+    confirmCredit: string;
+    avatarImage: string;
+    faviconImage: string;
+    wordmarkCropImage: string;
+  };
+  print: {
+    heading: string;
+    caption: string;
+    frontImage: string;
+    frontAlt: string;
+    backImage: string;
+    backAlt: string;
+  };
+  admin: {
+    heading: string;
+    caption: string;
+    image: string;
+    imageAlt: string;
+  };
+  closingCta: {
+    headline: string;
+    buttonLabel: string;
+    buttonTo: string;
+  };
+  nextRow: {
+    label: string;
+  };
+}
+
 export interface ProjectItem {
   slug: string;
   id: string;
@@ -72,31 +161,31 @@ export const studioData = {
       title: 'Blushbook',
       year: '2026',
       isConcept: false,
-      categories: ['Brand Identity', 'UI/UX Design', 'E-Commerce'],
+      categories: ['Photo books', 'E-commerce', 'Web app'],
       summary:
-        'Custom photo books that turn memories into something real—designed and engineered end-to-end with an interactive book builder and storefront.',
+        'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
       liveUrl: 'https://www.getblushbook.com/',
       outcome:
-        'Launched a fast, customisable photo-book storefront (under-10-minute design flow, delivery across Nepal) under one roof.',
-      client: 'Blushbook',
-      role: 'Brand Identity, Storefront UI/UX & Full-Stack Frontend',
-      timeline: '8 Weeks',
-      deliverables: ['Visual Identity', 'Custom Book Builder', 'E-Commerce Storefront', 'Mobile Checkout'],
+        'NPR 1 lakh+ in sales (admin dashboard total revenue Rs. 103,188) within about 1.5 months [CONFIRM: period].',
+      client: 'Own product',
+      role: 'Founder & sole developer',
+      timeline: '~6 months',
+      deliverables: ['Storefront', 'Interactive Book Builder', 'Order Admin Dashboard', 'Printed Books'],
       blocks: [
         {
           label: '01 / Context',
-          heading: 'Turning personal memories into tactile, keepsake photo books.',
-          body: 'Blushbook needed a warm, approachable storefront where anyone—with zero design skills—could customise cultural, travel, and milestone photo books in under 10 minutes.',
+          heading: 'Blushbook is my own business. I designed and built everything it runs on, alone, in about 6 months.',
+          body: 'Customers design their own photo books directly in the website’s builder—no design skills needed—and receive printed keepsake books delivered across Nepal.',
         },
         {
           label: '02 / Execution',
-          heading: 'Editorial typography paired with a frictionless customiser.',
-          body: 'We unified the blushbook brand, category discovery (Pasni, Teej, Chhath, travel, graduation), and mobile-first checkout into one cohesive React storefront.',
+          heading: 'Storefront, browser book builder, and order management built end to end.',
+          body: 'I built the entire web stack as the sole developer: storefront discovery, the custom photo book builder, order processing, and the admin dashboard I use to manage orders.',
         },
         {
           label: '03 / Outcome',
-          heading: 'Live at getblushbook.com and delivering across Nepal.',
-          body: 'Shipped end-to-end from visual identity to production storefront, giving customers a fast path from photo upload to doorstep delivery.',
+          heading: 'Real printed books delivered across Nepal and NPR 1 lakh+ in sales.',
+          body: 'Within about 1.5 months [CONFIRM: period], the business crossed NPR 1 lakh+ in sales (Rs. 103,188 recorded in the admin dashboard).',
         },
       ],
     },
@@ -314,7 +403,100 @@ export const studioData = {
     name: 'Suraj Shah (Placeholder)',
     role: 'Founder · Creative Direction & Engineering',
     bio: 'RASH is led directly by senior makers—no account managers, no handoff layers. Move your cursor across the halftone figure to inspect the craft.',
+    blushbookLine: 'I also run Blushbook, a photo book business I built end to end.',
+    blushbookTo: '/work/blushbook',
   },
+  blushbookCaseStudy: {
+    palette: {
+      blushPink: '#FB5093',
+      hotPink: '#F8239A',
+      cream: '#F9F2EA',
+      ink: '#322D2A',
+    },
+    swatches: [
+      { name: 'Blush Pink', hex: '#FB5093', note: 'Logo dot & primary highlight' },
+      { name: 'Hot Pink', hex: '#F8239A', note: 'Postcard accents' },
+      { name: 'Cream', hex: '#F9F2EA', note: 'Editorial paper surface' },
+      { name: 'Ink', hex: '#322D2A', note: 'Warm charcoal typography' },
+    ],
+    hero: {
+      title: 'Blushbook',
+      sub: 'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
+      tags: ['Photo books', 'E-commerce', 'Web app'],
+      image: '/work/blushbook/book-dashain-kathmandu.jpg',
+      imageAlt: 'Printed Blushbook Dashain 2025 photo book held over Kathmandu',
+      liveUrl: 'https://www.getblushbook.com/',
+    },
+    intro: {
+      sentence: 'Blushbook is my own business. I designed and built everything it runs on, alone, in about 6 months.',
+      meta: {
+        role: 'Founder & sole developer',
+        timeline: '~6 months',
+        platform: 'Web (storefront, builder, admin)',
+        project: 'My own business',
+      },
+    },
+    result: {
+      headline: 'NPR 1 lakh+',
+      sub: 'in sales within 1.5 months',
+      confirmPeriod: '[CONFIRM: period]',
+      adminRevenueNumber: 103188,
+      adminRevenueLabel: 'Recorded in admin dashboard: Rs. 103,188',
+    },
+    builder: {
+      heading: 'The Builder',
+      intro: 'Customers design their own photo books directly inside the browser before checkout.',
+      missingNote: 'Builder screenshots needed in /public/work/blushbook/: builder-1.jpg, builder-2.jpg, builder-3.jpg, builder-4.jpg, mobile-1.jpg, mobile-2.jpg, mobile-3.jpg',
+      screens: [
+        { filename: 'builder-1.jpg', device: 'desktop', caption: 'Pick a cover style and book theme.' },
+        { filename: 'builder-2.jpg', device: 'desktop', caption: 'Upload photos from any device and drop them into layouts.' },
+        { filename: 'builder-3.jpg', device: 'desktop', caption: 'Edit captions, swap page templates, and preview every spread.' },
+        { filename: 'builder-4.jpg', device: 'desktop', caption: 'Confirm print specs and send the finished book to checkout.' },
+        { filename: 'mobile-1.jpg', device: 'mobile', caption: 'Mobile builder: select photos straight from a phone camera roll.' },
+        { filename: 'mobile-2.jpg', device: 'mobile', caption: 'Mobile builder: crop, reorder pages, and edit text on the go.' },
+        { filename: 'mobile-3.jpg', device: 'mobile', caption: 'Mobile checkout: fast delivery details for orders across Nepal.' },
+      ],
+    },
+    realBooks: {
+      heading: 'Real Books',
+      caption: 'Printed and delivered in Nepal.',
+      confirmPhoto: '[CONFIRM: photo permission, blur faces if needed]',
+      lastPageNote: 'The Blushbook logo is printed on the last page of every book.',
+      dashainImage: '/work/blushbook/book-dashain-kathmandu.jpg',
+      dashainAlt: 'Real printed Blushbook Dashain 2025 photo book held over Kathmandu',
+      lastPageImage: '/work/blushbook/book-last-page-branding.jpg',
+      lastPageAlt: 'Inside of a real printed Blushbook showing the Blushbook logo on the last page',
+    },
+    brand: {
+      label: 'Brand',
+      confirmCredit: '[CONFIRM: logo & brand design credit]',
+      avatarImage: '/work/blushbook/logo-circle-avatar.png',
+      faviconImage: '/work/blushbook/favicon-b-mark.png',
+      wordmarkCropImage: '/work/blushbook/postcard-front.jpg',
+    },
+    print: {
+      heading: 'Print',
+      caption: 'Thank-you postcard included with every delivered book.',
+      frontImage: '/work/blushbook/postcard-front.jpg',
+      frontAlt: 'Blushbook thank-you postcard front showing wordmark and tagline on cream',
+      backImage: '/work/blushbook/postcard-back.png',
+      backAlt: 'Blushbook thank-you postcard back with note, QR code, and contact details',
+    },
+    admin: {
+      heading: 'Behind the scenes',
+      caption: 'The admin dashboard I built to manage orders.',
+      image: '/work/blushbook/admin-manage-orders.png',
+      imageAlt: 'Blushbook admin dashboard showing order management and total revenue Rs. 103,188',
+    },
+    closingCta: {
+      headline: "I built and run Blushbook. Let's build yours.",
+      buttonLabel: "Let's talk",
+      buttonTo: '/contact',
+    },
+    nextRow: {
+      label: 'More work coming soon',
+    },
+  } as BlushbookCaseStudyData,
   about: {
     headline: 'Small team. High craft. Built to ship.',
     intro:

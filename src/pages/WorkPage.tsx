@@ -93,7 +93,7 @@ export const WorkPage: React.FC = () => {
                       color: project.isConcept ? '#F4F3EE' : 'var(--color-ink)',
                     }}
                   >
-                    {project.isConcept ? 'Concept' : 'Real Case Study'}
+                    {project.isConcept ? 'Concept' : 'Own product'}
                   </span>
                   <span className="rounded-full bg-[#F4F3EE]/90 text-[#0B0B0A] px-3 py-1 text-[11px] font-mono-label">
                     {project.year}

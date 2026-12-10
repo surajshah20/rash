@@ -110,7 +110,7 @@ export const SelectedWorkSection: React.FC = () => {
                     color: 'var(--color-ink)',
                   }}
                 >
-                  Real Case Study
+                  Own product
                 </span>
                 <span className="text-sm font-medium" style={{ color: 'var(--fg-muted)' }}>
                   {featured.year}
