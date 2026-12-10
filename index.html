@@ -65,7 +65,8 @@
     </div>
     <script>
       try {
-        if (window.sessionStorage.getItem('rash-preloader-seen') === '1') {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || window.sessionStorage.getItem('rash-preloader-seen') === '1') {
           var s = document.querySelector('.rash-initial-shell');
           if (s) s.remove();
         }

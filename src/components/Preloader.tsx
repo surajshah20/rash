@@ -34,14 +34,13 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     return window.sessionStorage.getItem(SESSION_KEY) !== '1';
   });
 
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(15);
   const overlayRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const wordGroupRef = useRef<HTMLDivElement>(null);
-  const rFillRef = useRef<SVGTextElement>(null);
+  const rFillRef = useRef<HTMLSpanElement>(null);
   const ashLettersRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
-  const skipRef = useRef<HTMLButtonElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const finishedRef = useRef(false);
 
@@ -51,7 +50,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     if (wordGroupRef.current) {
       wordGroupRef.current.style.willChange = 'auto';
     }
-    window.sessionStorage.setItem(SESSION_KEY, '1');
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
     setShouldShow(false);
     onComplete();
   }, [onComplete]);
@@ -62,37 +65,27 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       return;
     }
 
-    if (prefersReducedMotion()) {
-      const tween = gsap.to(overlayRef.current, {
-        opacity: 0,
-        duration: 0.3,
-        ease: 'power1.out',
-        onComplete: finish,
-      });
-      return () => {
-        tween.kill();
-      };
-    }
-
     let cancelled = false;
+    let rafId = 0;
+    let handoffStarted = false;
+
+    // Hard cap: total first-visit sequence never exceeds 1.5s
     const hardTimeout = window.setTimeout(() => {
       timelineRef.current?.kill();
       finish();
-    }, 3500);
+    }, 1500);
 
-    const runSequence = () => {
-      if (cancelled) return;
+    const startHandoff = () => {
+      if (cancelled || handoffStarted) return;
+      handoffStarted = true;
+
       const group = wordGroupRef.current;
       const ashWrap = ashLettersRef.current;
-      if (!group || !ashWrap) return;
+      if (!group || !ashWrap) {
+        finish();
+        return;
+      }
 
-      group.style.willChange = 'transform';
-
-      // Measure A-S-H width so R starts dead-center using transform-only offset (no width animation)
-      const ashWidth = ashWrap.getBoundingClientRect().width;
-      gsap.set(group, { x: ashWidth * 0.5 });
-
-      const prog = { val: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
           window.clearTimeout(hardTimeout);
@@ -101,31 +94,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       });
       timelineRef.current = tl;
 
-      // 0.0s - 0.7s: Big R fills bottom-up while odometer counter runs 0 -> 100
-      tl.to(
-        prog,
-        {
-          val: 100,
-          duration: 0.7,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            const p = Math.round(prog.val);
-            setProgress(p);
-            if (rFillRef.current) {
-              rFillRef.current.style.clipPath = `inset(${100 - prog.val}% 0 0 0)`;
-            }
-          },
-          onComplete: () => {
-            setProgress(100);
-            if (rFillRef.current) {
-              rFillRef.current.style.clipPath = 'inset(0% 0 0 0)';
-            }
-          },
-        },
-        0
-      );
-
-      // 0.7s - 0.92s: Center group with transform x:0 as A, S, H slide in (40ms stagger)
+      // 0.00s - 0.24s: Center RASH and stagger A, S, H in
       tl.to(
         group,
         {
@@ -133,43 +102,44 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           duration: 0.24,
           ease: 'expo.out',
         },
-        0.7
+        0
       );
 
       const ashSpans = ashWrap.querySelectorAll('span');
       if (ashSpans.length) {
         tl.fromTo(
           ashSpans,
-          { x: 32, opacity: 0 },
+          { x: 28, opacity: 0 },
           {
             x: 0,
             opacity: 1,
             duration: 0.2,
-            stagger: 0.04,
+            stagger: 0.045,
             ease: 'expo.out',
             immediateRender: false,
           },
-          0.7
+          0
         );
       }
 
-      // Fade out counter & Skip at start of handoff
-      tl.to(
-        [counterRef.current, skipRef.current],
-        {
-          opacity: 0,
-          duration: 0.16,
-          ease: 'power2.out',
-        },
-        0.84
-      );
+      // Fade out counter cleanly before flip
+      if (counterRef.current) {
+        tl.to(
+          counterRef.current,
+          {
+            opacity: 0,
+            duration: 0.14,
+            ease: 'power2.out',
+          },
+          0.12
+        );
+      }
 
-      // 0.92s - 1.15s: Transform-only shared-element flip to Hero wordmark
+      // 0.25s - 0.52s: Transform-only shared-element flip to Hero wordmark
       tl.add(() => {
         const heroTarget = document.querySelector<HTMLElement>('[data-hero-wordmark]');
         if (!heroTarget) return;
 
-        // Ensure exact x:0, y:0, scale:1 before measuring un-transformed center rect
         gsap.set(group, { x: 0, y: 0, scale: 1 });
         const fromRect = group.getBoundingClientRect();
         const toRect = heroTarget.getBoundingClientRect();
@@ -182,49 +152,111 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             x: dx,
             y: dy,
             scale,
-            duration: 0.23,
+            duration: 0.26,
             ease: 'power4.inOut',
           });
         }
-      }, 0.92);
+      }, 0.25);
 
       tl.to(
         bgRef.current,
         {
           opacity: 0,
-          duration: 0.22,
+          duration: 0.24,
           ease: 'expo.out',
         },
-        0.93
+        0.27
       );
     };
 
-    if (document.fonts?.ready) {
-      Promise.race([
-        document.fonts.ready,
-        new Promise((resolve) => window.setTimeout(resolve, 1000)),
-      ]).then(runSequence);
-    } else {
-      runSequence();
-    }
+    const startProgressLoop = () => {
+      if (cancelled) return;
+      const group = wordGroupRef.current;
+      const ashWrap = ashLettersRef.current;
+      if (!group || !ashWrap) return;
+
+      group.style.willChange = 'transform';
+
+      // Center R initially using transform-only offset
+      const ashWidth = ashWrap.getBoundingClientRect().width;
+      gsap.set(group, { x: ashWidth * 0.5 });
+
+      let targetProgress = 35;
+      let currentProgress = 15;
+      const startTime = performance.now();
+
+      // Real milestone 1: Display font loaded -> 65%
+      const fontPromise = document.fonts?.load
+        ? Promise.race([
+            document.fonts.load('600 1em "Bricolage Grotesque"'),
+            document.fonts.ready,
+            new Promise((resolve) => window.setTimeout(resolve, 140)),
+          ])
+        : Promise.resolve();
+
+      fontPromise.then(() => {
+        if (!cancelled) targetProgress = Math.max(targetProgress, 65);
+      });
+
+      // Real milestone 2: Document + hero images ready -> 100%
+      const markAssetsReady = () => {
+        if (!cancelled) targetProgress = 100;
+      };
+
+      if (document.readyState === 'complete') {
+        targetProgress = 100;
+      } else {
+        window.addEventListener('load', markAssetsReady, { once: true });
+        // Cap asset wait at 650ms so offscreen assets never delay first paint
+        window.setTimeout(markAssetsReady, 650);
+      }
+
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const elapsed = now - startTime;
+
+        // Smoothly approach real targetProgress (never stall at 0)
+        const step = (targetProgress - currentProgress) * 0.18;
+        currentProgress = Math.min(100, currentProgress + Math.max(step, 0.9));
+
+        const displayVal = Math.min(100, Math.round(currentProgress));
+        setProgress(displayVal);
+        if (rFillRef.current) {
+          rFillRef.current.style.clipPath = `inset(${Math.max(0, 100 - currentProgress)}% 0 0 0)`;
+        }
+
+        // Minimum 450ms fill window so the R fill reads physically, total ~1.0s-1.2s
+        if (currentProgress >= 99.5 && targetProgress >= 100 && elapsed >= 450) {
+          setProgress(100);
+          if (rFillRef.current) {
+            rFillRef.current.style.clipPath = 'inset(0% 0 0 0)';
+          }
+          startHandoff();
+          return;
+        }
+
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    // Start immediately on mount (display font is preloaded in index.html)
+    startProgressLoop();
 
     return () => {
       cancelled = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(hardTimeout);
       timelineRef.current?.kill();
     };
   }, [shouldShow, finish, onComplete]);
 
-  const handleSkip = () => {
-    timelineRef.current?.kill();
-    finish();
-  };
-
   if (!shouldShow) return null;
 
   const fg = isDevMode ? '#F4F3EE' : '#0B0B0A';
   const bg = isDevMode ? '#0B0B0A' : '#F4F3EE';
-  const strokeDim = isDevMode ? 'rgba(244, 243, 238, 0.24)' : 'rgba(11, 11, 10, 0.22)';
+  const strokeDim = isDevMode ? 'rgba(244, 243, 238, 0.28)' : 'rgba(11, 11, 10, 0.25)';
 
   const hundreds = Math.floor(progress / 100);
   const tens = Math.floor((progress % 100) / 10);
@@ -245,50 +277,39 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         style={{ backgroundColor: bg }}
       />
 
-      {/* Center Stage: Shared RASH Wordmark */}
+      {/* Center Stage: Uniform R-A-S-H Wordmark (R matches A-S-H exact font & size) */}
       <div className="relative z-10 h-full w-full flex items-center justify-center px-6">
         <div
           ref={wordGroupRef}
-          className="flex items-baseline justify-center"
+          className="flex items-baseline justify-center font-display font-semibold leading-none tracking-[-0.02em]"
           style={{ fontSize: 'clamp(3.25rem, 16vw, 48vh)' }}
         >
-          {/* Large R matching A-S-H cap height & baseline */}
-          <svg
-            viewBox="0 0 162 210"
-            className="h-[0.94em] w-auto overflow-visible shrink-0"
-            aria-hidden="true"
-          >
-            <text
-              x="4"
-              y="196"
-              fill="none"
-              stroke={strokeDim}
-              strokeWidth="2.5"
-              fontFamily="var(--font-display)"
-              fontWeight="600"
-              fontSize="240"
+          {/* Uniform R with dim outline + bottom-up clip-path fill */}
+          <span className="relative inline-block">
+            <span
+              aria-hidden="true"
+              style={{
+                color: 'transparent',
+                WebkitTextStroke: `1.5px ${strokeDim}`,
+              }}
             >
               R
-            </text>
-            <text
+            </span>
+            <span
               ref={rFillRef}
-              x="4"
-              y="196"
-              fill={fg}
-              style={{ clipPath: 'inset(100% 0 0 0)' }}
-              fontFamily="var(--font-display)"
-              fontWeight="600"
-              fontSize="240"
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                color: fg,
+                clipPath: 'inset(85% 0 0 0)',
+              }}
             >
               R
-            </text>
-          </svg>
+            </span>
+          </span>
 
-          {/* A, S, H in natural flow (hidden until 1.2s, revealed with transform + opacity) */}
-          <div
-            ref={ashLettersRef}
-            className="flex items-baseline font-display font-semibold leading-none tracking-[-0.02em]"
-          >
+          {/* A, S, H in natural flow */}
+          <div ref={ashLettersRef} className="flex items-baseline">
             <span className="inline-block opacity-0">A</span>
             <span className="inline-block opacity-0">S</span>
             <span className="inline-block opacity-0">H</span>
@@ -296,30 +317,16 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         </div>
       </div>
 
-      {/* Bottom-Left: Rolling Odometer Counter (display font, no mono) */}
+      {/* Bottom-Left: Rolling Odometer Counter (>= 14px, >= 4.5:1 contrast) */}
       <div
         ref={counterRef}
         className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 font-display font-semibold text-[56px] sm:text-[80px] leading-none tabular-nums flex items-start"
+        style={{ color: fg }}
       >
         {hundreds > 0 && <OdometerDigit value={hundreds} />}
         {(hundreds > 0 || tens > 0) && <OdometerDigit value={tens} />}
         <OdometerDigit value={ones} />
       </div>
-
-      {/* Bottom-Right: Small Skip button in body font */}
-      <button
-        ref={skipRef}
-        type="button"
-        onClick={handleSkip}
-        className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 z-20 rounded-full border px-4 py-1.5 text-xs font-medium transition-opacity hover:opacity-75"
-        style={{
-          borderColor: strokeDim,
-          color: fg,
-          fontFamily: 'var(--font-body)',
-        }}
-      >
-        Skip
-      </button>
     </div>
   );
 };
