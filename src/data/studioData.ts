@@ -60,10 +60,14 @@ export interface BlushbookCaseStudyData {
   };
   brand: {
     label: string;
-    confirmCredit: string;
-    avatarImage: string;
-    faviconImage: string;
-    wordmarkCropImage: string;
+    logos: {
+      wordmarkColor: string;
+      wordmarkWhite: string;
+      wordmarkInk: string;
+      bMarkColor: string;
+      bMarkWhite: string;
+      bMarkInk: string;
+    };
   };
   print: {
     heading: string;
@@ -496,10 +500,14 @@ export const studioData = {
     },
     brand: {
       label: 'Brand',
-      confirmCredit: '[CONFIRM: logo & brand design credit]',
-      avatarImage: '/work/blushbook/logo-circle-avatar.png',
-      faviconImage: '/work/blushbook/favicon-b-mark.png',
-      wordmarkCropImage: '/work/blushbook/postcard-front.jpg',
+      logos: {
+        wordmarkColor: '/work/blushbook/logos/logo-wordmark-tagline-color.png',
+        wordmarkWhite: '/work/blushbook/logos/logo-wordmark-tagline-white.png',
+        wordmarkInk: '/work/blushbook/logos/logo-wordmark-tagline-ink.png',
+        bMarkColor: '/work/blushbook/logos/logo-b-mark-color.png',
+        bMarkWhite: '/work/blushbook/logos/logo-b-mark-white.png',
+        bMarkInk: '/work/blushbook/logos/logo-b-mark-ink.png',
+      },
     },
     print: {
       heading: 'Print',

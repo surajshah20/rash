@@ -17,6 +17,7 @@ const BlushbookCaseStudy: React.FC = () => {
   const builderTrackRef = useRef<HTMLDivElement>(null);
   const bookLeftRef = useRef<HTMLDivElement>(null);
   const bookRightRef = useRef<HTMLDivElement>(null);
+  const brandMosaicRef = useRef<HTMLElement>(null);
   const resultSectionRef = useRef<HTMLElement>(null);
 
   const [revenueCount, setRevenueCount] = useState<number>(
@@ -85,6 +86,63 @@ const BlushbookCaseStudy: React.FC = () => {
               once: true,
             },
           });
+        }
+      }
+
+      // Section 6: Brand mosaic clip-path wipe from bottom (staggered 80ms) + logo scale 0.92 -> 1
+      if (brandMosaicRef.current) {
+        const blocks = brandMosaicRef.current.querySelectorAll<HTMLElement>('[data-mosaic-block]');
+        const logos = brandMosaicRef.current.querySelectorAll<HTMLElement>('[data-mosaic-logo]');
+
+        if (reduced) {
+          gsap.fromTo(
+            blocks,
+            { opacity: 0 },
+            {
+              opacity: 1,
+              duration: 0.4,
+              stagger: 0.06,
+              ease: 'power1.out',
+              scrollTrigger: {
+                trigger: brandMosaicRef.current,
+                start: 'top 82%',
+                once: true,
+              },
+            }
+          );
+        } else {
+          gsap.fromTo(
+            blocks,
+            { clipPath: 'inset(100% 0 0 0)' },
+            {
+              clipPath: 'inset(0% 0 0 0)',
+              duration: 0.65,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'clipPath',
+              scrollTrigger: {
+                trigger: brandMosaicRef.current,
+                start: 'top 80%',
+                once: true,
+              },
+            }
+          );
+          gsap.fromTo(
+            logos,
+            { scale: 0.92 },
+            {
+              scale: 1,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform',
+              scrollTrigger: {
+                trigger: brandMosaicRef.current,
+                start: 'top 80%',
+                once: true,
+              },
+            }
+          );
         }
       }
 
@@ -433,80 +491,149 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. BRAND: Three colour blocks + four palette swatches */}
+      {/* 6. BRAND: Full-width mosaic */}
       <section
+        ref={brandMosaicRef}
         className="py-20 sm:py-28 border-t"
         style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
       >
-        <div className="container-rash">
-          <div data-reveal className="mb-10 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
-              {data.brand.label}
-            </h2>
-            <span className="text-sm" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
-              {data.brand.confirmCredit}
-            </span>
-          </div>
+        <div className="container-rash mb-8">
+          <h2 data-reveal className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
+            {data.brand.label}
+          </h2>
+        </div>
 
-          {/* Three colour blocks: cream, blush pink, ink */}
-          <div data-reveal className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div className="w-full px-2 sm:px-3 flex flex-col gap-2">
+          {/* Row 1 (~70vh): Left 60% Cream + Wordmark Color, Right 40% Stacked Blush Pink + Ink */}
+          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-2 md:h-[70vh] md:min-h-[460px]">
+            {/* Left 60%: Cream + colour wordmark (~65% width) */}
             <div
-              className="rounded-[24px] border p-8 h-[240px] flex items-center justify-center"
-              style={{ backgroundColor: palette.cream, borderColor: 'rgba(50, 45, 42, 0.16)' }}
+              data-mosaic-block
+              className="group rounded-[8px] border flex items-center justify-center min-h-[260px] md:min-h-0 p-8 overflow-hidden"
+              style={{ backgroundColor: palette.cream, borderColor: 'rgba(50, 45, 42, 0.14)' }}
             >
-              <img
-                src={data.brand.avatarImage}
-                alt="Blushbook circular avatar logo"
-                loading="lazy"
-                className="h-[140px] w-[140px] rounded-full object-cover shadow-sm"
-              />
-            </div>
-
-            <div
-              className="rounded-[24px] p-8 h-[240px] flex items-center justify-center"
-              style={{ backgroundColor: palette.blushPink }}
-            >
-              <img
-                src={data.brand.faviconImage}
-                alt="Blushbook b mark icon"
-                loading="lazy"
-                className="max-h-[120px] w-auto object-contain rounded-2xl shadow-lg"
-              />
-            </div>
-
-            <div
-              className="rounded-[24px] p-8 h-[240px] flex items-center justify-center overflow-hidden"
-              style={{ backgroundColor: palette.ink }}
-            >
-              <div className="w-full max-w-[260px] aspect-[16/9] rounded-xl overflow-hidden shadow-lg">
+              <div data-mosaic-logo className="w-[65%] flex items-center justify-center">
                 <img
-                  src={data.brand.wordmarkCropImage}
+                  src={data.brand.logos.wordmarkColor}
                   alt="Blushbook wordmark and tagline"
                   loading="lazy"
-                  className="w-full h-full object-cover object-center scale-110"
+                  className="w-full h-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+
+            {/* Right 40%: Two stacked blocks */}
+            <div className="grid grid-rows-2 gap-2 min-h-[380px] md:min-h-0">
+              {/* Top: Blush pink with white wordmark (~70% width) */}
+              <div
+                data-mosaic-block
+                className="group rounded-[8px] flex items-center justify-center p-6 overflow-hidden"
+                style={{ backgroundColor: palette.blushPink }}
+              >
+                <div data-mosaic-logo className="w-[70%] flex items-center justify-center">
+                  <img
+                    src={data.brand.logos.wordmarkWhite}
+                    alt="Blushbook wordmark and tagline in white"
+                    loading="lazy"
+                    className="w-full h-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+
+              {/* Bottom: Ink with white b. mark (~40% block height) */}
+              <div
+                data-mosaic-block
+                className="group rounded-[8px] flex items-center justify-center p-6 overflow-hidden"
+                style={{ backgroundColor: palette.ink }}
+              >
+                <div data-mosaic-logo className="h-[40%] flex items-center justify-center">
+                  <img
+                    src={data.brand.logos.bMarkWhite}
+                    alt="Blushbook b mark in white"
+                    loading="lazy"
+                    className="h-full w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2 (~45vh): Three equal blocks */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 md:h-[45vh] md:min-h-[300px]">
+            {/* 1. Ink with white wordmark */}
+            <div
+              data-mosaic-block
+              className="group rounded-[8px] flex items-center justify-center min-h-[220px] md:min-h-0 p-8 overflow-hidden"
+              style={{ backgroundColor: palette.ink }}
+            >
+              <div data-mosaic-logo className="w-[70%] flex items-center justify-center">
+                <img
+                  src={data.brand.logos.wordmarkWhite}
+                  alt="Blushbook wordmark in white on ink"
+                  loading="lazy"
+                  className="w-full h-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+
+            {/* 2. Cream with colour b. mark (~60% height) */}
+            <div
+              data-mosaic-block
+              className="group rounded-[8px] border flex items-center justify-center min-h-[220px] md:min-h-0 p-8 overflow-hidden"
+              style={{ backgroundColor: palette.cream, borderColor: 'rgba(50, 45, 42, 0.14)' }}
+            >
+              <div data-mosaic-logo className="h-[60%] flex items-center justify-center">
+                <img
+                  src={data.brand.logos.bMarkColor}
+                  alt="Blushbook b mark in colour"
+                  loading="lazy"
+                  className="h-full w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+
+            {/* 3. Blush pink with ink b. mark (never colour b. on pink) */}
+            <div
+              data-mosaic-block
+              className="group rounded-[8px] flex items-center justify-center min-h-[220px] md:min-h-0 p-8 overflow-hidden"
+              style={{ backgroundColor: palette.blushPink }}
+            >
+              <div data-mosaic-logo className="h-[50%] flex items-center justify-center">
+                <img
+                  src={data.brand.logos.bMarkInk}
+                  alt="Blushbook b mark in ink on blush pink"
+                  loading="lazy"
+                  className="h-full w-auto object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
               </div>
             </div>
           </div>
 
-          {/* Four palette swatches */}
-          <div data-reveal className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {data.swatches.map((swatch) => (
-              <div
-                key={swatch.hex}
-                className="rounded-2xl border p-4 bg-white/70"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
-              >
+          {/* Row 3: Flat full-bleed colour strips (no cards, cream has 1px border) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {data.swatches.map((swatch) => {
+              const isCream = swatch.hex.toUpperCase() === palette.cream.toUpperCase();
+              const isInk = swatch.hex.toUpperCase() === palette.ink.toUpperCase();
+              return (
                 <div
-                  className="h-16 w-full rounded-xl mb-3 border"
-                  style={{ backgroundColor: swatch.hex, borderColor: 'rgba(50, 45, 42, 0.12)' }}
-                />
-                <p className="font-semibold text-sm">{swatch.name}</p>
-                <p className="text-xs mt-0.5" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
-                  {swatch.hex}
-                </p>
-              </div>
-            ))}
+                  key={swatch.hex}
+                  data-mosaic-block
+                  className={`h-28 sm:h-36 p-4 flex flex-col justify-end rounded-[8px] ${
+                    isCream ? 'border' : ''
+                  }`}
+                  style={{
+                    backgroundColor: swatch.hex,
+                    color: isCream ? palette.ink : isInk ? palette.cream : '#FFFFFF',
+                    borderColor: isCream ? 'rgba(50, 45, 42, 0.22)' : undefined,
+                  }}
+                >
+                  <p className="font-display text-sm sm:text-base font-semibold leading-tight">
+                    {swatch.name}
+                  </p>
+                  <p className="font-display text-xs opacity-80 mt-0.5">{swatch.hex}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
