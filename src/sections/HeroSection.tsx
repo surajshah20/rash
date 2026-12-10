@@ -110,28 +110,47 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     if (ready) updateWordmarkBounds();
   }, [ready, updateWordmarkBounds]);
 
-  // Entrance animation (gentle fade even under prefers-reduced-motion)
+  // Entrance animation: wordmark swaps instantaneously with preloader (no ghosting),
+  // while bottom row children fade up with an 80ms stagger.
   useEffect(() => {
-    if (!ready) return;
+    const wordmark = wordmarkRef.current;
+    const bottomRow = bottomRowRef.current;
+    if (!wordmark || !bottomRow) return;
+
+    const items = Array.from(bottomRow.children) as HTMLElement[];
+
+    if (!ready) {
+      gsap.set(wordmark, { opacity: 0 });
+      gsap.set(items, { opacity: 0, y: prefersReducedMotion() ? 0 : 14 });
+      return;
+    }
+
+    // Exact swap at handoff completion
+    gsap.set(wordmark, { opacity: 1, clearProps: 'transform' });
+
     if (prefersReducedMotion()) {
-      gsap.fromTo(
-        [wordmarkRef.current, bottomRowRef.current],
-        { opacity: 0 },
-        { opacity: 1, duration: 0.35, stagger: 0.08, ease: 'power1.out' }
-      );
+      gsap.to(items, {
+        opacity: 1,
+        duration: 0.25,
+        stagger: 0.08,
+        ease: 'power1.out',
+        clearProps: 'opacity',
+      });
       return;
     }
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        wordmarkRef.current,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }
-      );
-      gsap.fromTo(
-        bottomRowRef.current,
+        items,
         { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.55, delay: 0.1, ease: 'power3.out' }
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.42,
+          stagger: 0.08,
+          ease: 'expo.out',
+          clearProps: 'transform,opacity',
+        }
       );
     }, sectionRef);
 
@@ -202,7 +221,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     <section ref={sectionRef} className="relative z-10 overflow-x-clip">
       {/* Calm 100svh Editorial Hero: Wordmark in upper-middle, 2-block row pinned to bottom */}
       <div className="min-h-[100svh] pt-28 sm:pt-36 pb-8 sm:pb-12 flex flex-col justify-between">
-        <div ref={wordmarkRef} className="w-full max-w-[1780px] mx-auto px-[var(--gutter)]">
+        <div
+          ref={wordmarkRef}
+          className="w-full max-w-[1780px] mx-auto px-[var(--gutter)]"
+          style={{ opacity: ready ? 1 : 0 }}
+        >
           <h1 className="sr-only">{studioData.brand.name}</h1>
           <svg
             data-hero-wordmark

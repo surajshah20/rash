@@ -11,13 +11,13 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const OdometerDigit: React.FC<{ value: number }> = ({ value }) => {
   return (
-    <span className="relative inline-block h-[1.15em] w-[0.65em] overflow-hidden align-top">
+    <span className="relative inline-block h-[1.2em] w-[0.68em] overflow-hidden align-top">
       <span
         className="flex flex-col transition-transform duration-150 ease-out will-change-transform"
-        style={{ transform: `translateY(-${value * 1.15}em)` }}
+        style={{ transform: `translateY(-${value * 10}%)` }}
       >
         {DIGITS.map((d) => (
-          <span key={d} className="block h-[1.15em] leading-[1.15em] text-center">
+          <span key={d} className="block h-[1.2em] leading-[1.2em] text-center">
             {d}
           </span>
         ))}
@@ -37,14 +37,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const wordGroupRef = useRef<HTMLDivElement>(null);
+  const rFillRef = useRef<SVGTextElement>(null);
   const ashLettersRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const finishedRef = useRef(false);
 
   const finish = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    if (wordGroupRef.current) {
+      wordGroupRef.current.style.willChange = 'auto';
+    }
     window.sessionStorage.setItem(SESSION_KEY, '1');
     setShouldShow(false);
     onComplete();
@@ -56,7 +61,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       return;
     }
 
-    // prefers-reduced-motion: no sequence, quick 300ms fade
     if (prefersReducedMotion()) {
       const tween = gsap.to(overlayRef.current, {
         opacity: 0,
@@ -77,8 +81,15 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
     const runSequence = () => {
       if (cancelled) return;
-      const fontsAlreadyReady = document.fonts?.status === 'loaded';
-      const fillDuration = fontsAlreadyReady ? 1.05 : 1.25;
+      const group = wordGroupRef.current;
+      const ashWrap = ashLettersRef.current;
+      if (!group || !ashWrap) return;
+
+      group.style.willChange = 'transform';
+
+      // Measure A-S-H width so R starts dead-center using transform-only offset (no width animation)
+      const ashWidth = ashWrap.getBoundingClientRect().width;
+      gsap.set(group, { x: ashWidth * 0.5 });
 
       const prog = { val: 0 };
       const tl = gsap.timeline({
@@ -89,54 +100,76 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       });
       timelineRef.current = tl;
 
-      // Center "R" visually while A-S-H is collapsed
-      gsap.set(ashLettersRef.current, { width: 0, overflow: 'hidden', opacity: 0 });
-
-      // 1) Progress 0 -> 100: bottom-up fill of "R" + rolling odometer counter
-      tl.to(prog, {
-        val: 100,
-        duration: fillDuration,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          setProgress(Math.round(prog.val));
-        },
-      });
-
-      // 2) At 100: A, S, H slide in from the right beside R; counter fades out
+      // 0.0s - 1.2s: Big R fills bottom-up while odometer counter runs 0 -> 100
       tl.to(
-        ashLettersRef.current,
-        { width: 'auto', opacity: 1, duration: 0.34, ease: 'power3.out' },
-        fillDuration
+        prog,
+        {
+          val: 100,
+          duration: 1.2,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            const p = Math.round(prog.val);
+            setProgress(p);
+            if (rFillRef.current) {
+              rFillRef.current.style.clipPath = `inset(${100 - prog.val}% 0 0 0)`;
+            }
+          },
+          onComplete: () => {
+            setProgress(100);
+            if (rFillRef.current) {
+              rFillRef.current.style.clipPath = 'inset(0% 0 0 0)';
+            }
+          },
+        },
+        0
       );
-      const ashSpans = ashLettersRef.current?.querySelectorAll('span');
-      if (ashSpans?.length) {
+
+      // 1.2s - 1.6s: Center group with transform x:0 as A, S, H slide in (60ms stagger)
+      tl.to(
+        group,
+        {
+          x: 0,
+          duration: 0.38,
+          ease: 'expo.out',
+        },
+        1.2
+      );
+
+      const ashSpans = ashWrap.querySelectorAll('span');
+      if (ashSpans.length) {
         tl.fromTo(
           ashSpans,
-          { x: 40, opacity: 0 },
+          { x: 36, opacity: 0 },
           {
             x: 0,
             opacity: 1,
-            duration: 0.3,
-            stagger: 0.04,
-            ease: 'power3.out',
+            duration: 0.28,
+            stagger: 0.06,
+            ease: 'expo.out',
             immediateRender: false,
           },
-          fillDuration
+          1.2
         );
       }
 
+      // Fade out counter & Skip at start of handoff so neither overlaps Hero
       tl.to(
-        counterRef.current,
-        { opacity: 0, y: 12, duration: 0.25, ease: 'power2.in' },
-        fillDuration + 0.08
+        [counterRef.current, skipRef.current],
+        {
+          opacity: 0,
+          duration: 0.22,
+          ease: 'power2.out',
+        },
+        1.42
       );
 
-      // 3) Shared-element handoff: scale & translate R-A-S-H into Hero wordmark's exact rect
+      // 1.6s - 2.0s: Transform-only shared-element flip to exact Hero wordmark position & scale
       tl.add(() => {
-        const group = wordGroupRef.current;
         const heroTarget = document.querySelector<HTMLElement>('[data-hero-wordmark]');
-        if (!group || !heroTarget) return;
+        if (!heroTarget) return;
 
+        // Ensure exact x:0, y:0, scale:1 before measuring un-transformed center rect
+        gsap.set(group, { x: 0, y: 0, scale: 1 });
         const fromRect = group.getBoundingClientRect();
         const toRect = heroTarget.getBoundingClientRect();
         if (fromRect.width > 0 && toRect.width > 0) {
@@ -148,28 +181,27 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             x: dx,
             y: dy,
             scale,
-            duration: 0.55,
-            ease: 'power3.inOut',
+            duration: 0.4,
+            ease: 'power4.inOut',
           });
         }
-      }, fillDuration + 0.26);
+      }, 1.6);
 
-      // 4) Fade away loader background to hand off cleanly to Hero (total <= 2.2s)
       tl.to(
         bgRef.current,
         {
           opacity: 0,
-          duration: 0.45,
-          ease: 'power2.out',
+          duration: 0.38,
+          ease: 'expo.out',
         },
-        fillDuration + 0.42
+        1.62
       );
     };
 
     if (document.fonts?.ready) {
       Promise.race([
         document.fonts.ready,
-        new Promise((resolve) => window.setTimeout(resolve, 1200)),
+        new Promise((resolve) => window.setTimeout(resolve, 1000)),
       ]).then(runSequence);
     } else {
       runSequence();
@@ -205,19 +237,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       className="fixed inset-0 z-[9998] overflow-hidden select-none"
       style={{ color: fg }}
     >
-      {/* Background Layer */}
+      {/* Theme-aware background */}
       <div
         ref={bgRef}
         className="absolute inset-0"
         style={{ backgroundColor: bg }}
       />
 
-      {/* Center Stage: Large Outlined/Filled "R" + Sliding "A S H" */}
+      {/* Center Stage: Shared RASH Wordmark */}
       <div className="relative z-10 h-full w-full flex items-center justify-center px-6">
         <div
           ref={wordGroupRef}
-          className="flex items-baseline justify-center will-change-transform"
-          style={{ fontSize: 'clamp(4.25rem, 19vw, 48vh)' }}
+          className="flex items-baseline justify-center"
+          style={{ fontSize: 'clamp(3.25rem, 16vw, 48vh)' }}
         >
           {/* Large R matching A-S-H cap height & baseline */}
           <svg
@@ -225,7 +257,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             className="h-[0.94em] w-auto overflow-visible shrink-0"
             aria-hidden="true"
           >
-            {/* Dim grey outline */}
             <text
               x="4"
               y="196"
@@ -238,13 +269,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             >
               R
             </text>
-
-            {/* Bottom-up fill driven by progress */}
             <text
+              ref={rFillRef}
               x="4"
               y="196"
               fill={fg}
-              style={{ clipPath: `inset(${100 - progress}% 0 0 0)` }}
+              style={{ clipPath: 'inset(100% 0 0 0)' }}
               fontFamily="var(--font-display)"
               fontWeight="600"
               fontSize="240"
@@ -253,7 +283,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             </text>
           </svg>
 
-          {/* A, S, H sliding in from the right at 100 */}
+          {/* A, S, H in natural flow (hidden until 1.2s, revealed with transform + opacity) */}
           <div
             ref={ashLettersRef}
             className="flex items-baseline font-display font-semibold leading-none tracking-[-0.02em]"
@@ -265,7 +295,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         </div>
       </div>
 
-      {/* Bottom-Left: Rolling Odometer Counter (~80px display font) */}
+      {/* Bottom-Left: Rolling Odometer Counter (display font, no mono) */}
       <div
         ref={counterRef}
         className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 z-20 font-display font-semibold text-[56px] sm:text-[80px] leading-none tabular-nums flex items-start"
@@ -277,6 +307,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
       {/* Bottom-Right: Small Skip button in body font */}
       <button
+        ref={skipRef}
         type="button"
         onClick={handleSkip}
         className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 z-20 rounded-full border px-4 py-1.5 text-xs font-medium transition-opacity hover:opacity-75"

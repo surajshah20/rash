@@ -10,7 +10,7 @@
       name="description"
       content="RASH is a design and development studio where brands, interfaces, and websites are designed and built under one roof. Design it. Build it. Ship it."
     />
-    <meta name="theme-color" content="#F4F3EE" />
+    <meta name="theme-color" content="#0B0B0A" />
     <meta property="og:title" content="RASH — Design + Development Studio" />
     <meta
       property="og:description"
@@ -28,9 +28,49 @@
       crossorigin
       href="/fonts/bricolage-grotesque-latin.woff2"
     />
+    <script>
+      (function () {
+        try {
+          var param = new URLSearchParams(window.location.search).get('mode');
+          var saved = window.localStorage.getItem('rash-studio-theme');
+          var theme = param === 'dev' || param === 'design' ? param : saved === 'dev' ? 'dev' : 'design';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #0B0B0A;
+      }
+      html[data-theme='design'],
+      html[data-theme='design'] body {
+        background-color: #F4F3EE;
+      }
+      .rash-initial-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background-color: #0B0B0A;
+      }
+      html[data-theme='design'] .rash-initial-shell {
+        background-color: #F4F3EE;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="rash-initial-shell" aria-hidden="true"></div>
+    </div>
+    <script>
+      try {
+        if (window.sessionStorage.getItem('rash-preloader-seen') === '1') {
+          var s = document.querySelector('.rash-initial-shell');
+          if (s) s.remove();
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@ import { studioData } from '../data/studioData';
 import { prefersReducedMotion } from '../lib/animations';
 import { Magnet } from './reactbits/Magnet';
 
-export const PillNav: React.FC = () => {
+export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   const { theme, isDevMode, toggleTheme } = useTheme();
   const { navigateWithWipe } = usePageTransition();
   const location = useLocation();
@@ -55,13 +55,19 @@ export const PillNav: React.FC = () => {
     <header
       className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center pointer-events-none px-3 sm:px-6 pt-3 sm:pt-5"
       style={{
-        transform: isHidden ? 'translateY(-130%)' : 'translateY(0%)',
-        transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+        opacity: ready ? 1 : 0,
+        transform: !ready
+          ? 'translateY(-16px)'
+          : isHidden
+            ? 'translateY(-130%)'
+            : 'translateY(0%)',
+        transition:
+          'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       <nav
         aria-label="Primary navigation"
-        className={`pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 rounded-full border backdrop-blur-md transition-all duration-300 ${
+        className={`${ready ? 'pointer-events-auto' : 'pointer-events-none'} flex items-center justify-between gap-2 sm:gap-4 rounded-full border backdrop-blur-md transition-all duration-300 ${
           isScrolled ? 'px-3 py-1.5 sm:px-4 sm:py-2 scale-[0.96]' : 'px-3.5 py-2 sm:px-5 sm:py-2.5 scale-100'
         }`}
         style={{

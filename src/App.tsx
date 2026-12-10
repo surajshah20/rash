@@ -40,7 +40,7 @@ const AppShell: React.FC = () => {
       <CustomCursor />
       <PageTransition />
       <ScrollLine />
-      <PillNav />
+      <PillNav ready={preloaderReady} />
       <main className="relative z-10 flex-1">
         <Routes>
           <Route path="/" element={<HomePage preloaderReady={preloaderReady} />} />
