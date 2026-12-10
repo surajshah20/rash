@@ -28,4 +28,5 @@ dist-ssr
 # Local references & media
 /references/
 *.mp4
+!public/work/blushbook/builder/builder-walkthrough.mp4
 *.mov

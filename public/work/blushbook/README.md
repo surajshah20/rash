@@ -1,16 +1,13 @@
-# Blushbook assets for the RASH case study
-Drop this folder into the project as: public/work/blushbook/
+# Blushbook builder (AI Mode) media for the RASH case study
+Drop into: public/work/blushbook/builder/
 
-book-dashain-kathmandu.jpg   real printed book, Dashain 2025 cover, held over Kathmandu (hero candidate; portrait)
-book-last-page-branding.jpg  inside of a real book: Blushbook logo on the last page  (CHECK: shows a customer's photos, get permission or crop/blur)
-postcard-front.jpg           thank-you postcard, front: wordmark + tagline on cream
-postcard-back.png            thank-you postcard, back: note, QR, contact
-admin-manage-orders.png      admin dashboard (customer data already blurred; total revenue visible)
-logo-circle-avatar.png       circular logo (social avatar)
-favicon-b-mark.png           "b." icon mark / favicon
+builder-walkthrough.mp4   trimmed screen recording, muted, web-compressed (promo end card removed). Use muted + playsInline + poster; click-to-play or autoplay-in-view loop.
+builder-poster.jpg        poster frame for the video
+builder-01-choose-mode.jpg   Smart Photo Book vs Manual Design
+builder-02-photo-picker.jpg  choosing photos from the camera roll
+builder-03-ai-magic.jpg      "We are doing the magic now" progress screen
+builder-04-auto-designed-book.jpg  the generated cover/book in the editor
+builder-05-tweak-layout.jpg  editing a page layout
+builder-06-preview-pages.jpg preview of every page
 
-Brand colours (sampled from the files):
-  blush pink   #FB5093   (logo dot)
-  hot pink     #F8239A   (postcard accents)
-  cream        #F9F2EA
-  ink          #322D2A
+NOTE: the demo uses sample photos of people. Confirm they are yours or you have permission.

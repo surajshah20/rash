@@ -310,16 +310,9 @@ const BlushbookCaseStudy: React.FC = () => {
                 {data.builder.intro}
               </p>
             </div>
-            <p
-              className="text-xs max-w-md rounded-2xl border px-4 py-3"
-              style={{
-                borderColor: 'rgba(50, 45, 42, 0.2)',
-                backgroundColor: 'rgba(255, 255, 255, 0.5)',
-                color: palette.ink,
-              }}
-            >
-              {data.builder.missingNote}
-            </p>
+            <span className="text-xs" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+              {data.builder.confirmDemoNote}
+            </span>
           </div>
         </div>
 
@@ -327,38 +320,63 @@ const BlushbookCaseStudy: React.FC = () => {
           ref={builderTrackRef}
           className="flex flex-col md:flex-row gap-6 px-[var(--gutter)] md:w-max"
         >
+          {/* Walkthrough Video Card */}
+          <div
+            className="shrink-0 rounded-[24px] border p-4 sm:p-5 flex flex-col justify-between w-full md:w-[560px]"
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderColor: 'rgba(50, 45, 42, 0.16)',
+            }}
+          >
+            <div className="flex items-center justify-between text-xs mb-3" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
+              <span>Walkthrough</span>
+              <span>AI Mode</span>
+            </div>
+
+            <div className="w-full aspect-video rounded-2xl overflow-hidden bg-[#141110]">
+              <video
+                src={data.builder.video}
+                poster={data.builder.poster}
+                muted
+                playsInline
+                loop
+                autoPlay={!prefersReducedMotion()}
+                controls
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <p className="mt-3 text-sm font-medium leading-snug">
+              End-to-end AI Mode flow from photo selection to editable spreads.
+            </p>
+          </div>
+
           {data.builder.screens.map((screen, idx) => (
             <div
-              key={screen.filename}
-              className={`shrink-0 rounded-[24px] border p-5 flex flex-col justify-between ${
-                screen.device === 'desktop'
-                  ? 'w-full md:w-[540px] h-[340px] sm:h-[380px]'
-                  : 'w-full md:w-[270px] h-[340px] sm:h-[380px]'
-              }`}
+              key={screen.image}
+              className="shrink-0 rounded-[24px] border p-4 sm:p-5 flex flex-col justify-between w-full md:w-[560px]"
               style={{
                 backgroundColor: '#FFFFFF',
                 borderColor: 'rgba(50, 45, 42, 0.16)',
               }}
             >
-              <div className="flex items-center justify-between text-xs" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
+              <div className="flex items-center justify-between text-xs mb-3" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
                 <span>Step {String(idx + 1).padStart(2, '0')}</span>
-                <span className="uppercase">{screen.device}</span>
               </div>
 
               <div
-                className="my-4 flex-1 rounded-2xl border border-dashed flex flex-col items-center justify-center p-4 text-center"
-                style={{
-                  borderColor: 'rgba(251, 80, 147, 0.45)',
-                  backgroundColor: palette.cream,
-                }}
+                className="w-full aspect-video rounded-2xl overflow-hidden"
+                style={{ backgroundColor: palette.cream }}
               >
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: palette.hotPink }}>
-                  Placeholder Frame
-                </span>
-                <span className="mt-1 text-sm font-medium">{screen.filename}</span>
+                <img
+                  src={screen.image}
+                  alt={screen.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-top block"
+                />
               </div>
 
-              <p className="text-sm font-medium leading-snug">{screen.caption}</p>
+              <p className="mt-3 text-sm font-medium leading-snug">{screen.caption}</p>
             </div>
           ))}
         </div>

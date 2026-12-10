@@ -1,6 +1,6 @@
 export interface BlushbookBuilderScreen {
-  filename: string;
-  device: 'desktop' | 'mobile';
+  image: string;
+  alt: string;
   caption: string;
 }
 
@@ -43,7 +43,9 @@ export interface BlushbookCaseStudyData {
   builder: {
     heading: string;
     intro: string;
-    missingNote: string;
+    confirmDemoNote: string;
+    video: string;
+    poster: string;
     screens: BlushbookBuilderScreen[];
   };
   realBooks: {
@@ -446,15 +448,40 @@ export const studioData = {
     builder: {
       heading: 'The Builder',
       intro: 'Customers design their own photo books directly inside the browser before checkout.',
-      missingNote: 'Builder screenshots needed in /public/work/blushbook/: builder-1.jpg, builder-2.jpg, builder-3.jpg, builder-4.jpg, mobile-1.jpg, mobile-2.jpg, mobile-3.jpg',
+      confirmDemoNote: '[CONFIRM: demo photo permission]',
+      video: '/work/blushbook/builder/builder-walkthrough.mp4',
+      poster: '/work/blushbook/builder/builder-poster.jpg',
       screens: [
-        { filename: 'builder-1.jpg', device: 'desktop', caption: 'Pick a cover style and book theme.' },
-        { filename: 'builder-2.jpg', device: 'desktop', caption: 'Upload photos from any device and drop them into layouts.' },
-        { filename: 'builder-3.jpg', device: 'desktop', caption: 'Edit captions, swap page templates, and preview every spread.' },
-        { filename: 'builder-4.jpg', device: 'desktop', caption: 'Confirm print specs and send the finished book to checkout.' },
-        { filename: 'mobile-1.jpg', device: 'mobile', caption: 'Mobile builder: select photos straight from a phone camera roll.' },
-        { filename: 'mobile-2.jpg', device: 'mobile', caption: 'Mobile builder: crop, reorder pages, and edit text on the go.' },
-        { filename: 'mobile-3.jpg', device: 'mobile', caption: 'Mobile checkout: fast delivery details for orders across Nepal.' },
+        {
+          image: '/work/blushbook/builder/builder-01-choose-mode.jpg',
+          alt: 'Blushbook builder mode selector: Smart Photo Book vs Manual Design',
+          caption: 'Choose Smart Photo Book (AI Mode) or Manual Design.',
+        },
+        {
+          image: '/work/blushbook/builder/builder-02-photo-picker.jpg',
+          alt: 'Blushbook mobile photo picker selecting images from camera roll',
+          caption: 'Pick photos straight from your camera roll.',
+        },
+        {
+          image: '/work/blushbook/builder/builder-03-ai-magic.jpg',
+          alt: 'Blushbook AI mode progress screen: We are doing the magic now',
+          caption: 'Automatic layout generation builds the book in seconds.',
+        },
+        {
+          image: '/work/blushbook/builder/builder-04-auto-designed-book.jpg',
+          alt: 'Generated Blushbook cover and spreads inside the editor',
+          caption: 'Review the generated cover and pages in the editor.',
+        },
+        {
+          image: '/work/blushbook/builder/builder-05-tweak-layout.jpg',
+          alt: 'Editing a page layout in the Blushbook builder',
+          caption: 'Tweak any page layout, swap photos, or edit text.',
+        },
+        {
+          image: '/work/blushbook/builder/builder-06-preview-pages.jpg',
+          alt: 'Full spread preview of every page in the Blushbook builder',
+          caption: 'Preview every spread before sending to print.',
+        },
       ],
     },
     realBooks: {
