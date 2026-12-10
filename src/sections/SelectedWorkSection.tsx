@@ -89,7 +89,7 @@ export const SelectedWorkSection: React.FC = () => {
             className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5"
             style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
           >
-            All Projects ({realProjects.length})
+            {realProjects.length >= 3 ? `All Projects (${realProjects.length})` : 'All Projects'}
             <ArrowUpRight size={15} />
           </button>
         </div>

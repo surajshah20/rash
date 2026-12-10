@@ -282,7 +282,28 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. INTRO: Large first-person statement + Meta column */}
+      {/* 2. OUTCOME FIRST: Full-width on blush pink */}
+      <section
+        ref={resultSectionRef}
+        className="py-20 sm:py-28"
+        style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="max-w-5xl">
+            <span className="text-xs font-semibold uppercase tracking-wider block mb-3 text-[#322D2A]">
+              Outcome
+            </span>
+            <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
+              {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
+            </h2>
+            <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
+              {data.result.sub}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. INTRO & CREDITS */}
       <section
         className="py-16 sm:py-24 border-t"
         style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
@@ -300,32 +321,32 @@ const BlushbookCaseStudy: React.FC = () => {
               style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
             >
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                   Role
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.role}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                   Timeline
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.timeline}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                   Platform
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.platform}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                   Project
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.project}</dd>
               </div>
               {(data.intro.meta.designBy || data.intro.meta.devBy) && (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.62)' }}>
+                  <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                     Credits
                   </dt>
                   <dd className="font-semibold text-base">
@@ -339,24 +360,6 @@ const BlushbookCaseStudy: React.FC = () => {
                 </div>
               )}
             </dl>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. RESULT BLOCK: Full-width on blush pink */}
-      <section
-        ref={resultSectionRef}
-        className="py-20 sm:py-28"
-        style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
-      >
-        <div className="container-rash">
-          <div data-reveal className="max-w-5xl">
-            <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
-              {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
-            </h2>
-            <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight">
-              {data.result.sub}
-            </p>
           </div>
         </div>
       </section>
@@ -386,18 +389,18 @@ const BlushbookCaseStudy: React.FC = () => {
         >
           {/* Walkthrough Video Card */}
           <div
-            className="shrink-0 rounded-[24px] border p-4 sm:p-5 flex flex-col justify-between w-full md:w-[560px]"
+            className="shrink-0 rounded-[16px] border p-5 sm:p-6 flex flex-col justify-between w-[88vw] md:w-[64vw] max-w-[920px]"
             style={{
               backgroundColor: '#FFFFFF',
               borderColor: 'rgba(50, 45, 42, 0.16)',
             }}
           >
-            <div className="flex items-center justify-between text-xs mb-3" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
+            <div className="flex items-center justify-between text-sm mb-3" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
               <span>Walkthrough</span>
               <span>AI Mode</span>
             </div>
 
-            <div className="w-full aspect-video rounded-2xl overflow-hidden bg-[#141110]">
+            <div className="w-full aspect-video rounded-xl overflow-hidden bg-[#141110]">
               <video
                 src={data.builder.video}
                 poster={data.builder.poster}
@@ -410,7 +413,7 @@ const BlushbookCaseStudy: React.FC = () => {
               />
             </div>
 
-            <p className="mt-3 text-sm font-medium leading-snug">
+            <p className="mt-4 text-base sm:text-lg font-medium leading-snug">
               End-to-end AI Mode flow from photo selection to editable spreads.
             </p>
           </div>
@@ -418,18 +421,18 @@ const BlushbookCaseStudy: React.FC = () => {
           {data.builder.screens.map((screen, idx) => (
             <div
               key={screen.image}
-              className="shrink-0 rounded-[24px] border p-4 sm:p-5 flex flex-col justify-between w-full md:w-[560px]"
+              className="shrink-0 rounded-[16px] border p-5 sm:p-6 flex flex-col justify-between w-[88vw] md:w-[64vw] max-w-[920px]"
               style={{
                 backgroundColor: '#FFFFFF',
                 borderColor: 'rgba(50, 45, 42, 0.16)',
               }}
             >
-              <div className="flex items-center justify-between text-xs mb-3" style={{ color: 'rgba(50, 45, 42, 0.58)' }}>
+              <div className="flex items-center justify-between text-sm mb-3" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
                 <span>Step {String(idx + 1).padStart(2, '0')}</span>
               </div>
 
               <div
-                className="w-full aspect-video rounded-2xl overflow-hidden"
+                className="w-full aspect-video rounded-xl overflow-hidden"
                 style={{ backgroundColor: palette.cream }}
               >
                 <img
@@ -440,7 +443,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 />
               </div>
 
-              <p className="mt-3 text-sm font-medium leading-snug">{screen.caption}</p>
+              <p className="mt-4 text-base sm:text-lg font-medium leading-snug">{screen.caption}</p>
             </div>
           ))}
         </div>
@@ -464,10 +467,10 @@ const BlushbookCaseStudy: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 items-start">
             <div ref={bookLeftRef} className="md:col-span-6">
               <div
-                className="rounded-[24px] overflow-hidden border shadow-xl max-w-[520px]"
+                className="rounded-[16px] overflow-hidden border shadow-xl w-full"
                 style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
               >
                 <img
@@ -479,9 +482,9 @@ const BlushbookCaseStudy: React.FC = () => {
               </div>
             </div>
 
-            <div ref={bookRightRef} className="md:col-span-6 md:mt-20">
+            <div ref={bookRightRef} className="md:col-span-6 md:mt-16">
               <div
-                className="rounded-[24px] overflow-hidden border shadow-xl max-w-[560px]"
+                className="rounded-[16px] overflow-hidden border shadow-xl w-full"
                 style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
               >
                 <img
@@ -680,8 +683,8 @@ const BlushbookCaseStudy: React.FC = () => {
       {/* 8. BEHIND THE SCENES: Admin dashboard in a browser frame */}
       <section className="py-20 sm:py-28" style={{ backgroundColor: palette.cream, color: palette.ink }}>
         <div className="container-rash">
-          <div data-reveal className="max-w-5xl mx-auto">
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-8">
+          <div data-reveal className="w-full">
+            <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight mb-8">
               {data.admin.heading}
             </h2>
 

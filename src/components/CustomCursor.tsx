@@ -1,15 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { isTouchDevice, prefersReducedMotion } from '../lib/animations';
 
 /**
- * Contextual cursor pill: appears ONLY over project cards ([data-cursor="view"])
- * with a clean "View" label. Never covers text; disabled on touch and reduced motion.
+ * Contextual cursor pill: appears ONLY over clickable project cards ([data-cursor="view"]),
+ * follows pointer 1:1 in rAF, and resets on route change.
  */
 export const CustomCursor: React.FC = () => {
+  const { pathname } = useLocation();
   const [enabled, setEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x: -100, y: -100, active: false });
+
+  // Reset cursor visibility on route change
+  useEffect(() => {
+    setIsVisible(false);
+  }, [pathname]);
 
   useEffect(() => {
     const check = () => !isTouchDevice() && !prefersReducedMotion();
@@ -33,7 +40,9 @@ export const CustomCursor: React.FC = () => {
       posRef.current.active = true;
 
       const target = e.target as HTMLElement | null;
-      const overView = Boolean(target?.closest('[data-cursor="view"]'));
+      const overView = Boolean(
+        target?.closest('a[data-cursor="view"], article[data-cursor="view"], button[data-cursor="view"]')
+      );
       setIsVisible(overView);
 
       if (!rafId) {

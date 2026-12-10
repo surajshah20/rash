@@ -375,19 +375,19 @@ export const studioData = {
     ],
     hero: {
       title: 'Blushbook',
-      sub: 'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
+      sub: 'A photo-book business we built from scratch: the storefront, the builder, the order system, and the printed books delivered across Nepal.',
       tags: ['Photo books', 'E-commerce', 'Web app'],
       image: '/work/blushbook/book-dashain-kathmandu.jpg',
       imageAlt: 'Printed Blushbook Dashain 2025 photo book held over Kathmandu',
       liveUrl: 'https://www.getblushbook.com/',
     },
     intro: {
-      sentence: 'Blushbook is my own business. I designed and built everything it runs on, alone, in about 6 months.',
+      sentence: 'We designed and built everything Blushbook runs on, from first sketch to production.',
       meta: {
-        role: 'Founder & sole developer',
+        role: 'Design & full-stack build',
         timeline: '~6 months',
         platform: 'Web (storefront, builder, admin)',
-        project: 'My own business',
+        project: 'Own product',
         designBy: '',
         devBy: 'Suraj Shah',
       },
@@ -466,12 +466,12 @@ export const studioData = {
     },
     admin: {
       heading: 'Behind the scenes',
-      caption: 'The admin dashboard I built to manage orders.',
+      caption: 'The admin dashboard we built to manage orders.',
       image: '/work/blushbook/admin-manage-orders.png',
       imageAlt: 'Blushbook admin dashboard showing order management and total revenue Rs. 103,188',
     },
     closingCta: {
-      headline: "I built and run Blushbook. Let's build yours.",
+      headline: "We built and run Blushbook. Let's build yours.",
       buttonLabel: "Let's talk",
       buttonTo: '/contact',
     },
