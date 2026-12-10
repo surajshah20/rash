@@ -13,17 +13,17 @@ interface ProjectArtworkProps {
 export const ProjectArtwork: React.FC<ProjectArtworkProps> = ({ slug, className = '' }) => {
   switch (slug) {
     case 'blushbook':
-      // Own product — real printed Dashain book photo
+      // Own product — Blushbook postcard & Dashain book composition
       return (
         <div
           className={`relative w-full h-full overflow-hidden ${className}`}
-          style={{ backgroundColor: '#F9F2EA' }}
+          style={{ backgroundColor: '#FB5093' }}
         >
           <img
-            src="/work/blushbook/book-dashain-kathmandu.jpg"
-            alt="Blushbook — Real printed Dashain 2025 photo book held over Kathmandu"
+            src="/work/blushbook/work-card.jpg"
+            alt="Blushbook — Thank-you postcard and printed Dashain 2025 photo book"
             loading="lazy"
-            className="w-full h-full block object-cover object-center"
+            className="w-full h-full block object-cover object-[72%_center] sm:object-center"
           />
         </div>
       );

@@ -48,20 +48,20 @@ export const SelectedWorkSection: React.FC = () => {
           className="group cursor-pointer"
         >
           {/* Full-width image block */}
-          <div className="relative w-full h-[360px] sm:h-[500px] lg:h-[600px] rounded-[12px] overflow-hidden">
+          <div className="relative w-full h-[320px] sm:h-[480px] lg:h-[580px] rounded-[12px] overflow-hidden bg-[#FB5093]">
             <img
-              src="/work/blushbook/book-dashain-kathmandu.jpg"
-              alt="Blushbook — Dashain 2025 photo book held over Kathmandu"
+              src="/work/blushbook/work-card.jpg"
+              alt="Blushbook — Thank-you postcard and printed Dashain 2025 photo book"
               loading="lazy"
-              className="w-full h-full object-cover object-[50%_70%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="w-full h-full object-cover object-[72%_center] sm:object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
 
             {/* Subtle gradient only behind lower-left text for legibility */}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 sm:h-56"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-44"
               style={{
                 background:
-                  'linear-gradient(to top, rgba(11,11,10,0.68) 0%, rgba(11,11,10,0.22) 55%, transparent 100%)',
+                  'linear-gradient(to top, rgba(11,11,10,0.38) 0%, rgba(11,11,10,0.12) 55%, transparent 100%)',
               }}
             />
 
