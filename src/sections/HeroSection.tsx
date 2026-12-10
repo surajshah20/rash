@@ -140,7 +140,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           <div className="md:col-span-5">
             <p className="type-body font-medium" style={{ color: 'var(--fg)' }}>
               Two-person design + development studio from Nepal.{' '}
-              <span className="font-normal" style={{ color: 'var(--fg-muted)' }}>
+              <span className="font-normal whitespace-nowrap" style={{ color: 'var(--fg-muted)' }}>
                 Kathmandu{ktmTime ? ` · ${ktmTime} NPT` : ''}
               </span>
             </p>

@@ -67,17 +67,17 @@ export const SelectedWorkSection: React.FC = () => {
     );
   }
 
-  // Single real project: full-bleed Blushbook colour-takeover panel (no empty slots)
+  // Single real project: full-bleed 100svh Blushbook colour-takeover panel
   return (
     <section
       id="work"
-      className="relative z-10 w-full py-14 sm:py-20 lg:py-24"
+      className="relative z-10 w-full min-h-[100svh] py-10 sm:py-14 flex flex-col justify-between"
       style={{ backgroundColor: '#FB5093', color: '#0B0B0A' }}
     >
-      <div className="container-rash">
+      <div className="container-rash flex-1 flex flex-col justify-between gap-8">
         {/* Top bar */}
         <div
-          className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 border-b"
+          className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b"
           style={{ borderColor: 'rgba(11, 11, 10, 0.18)' }}
         >
           <span className="type-caption font-semibold uppercase tracking-wider text-[#0B0B0A]">
@@ -98,10 +98,10 @@ export const SelectedWorkSection: React.FC = () => {
         <article
           data-cursor="view"
           onClick={() => navigateWithWipe(`/work/${featured.slug}`)}
-          className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center cursor-pointer"
+          className="group my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center cursor-pointer"
         >
           {/* Left: Blushbook Typography, Outcome & Meta */}
-          <div className="lg:col-span-6 flex flex-col items-start gap-6">
+          <div className="lg:col-span-6 flex flex-col items-start gap-5 sm:gap-6">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="rounded-full px-3.5 py-1 text-xs font-semibold"
@@ -113,7 +113,7 @@ export const SelectedWorkSection: React.FC = () => {
                 <span
                   key={cat}
                   className="rounded-full px-3.5 py-1 text-xs font-medium"
-                  style={{ backgroundColor: 'rgba(249, 242, 234, 0.85)', color: '#0B0B0A' }}
+                  style={{ backgroundColor: 'rgba(249, 242, 234, 0.88)', color: '#0B0B0A' }}
                 >
                   {cat}
                 </span>
@@ -121,8 +121,11 @@ export const SelectedWorkSection: React.FC = () => {
             </div>
 
             <h2
-              className="font-display text-6xl sm:text-7xl lg:text-[6.5rem] font-bold uppercase tracking-tight leading-[0.88]"
-              style={{ color: '#FFFFFF' }}
+              className="font-display font-bold uppercase tracking-[-0.035em] leading-[0.86]"
+              style={{
+                fontSize: 'clamp(3.15rem, 6.2vw, 6.75rem)',
+                color: '#FFFFFF',
+              }}
             >
               {featured.title}
             </h2>
@@ -131,7 +134,7 @@ export const SelectedWorkSection: React.FC = () => {
               {featured.summary}
             </p>
 
-            {/* Cream outcome + actions bar (16.1:1 contrast) */}
+            {/* Cream outcome + actions bar (17.7:1 contrast) */}
             <div
               className="w-full max-w-xl rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
@@ -170,9 +173,9 @@ export const SelectedWorkSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Real Blushbook Photography */}
+          {/* Right: Large Blushbook Product Photography */}
           <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-end">
-            <div className="col-span-8 rounded-[16px] overflow-hidden shadow-2xl aspect-[4/5] bg-[#F9F2EA]">
+            <div className="col-span-8 rounded-[16px] overflow-hidden shadow-2xl h-[44vh] sm:h-[58vh] lg:h-[68vh] bg-[#F9F2EA]">
               <img
                 src="/work/blushbook/book-dashain-kathmandu.jpg"
                 alt="Printed Blushbook Dashain 2025 photo book held over Kathmandu"
