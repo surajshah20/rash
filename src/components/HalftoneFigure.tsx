@@ -174,7 +174,7 @@ export const HalftoneFigure: React.FC<{ className?: string }> = ({ className = '
           className="h-2 w-2 rounded-full"
           style={{ backgroundColor: 'var(--color-lime)' }}
         />
-        <span className="font-mono-label text-[10px] uppercase tracking-wider">
+        <span className="text-[11px] font-medium uppercase tracking-wider">
           100% In-House
         </span>
       </div>

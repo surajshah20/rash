@@ -101,8 +101,8 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       }}
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between text-xs font-mono-label uppercase">
-        <span className="text-[var(--color-lime)]">// RASH.STUDIO</span>
+      <div className="flex items-center justify-between text-xs uppercase tracking-wider">
+        <span>RASH.STUDIO</span>
         <button
           type="button"
           onClick={handleSkip}

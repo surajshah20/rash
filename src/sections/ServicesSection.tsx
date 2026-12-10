@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Box, Code2, Cpu, Layout, Sparkles } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { studioData, type ServiceItem } from '../data/studioData';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
@@ -18,7 +17,6 @@ const iconMap: Record<ServiceItem['icon'], React.ReactNode> = {
  * Each card pins and scales back subtly as the next card rises over it.
  */
 export const ServicesSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -68,10 +66,10 @@ export const ServicesSection: React.FC = () => {
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <span
-              className="font-mono-label text-xs uppercase block mb-2"
-              style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+              className="text-xs uppercase tracking-wider block mb-2"
+              style={{ color: 'var(--fg-muted)' }}
             >
-              {isDevMode ? '// 03 services[]' : '03 / Services'}
+              Services
             </span>
             <SplitText
               text="What we design & ship."

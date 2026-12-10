@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
@@ -8,7 +7,6 @@ import { ProjectArtwork } from '../components/ProjectArtwork';
 import { CtaSection } from '../sections/CtaSection';
 
 export const WorkPage: React.FC = () => {
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
@@ -27,10 +25,10 @@ export const WorkPage: React.FC = () => {
     <div className="pt-28 sm:pt-36">
       <div className="container-rash">
         <span
-          className="font-mono-label text-xs uppercase block mb-3"
-          style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+          className="text-xs uppercase tracking-wider block mb-3"
+          style={{ color: 'var(--fg-muted)' }}
         >
-          {isDevMode ? '// work.filter(category)' : 'Selected Archive'}
+          Selected Archive
         </span>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">

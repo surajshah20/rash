@@ -20,8 +20,8 @@ export const CtaSection: React.FC = () => {
           }}
         >
           <div>
-            <span className="font-mono-label text-xs uppercase text-[#C8E01C] block mb-3">
-              {isDevMode ? '// 08 init_project()' : '08 / Start a Project'}
+            <span className="text-xs uppercase tracking-wider text-[#F4F3EE]/60 block mb-3">
+              Start a Project
             </span>
             <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[0.98]">
               Have an idea?

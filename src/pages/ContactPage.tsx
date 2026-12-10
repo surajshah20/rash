@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { Check, Send } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
 import { Magnet } from '../components/reactbits/Magnet';
 
 export const ContactPage: React.FC = () => {
-  const { isDevMode } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [budget, setBudget] = useState(studioData.contact.budgets[0]);
@@ -33,10 +31,10 @@ export const ContactPage: React.FC = () => {
       <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5">
           <span
-            className="font-mono-label text-xs uppercase block mb-3"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            className="text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
           >
-            {isDevMode ? '// contact.dispatch()' : 'Contact'}
+            Contact
           </span>
           <SplitText
             text="Let's build something sharp."

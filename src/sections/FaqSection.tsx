@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
 
 export const FaqSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -13,10 +11,10 @@ export const FaqSection: React.FC = () => {
       <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-4">
           <span
-            className="font-mono-label text-xs uppercase block mb-2"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            className="text-xs uppercase tracking-wider block mb-2"
+            style={{ color: 'var(--fg-muted)' }}
           >
-            {isDevMode ? '// 07 faq.accordion()' : '07 / FAQ'}
+            FAQ
           </span>
           <SplitText
             text="Common questions."

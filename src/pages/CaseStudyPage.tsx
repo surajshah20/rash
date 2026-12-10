@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
@@ -9,7 +8,6 @@ import { ProjectArtwork } from '../components/ProjectArtwork';
 
 export const CaseStudyPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
 
   const index = studioData.projects.findIndex((p) => p.slug === slug);
@@ -33,10 +31,10 @@ export const CaseStudyPage: React.FC = () => {
         <div className="mb-8">
           <div className="flex flex-wrap items-center gap-3 mb-3">
             <span
-              className="font-mono-label text-xs uppercase"
-              style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+              className="text-xs uppercase tracking-wider"
+              style={{ color: 'var(--fg-muted)' }}
             >
-              {isDevMode ? `// case_study.${project.slug}` : `Case Study ${project.id}`}
+              Case Study {project.id}
             </span>
             <span
               className="rounded-full px-3 py-0.5 text-xs font-semibold"

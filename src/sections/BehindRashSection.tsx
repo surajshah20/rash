@@ -1,15 +1,13 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
 import { HalftoneFigure } from '../components/HalftoneFigure';
 
 export const BehindRashSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
-  const { codeLabel, title, name, role, bio } = studioData.behindRash;
+  const { title, name, role, bio } = studioData.behindRash;
 
   return (
     <section className="relative z-10 -mt-6 py-20 sm:py-28">
@@ -23,10 +21,10 @@ export const BehindRashSection: React.FC = () => {
           {/* Right: Who's behind RASH */}
           <div className="lg:col-span-7 flex flex-col items-start gap-5">
             <span
-              className="font-mono-label text-xs uppercase"
-              style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+              className="text-xs uppercase tracking-wider"
+              style={{ color: 'var(--fg-muted)' }}
             >
-              {isDevMode ? codeLabel : "Who's behind RASH"}
+              Who&apos;s behind RASH
             </span>
 
             <SplitText

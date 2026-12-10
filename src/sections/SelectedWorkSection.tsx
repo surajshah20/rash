@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { gsap, prefersReducedMotion } from '../lib/animations';
@@ -8,7 +7,6 @@ import { SplitText } from '../components/reactbits/SplitText';
 import { ProjectArtwork } from '../components/ProjectArtwork';
 
 export const SelectedWorkSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -62,10 +60,10 @@ export const SelectedWorkSection: React.FC = () => {
       <div className="container-rash mb-10 sm:mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span
-            className="font-mono-label text-xs uppercase block mb-2"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            className="text-xs uppercase tracking-wider block mb-2"
+            style={{ color: 'var(--fg-muted)' }}
           >
-            {isDevMode ? '// 02 selected_work' : '02 / Selected Work'}
+            Selected Work
           </span>
           <SplitText
             text="Shipped & explored."

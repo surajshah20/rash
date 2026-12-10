@@ -45,6 +45,7 @@ export const studioData = {
     name: 'RASH',
     domain: 'rash.studio',
     descriptor: 'Design + Development Studio',
+    summary: 'We design brands and build the websites they live on, as one team.',
     tagline: 'Design it. Build it. Ship it.',
     email: 'rashstudio.co@gmail.com',
     location: 'Remote / Worldwide',

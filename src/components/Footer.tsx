@@ -1,13 +1,11 @@
 import React from 'react';
 import { ArrowUp } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { scrollToTop } from '../lib/animations';
 import { FooterWordmark } from './FooterWordmark';
 
 export const Footer: React.FC = () => {
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
 
   return (
@@ -22,8 +20,8 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-16">
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             <div>
-              <span className="font-mono-label text-xs uppercase block mb-2" style={{ color: 'var(--fg-muted)' }}>
-                {isDevMode ? '// footer.meta' : studioData.brand.descriptor}
+              <span className="text-xs uppercase tracking-wider block mb-2" style={{ color: 'var(--fg-muted)' }}>
+                {studioData.brand.descriptor}
               </span>
               <a
                 href={`mailto:${studioData.brand.email}`}
@@ -39,7 +37,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="lg:col-span-3">
-            <p className="font-mono-label text-xs uppercase mb-4" style={{ color: 'var(--fg-muted)' }}>
+            <p className="text-xs uppercase tracking-wider mb-4" style={{ color: 'var(--fg-muted)' }}>
               Sitemap
             </p>
             <ul className="flex flex-col gap-2.5 text-sm font-medium">
@@ -69,7 +67,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="lg:col-span-2">
-            <p className="font-mono-label text-xs uppercase mb-4" style={{ color: 'var(--fg-muted)' }}>
+            <p className="text-xs uppercase tracking-wider mb-4" style={{ color: 'var(--fg-muted)' }}>
               Social
             </p>
             <ul className="flex flex-col gap-2.5 text-sm font-medium">
@@ -101,7 +99,7 @@ export const Footer: React.FC = () => {
               type="button"
               onClick={scrollToTop}
               data-cursor="pointer"
-              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-mono-label uppercase transition-colors hover:bg-[var(--color-lime)] hover:text-[var(--color-ink)] hover:border-transparent"
+              className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-wider transition-colors hover:bg-[var(--color-lime)] hover:text-[var(--color-ink)] hover:border-transparent"
               style={{ borderColor: 'var(--border-strong)' }}
             >
               Back to top
@@ -113,7 +111,7 @@ export const Footer: React.FC = () => {
         {/* Halftone Dotted RASH Wordmark with Cursor Light */}
         <FooterWordmark />
 
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-label" style={{ color: 'var(--fg-muted)' }}>
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style={{ color: 'var(--fg-muted)' }}>
           <span>© {new Date().getFullYear()} RASH Studio. All rights reserved.</span>
           <span>{studioData.brand.tagline}</span>
         </div>

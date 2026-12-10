@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useTheme } from '../context/ThemeContext';
 import { studioData } from '../data/studioData';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 
 export const ProcessSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -37,10 +35,10 @@ export const ProcessSection: React.FC = () => {
       <div className="container-rash">
         <div className="mb-12">
           <span
-            className="font-mono-label text-xs uppercase block mb-2"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            className="text-xs uppercase tracking-wider block mb-2"
+            style={{ color: 'var(--fg-muted)' }}
           >
-            {isDevMode ? '// 04 process.pipeline()' : '04 / Process'}
+            Process
           </span>
           <SplitText
             text="Four steps, zero drag."

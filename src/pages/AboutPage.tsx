@@ -1,21 +1,18 @@
 import React from 'react';
-import { useTheme } from '../context/ThemeContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
 import { HalftoneFigure } from '../components/HalftoneFigure';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
-  const { isDevMode } = useTheme();
-
   return (
     <div className="pt-28 sm:pt-36">
       <div className="container-rash">
         <span
-          className="font-mono-label text-xs uppercase block mb-3"
-          style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+          className="text-xs uppercase tracking-wider block mb-3"
+          style={{ color: 'var(--fg-muted)' }}
         >
-          {isDevMode ? '// about.studio' : 'About RASH'}
+          About RASH
         </span>
         <SplitText
           text={studioData.about.headline}

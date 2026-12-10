@@ -1,25 +1,23 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
 import { Magnet } from '../components/reactbits/Magnet';
 
 export const ClientsSection: React.FC = () => {
-  const { isDevMode } = useTheme();
   const { navigateWithWipe } = usePageTransition();
-  const { featured, openSlot, codeLabel } = studioData.collaborations;
+  const { featured, openSlot } = studioData.collaborations;
 
   return (
     <section className="relative z-10 -mt-6 py-20 sm:py-28">
       <div className="container-rash">
         <div className="mb-10">
           <span
-            className="font-mono-label text-xs uppercase block mb-2"
-            style={{ color: isDevMode ? 'var(--color-lime)' : 'var(--fg-muted)' }}
+            className="text-xs uppercase tracking-wider block mb-2"
+            style={{ color: 'var(--fg-muted)' }}
           >
-            {isDevMode ? codeLabel : '05 / Collaborations'}
+            Collaborations
           </span>
           <SplitText
             text="Built in partnership."
