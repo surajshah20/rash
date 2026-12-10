@@ -4,7 +4,8 @@
   --color-ink: #0B0B0A;
   --color-deep-green: #0E3B2A;
   --color-deep-green-soft: #175B41;
-  --color-deep-green-tint: #8FD4B4;
+  --color-deep-green-tint: color-mix(in srgb, var(--color-deep-green) 28%, var(--color-paper) 72%);
+  --accent-glow: var(--color-deep-green-tint);
 
   /* Radii */
   --radius-pill: 999px;

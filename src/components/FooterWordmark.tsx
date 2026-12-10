@@ -145,7 +145,8 @@ export const FooterWordmark: React.FC = () => {
 
       const dev = isDevRef.current;
       const baseRgb: [number, number, number] = dev ? [244, 243, 238] : [11, 11, 10];
-      const accentRgb: [number, number, number] = dev ? [143, 212, 180] : [14, 59, 42];
+      // Derived from --color-deep-green / --accent-glow
+      const accentRgb: [number, number, number] = dev ? [181, 195, 186] : [14, 59, 42];
       const bgDotStyle = dev ? 'rgba(244, 243, 238, 0.13)' : 'rgba(11, 11, 10, 0.13)';
 
       const pTarget = pointerTargetRef.current;

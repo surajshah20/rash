@@ -95,8 +95,8 @@ export const ClientsSection: React.FC = () => {
                   data-cursor="pointer"
                   className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform active:scale-95"
                   style={{
-                    backgroundColor: 'var(--color-lime)',
-                    color: 'var(--color-ink)',
+                    backgroundColor: 'var(--accent)',
+                    color: 'var(--accent-fg)',
                   }}
                 >
                   {openSlot.cta}

@@ -159,8 +159,9 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
 
         const r = Math.max(0.8, pt.weight * maxDot * (1 + boost * 0.9));
         if (boost > 0.16) {
-          const accentRgb = isDevMode ? '143, 212, 180' : '14, 59, 42';
-          ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, 0.5 + boost * 0.5)})`;
+          // Derived from --color-deep-green / --accent-glow
+          const accentRgb = isDevMode ? '181, 195, 186' : '14, 59, 42';
+          ctx.fillStyle = `rgba(${accentRgb}, ${Math.min(1, 0.52 + boost * 0.48)})`;
         } else {
           const alpha = photoLoaded ? Math.min(0.92, 0.18 + pt.weight * 0.72) : Math.min(0.42, 0.1 + pt.weight * 0.35);
           ctx.fillStyle = `rgba(${dotRgb}, ${alpha})`;
