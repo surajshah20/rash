@@ -46,7 +46,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const wordGroupRef = useRef<HTMLDivElement>(null);
   const rOutlineRef = useRef<SVGPathElement>(null);
   const rFillClipRectRef = useRef<SVGRectElement>(null);
-  const rStemClipRectRef = useRef<SVGRectElement>(null);
   const dotsGroupRef = useRef<SVGGElement>(null);
   const ashGroupRef = useRef<SVGGElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
@@ -90,7 +89,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
       const group = wordGroupRef.current;
       const ashGroup = ashGroupRef.current;
-      const dotsGroup = dotsGroupRef.current;
       if (!group || !ashGroup) {
         finish();
         return;
@@ -104,12 +102,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       });
       timelineRef.current = tl;
 
-      // 0.00s - 0.25s: Center wordmark and stagger A, S, H in
+      // 0.00s - 0.26s: Center wordmark and stagger A, S, H in
       tl.to(
         group,
         {
           x: 0,
-          duration: 0.25,
+          duration: 0.26,
           ease: 'expo.out',
         },
         0
@@ -132,7 +130,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         );
       }
 
-      // Fade out counter cleanly
+      // Fade out outline stroke and counter as wordmark settles
+      if (rOutlineRef.current) {
+        tl.to(
+          rOutlineRef.current,
+          {
+            opacity: 0,
+            duration: 0.16,
+            ease: 'power2.out',
+          },
+          0.12
+        );
+      }
+
       if (counterRef.current) {
         tl.to(
           counterRef.current,
@@ -141,54 +151,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             duration: 0.16,
             ease: 'power2.out',
           },
-          0.16
+          0.14
         );
       }
 
-      // 0.25s - 0.57s: Dissolve right side of R into halftone dots (~320ms, stem outward L->R)
-      if (rOutlineRef.current) {
-        tl.to(
-          rOutlineRef.current,
-          {
-            opacity: 0,
-            duration: 0.18,
-            ease: 'power2.out',
-          },
-          0.24
-        );
-      }
-
-      if (rStemClipRectRef.current) {
-        tl.to(
-          rStemClipRectRef.current,
-          {
-            scaleX: 144 / 600,
-            duration: 0.26,
-            ease: 'power2.inOut',
-            transformOrigin: 'left center',
-          },
-          0.25
-        );
-      }
-
-      if (dotsGroup) {
-        const circles = dotsGroup.querySelectorAll('circle');
-        if (circles.length) {
-          tl.fromTo(
-            circles,
-            { scale: 0 },
-            {
-              scale: 1,
-              duration: 0.16,
-              stagger: { amount: 0.2, from: 'start' },
-              ease: 'power2.out',
-            },
-            0.25
-          );
-        }
-      }
-
-      // 0.57s - 0.87s: Transform-only shared-element flip of exact dissolving-R lockup to Hero
+      // Brief settle (~90ms), then 0.35s - 0.65s: flip into Hero wordmark
       tl.add(() => {
         const heroTarget = document.querySelector<HTMLElement>('[data-hero-wordmark]');
         if (!heroTarget) return;
@@ -209,7 +176,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             ease: 'power4.inOut',
           });
         }
-      }, 0.57);
+      }, 0.35);
 
       tl.to(
         bgRef.current,
@@ -218,7 +185,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           duration: 0.26,
           ease: 'expo.out',
         },
-        0.61
+        0.39
       );
     };
 
@@ -233,18 +200,26 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       const groupWidth = group.getBoundingClientRect().width;
       gsap.set(group, { x: groupWidth * 0.3715 });
 
+      // Halftone dots spread rightward from the stem over ~400ms right from the start
       if (dotsGroupRef.current) {
-        gsap.set(dotsGroupRef.current.querySelectorAll('circle'), {
-          scale: 0,
-          transformOrigin: 'center center',
-        });
+        const circles = dotsGroupRef.current.querySelectorAll('circle');
+        gsap.fromTo(
+          circles,
+          { scale: 0, transformOrigin: 'center center' },
+          {
+            scale: 1,
+            duration: 0.18,
+            stagger: { amount: 0.32, from: 'start' },
+            ease: 'power2.out',
+            delay: 0.08,
+          }
+        );
       }
 
       let targetProgress = 35;
       let currentProgress = 15;
       const startTime = performance.now();
 
-      // Real milestone 1: Display font loaded -> 65%
       const fontPromise = document.fonts?.load
         ? Promise.race([
             document.fonts.load('700 1em "Bricolage Grotesque"'),
@@ -257,7 +232,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         if (!cancelled) targetProgress = Math.max(targetProgress, 65);
       });
 
-      // Real milestone 2: Document + hero assets ready -> 100%
       const markAssetsReady = () => {
         if (!cancelled) targetProgress = 100;
       };
@@ -266,7 +240,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         targetProgress = 100;
       } else {
         window.addEventListener('load', markAssetsReady, { once: true });
-        window.setTimeout(markAssetsReady, 600);
+        window.setTimeout(markAssetsReady, 550);
       }
 
       const tick = (now: number) => {
@@ -285,7 +259,8 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           rFillClipRectRef.current.setAttribute('height', String(h));
         }
 
-        if (currentProgress >= 99.5 && targetProgress >= 100 && elapsed >= 450) {
+        // Wait ~560ms so stem fill + 400ms rightward dot spread complete before ASH staggers in
+        if (currentProgress >= 99.5 && targetProgress >= 100 && elapsed >= 560) {
           setProgress(100);
           if (rFillClipRectRef.current) {
             rFillClipRectRef.current.setAttribute('y', '-40');
@@ -336,7 +311,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         style={{ backgroundColor: bg }}
       />
 
-      {/* Center Stage: Exact 2542x768 RASH SVG matching Hero wordmark */}
+      {/* Center Stage: Exact 2542x768 dissolving-R wordmark matching Hero */}
       <div className="relative z-10 h-full w-full flex items-center justify-center px-6">
         <div ref={wordGroupRef} className="w-[min(86vw,1080px)]">
           <svg
@@ -350,9 +325,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
               </mask>
               <clipPath id="preloader-r-fill-clip">
                 <rect ref={rFillClipRectRef} x="-40" y="612" width="660" height="116" />
-              </clipPath>
-              <clipPath id="preloader-r-stem-clip">
-                <rect ref={rStemClipRectRef} x="0" y="-40" width="600" height="768" />
               </clipPath>
               <clipPath id="preloader-r-dots-clip">
                 <rect x="144" y="-20" width="500" height="760" />
@@ -368,16 +340,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
               strokeWidth="6"
             />
 
-            {/* Solid R fill (fills bottom-up, then right side clips back to stem 0..144) */}
-            <g clipPath="url(#preloader-r-stem-clip)">
-              <path
-                d={RASH_R_PATH}
+            {/* Solid left stem ONLY (0..150, masked by R, fills bottom-up) */}
+            <g clipPath="url(#preloader-r-fill-clip)">
+              <rect
+                x="0"
+                y="0"
+                width="150"
+                height="700"
                 fill={fg}
-                clipPath="url(#preloader-r-fill-clip)"
+                mask="url(#preloader-r-mask)"
               />
             </g>
 
-            {/* Halftone dots on right side of R (scale in left-to-right before flip) */}
+            {/* Halftone dots on right side of R (spread rightward from stem from frame 1) */}
             <g
               ref={dotsGroupRef}
               fill={fg}
@@ -389,7 +364,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
               ))}
             </g>
 
-            {/* A, S, H letter paths (stagger in after R fills) */}
+            {/* A, S, H letter paths (stagger in after R stem + dots) */}
             <g ref={ashGroupRef} fill={fg}>
               {RASH_ASH_PATHS.map((d, i) => (
                 <path key={i} d={d} opacity={0} />
