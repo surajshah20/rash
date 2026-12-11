@@ -613,6 +613,6 @@ export const studioData = {
     },
   },
   contact: {
-    budgets: ['$15k – $25k', '$25k – $50k', '$50k – $100k', '$100k+'],
+    budgets: ['Under $2k', '$2k-$5k', '$5k-$10k', '$10k+', 'Not sure yet'],
   },
 };
