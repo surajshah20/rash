@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { studioData } from '../data/studioData';
+import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 import { HalftonePortrait } from '../components/HalftonePortrait';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
+  const { isDevMode } = useTheme();
   const brandSectionRef = useRef<HTMLElement>(null);
   const { ownBrand } = studioData.about;
 
@@ -159,10 +161,10 @@ export const AboutPage: React.FC = () => {
           {/* Large wordmark on an ink block */}
           <div
             data-brand-reveal
-            className="w-full rounded-[24px] p-8 sm:p-14 lg:p-20 mb-10 sm:mb-12 border"
+            className="w-full rounded-[24px] p-8 sm:p-14 lg:p-20 mb-6 border"
             style={{
               backgroundColor: '#0B0B0A',
-              borderColor: 'var(--border)',
+              borderColor: isDevMode ? 'rgba(244, 243, 238, 0.2)' : 'var(--border)',
             }}
           >
             <img
@@ -173,6 +175,38 @@ export const AboutPage: React.FC = () => {
               loading="lazy"
               className="w-full h-auto block"
             />
+          </div>
+
+          {/* Three-card row: On paper, On deep green, Mark */}
+          <div
+            data-brand-reveal
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-10 sm:mb-12"
+          >
+            {ownBrand.lockups.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-[20px] border p-6 sm:p-8 flex flex-col justify-between min-h-[180px]"
+                style={{
+                  backgroundColor: item.bg,
+                  color: item.fg,
+                  borderColor: isDevMode ? 'rgba(244, 243, 238, 0.2)' : 'rgba(11, 11, 10, 0.16)',
+                }}
+              >
+                <span className="font-mono-label text-xs uppercase tracking-wider opacity-80">
+                  {item.label}
+                </span>
+                <div className="my-auto py-4 flex items-center justify-center">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    className={item.isMark ? 'h-20 w-auto block' : 'w-[82%] h-auto block'}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
 
           {/* Three beats: 01 Research, 02 Idea, 03 Build */}
@@ -220,7 +254,7 @@ export const AboutPage: React.FC = () => {
                     className="h-24 sm:h-28 w-full rounded-[16px] border"
                     style={{
                       backgroundColor: swatch.hex,
-                      borderColor: 'var(--border-strong)',
+                      borderColor: isDevMode ? 'rgba(244, 243, 238, 0.2)' : 'rgba(11, 11, 10, 0.18)',
                     }}
                   />
                   <div className="mt-3 flex items-baseline justify-between gap-2">

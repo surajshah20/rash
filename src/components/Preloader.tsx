@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import {
+  RASH_ASH_PATHS,
+  RASH_R_DOTS,
+  RASH_R_PATH,
+  RASH_WORDMARK_VIEWBOX,
+} from '../data/brandWordmarkGeometry';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 
 interface PreloaderProps {
@@ -38,8 +44,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const wordGroupRef = useRef<HTMLDivElement>(null);
-  const rFillRef = useRef<HTMLSpanElement>(null);
-  const ashLettersRef = useRef<HTMLDivElement>(null);
+  const rOutlineRef = useRef<SVGPathElement>(null);
+  const rFillClipRectRef = useRef<SVGRectElement>(null);
+  const rStemClipRectRef = useRef<SVGRectElement>(null);
+  const dotsGroupRef = useRef<SVGGElement>(null);
+  const ashGroupRef = useRef<SVGGElement>(null);
   const counterRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const finishedRef = useRef(false);
@@ -69,19 +78,20 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     let rafId = 0;
     let handoffStarted = false;
 
-    // Hard cap: total first-visit sequence never exceeds 1.5s
+    // Hard cap: total first-visit sequence stays under ~2.2s
     const hardTimeout = window.setTimeout(() => {
       timelineRef.current?.kill();
       finish();
-    }, 1500);
+    }, 2100);
 
     const startHandoff = () => {
       if (cancelled || handoffStarted) return;
       handoffStarted = true;
 
       const group = wordGroupRef.current;
-      const ashWrap = ashLettersRef.current;
-      if (!group || !ashWrap) {
+      const ashGroup = ashGroupRef.current;
+      const dotsGroup = dotsGroupRef.current;
+      if (!group || !ashGroup) {
         finish();
         return;
       }
@@ -94,26 +104,26 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       });
       timelineRef.current = tl;
 
-      // 0.00s - 0.24s: Center RASH and stagger A, S, H in
+      // 0.00s - 0.25s: Center wordmark and stagger A, S, H in
       tl.to(
         group,
         {
           x: 0,
-          duration: 0.24,
+          duration: 0.25,
           ease: 'expo.out',
         },
         0
       );
 
-      const ashSpans = ashWrap.querySelectorAll('span');
-      if (ashSpans.length) {
+      const ashPaths = ashGroup.querySelectorAll('path');
+      if (ashPaths.length) {
         tl.fromTo(
-          ashSpans,
-          { x: 28, opacity: 0 },
+          ashPaths,
+          { x: 50, opacity: 0 },
           {
             x: 0,
             opacity: 1,
-            duration: 0.2,
+            duration: 0.22,
             stagger: 0.045,
             ease: 'expo.out',
             immediateRender: false,
@@ -122,20 +132,63 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         );
       }
 
-      // Fade out counter cleanly before flip
+      // Fade out counter cleanly
       if (counterRef.current) {
         tl.to(
           counterRef.current,
           {
             opacity: 0,
-            duration: 0.14,
+            duration: 0.16,
             ease: 'power2.out',
           },
-          0.12
+          0.16
         );
       }
 
-      // 0.25s - 0.52s: Transform-only shared-element flip to Hero wordmark
+      // 0.25s - 0.57s: Dissolve right side of R into halftone dots (~320ms, stem outward L->R)
+      if (rOutlineRef.current) {
+        tl.to(
+          rOutlineRef.current,
+          {
+            opacity: 0,
+            duration: 0.18,
+            ease: 'power2.out',
+          },
+          0.24
+        );
+      }
+
+      if (rStemClipRectRef.current) {
+        tl.to(
+          rStemClipRectRef.current,
+          {
+            scaleX: 144 / 600,
+            duration: 0.26,
+            ease: 'power2.inOut',
+            transformOrigin: 'left center',
+          },
+          0.25
+        );
+      }
+
+      if (dotsGroup) {
+        const circles = dotsGroup.querySelectorAll('circle');
+        if (circles.length) {
+          tl.fromTo(
+            circles,
+            { scale: 0 },
+            {
+              scale: 1,
+              duration: 0.16,
+              stagger: { amount: 0.2, from: 'start' },
+              ease: 'power2.out',
+            },
+            0.25
+          );
+        }
+      }
+
+      // 0.57s - 0.87s: Transform-only shared-element flip of exact dissolving-R lockup to Hero
       tl.add(() => {
         const heroTarget = document.querySelector<HTMLElement>('[data-hero-wordmark]');
         if (!heroTarget) return;
@@ -152,34 +205,40 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             x: dx,
             y: dy,
             scale,
-            duration: 0.26,
+            duration: 0.3,
             ease: 'power4.inOut',
           });
         }
-      }, 0.25);
+      }, 0.57);
 
       tl.to(
         bgRef.current,
         {
           opacity: 0,
-          duration: 0.24,
+          duration: 0.26,
           ease: 'expo.out',
         },
-        0.27
+        0.61
       );
     };
 
     const startProgressLoop = () => {
       if (cancelled) return;
       const group = wordGroupRef.current;
-      const ashWrap = ashLettersRef.current;
-      if (!group || !ashWrap) return;
+      if (!group) return;
 
       group.style.willChange = 'transform';
 
-      // Center R initially using transform-only offset
-      const ashWidth = ashWrap.getBoundingClientRect().width;
-      gsap.set(group, { x: ashWidth * 0.5 });
+      // Center R (0..573) inside 2542-wide viewBox using transform-only offset
+      const groupWidth = group.getBoundingClientRect().width;
+      gsap.set(group, { x: groupWidth * 0.3715 });
+
+      if (dotsGroupRef.current) {
+        gsap.set(dotsGroupRef.current.querySelectorAll('circle'), {
+          scale: 0,
+          transformOrigin: 'center center',
+        });
+      }
 
       let targetProgress = 35;
       let currentProgress = 15;
@@ -188,7 +247,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       // Real milestone 1: Display font loaded -> 65%
       const fontPromise = document.fonts?.load
         ? Promise.race([
-            document.fonts.load('600 1em "Bricolage Grotesque"'),
+            document.fonts.load('700 1em "Bricolage Grotesque"'),
             document.fonts.ready,
             new Promise((resolve) => window.setTimeout(resolve, 140)),
           ])
@@ -198,7 +257,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         if (!cancelled) targetProgress = Math.max(targetProgress, 65);
       });
 
-      // Real milestone 2: Document + hero images ready -> 100%
+      // Real milestone 2: Document + hero assets ready -> 100%
       const markAssetsReady = () => {
         if (!cancelled) targetProgress = 100;
       };
@@ -207,29 +266,30 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         targetProgress = 100;
       } else {
         window.addEventListener('load', markAssetsReady, { once: true });
-        // Cap asset wait at 650ms so offscreen assets never delay first paint
-        window.setTimeout(markAssetsReady, 650);
+        window.setTimeout(markAssetsReady, 600);
       }
 
       const tick = (now: number) => {
         if (cancelled) return;
         const elapsed = now - startTime;
 
-        // Smoothly approach real targetProgress (never stall at 0)
         const step = (targetProgress - currentProgress) * 0.18;
-        currentProgress = Math.min(100, currentProgress + Math.max(step, 0.9));
+        currentProgress = Math.min(100, currentProgress + Math.max(step, 1.0));
 
         const displayVal = Math.min(100, Math.round(currentProgress));
         setProgress(displayVal);
-        if (rFillRef.current) {
-          rFillRef.current.style.clipPath = `inset(${Math.max(0, 100 - currentProgress)}% 0 0 0)`;
+        if (rFillClipRectRef.current) {
+          const fillRatio = currentProgress / 100;
+          const h = 768 * fillRatio;
+          rFillClipRectRef.current.setAttribute('y', String(728 - h));
+          rFillClipRectRef.current.setAttribute('height', String(h));
         }
 
-        // Minimum 450ms fill window so the R fill reads physically, total ~1.0s-1.2s
         if (currentProgress >= 99.5 && targetProgress >= 100 && elapsed >= 450) {
           setProgress(100);
-          if (rFillRef.current) {
-            rFillRef.current.style.clipPath = 'inset(0% 0 0 0)';
+          if (rFillClipRectRef.current) {
+            rFillClipRectRef.current.setAttribute('y', '-40');
+            rFillClipRectRef.current.setAttribute('height', '768');
           }
           startHandoff();
           return;
@@ -241,7 +301,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    // Start immediately on mount (display font is preloaded in index.html)
     startProgressLoop();
 
     return () => {
@@ -277,43 +336,66 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         style={{ backgroundColor: bg }}
       />
 
-      {/* Center Stage: Uniform R-A-S-H Wordmark (R matches A-S-H exact font & size) */}
+      {/* Center Stage: Exact 2542x768 RASH SVG matching Hero wordmark */}
       <div className="relative z-10 h-full w-full flex items-center justify-center px-6">
-        <div
-          ref={wordGroupRef}
-          className="flex items-baseline justify-center font-display font-semibold leading-none tracking-[-0.02em]"
-          style={{ fontSize: 'clamp(3.25rem, 16vw, 48vh)' }}
-        >
-          {/* Uniform R with dim outline + bottom-up clip-path fill */}
-          <span className="relative inline-block">
-            <span
-              aria-hidden="true"
-              style={{
-                color: 'transparent',
-                WebkitTextStroke: `1.5px ${strokeDim}`,
-              }}
-            >
-              R
-            </span>
-            <span
-              ref={rFillRef}
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                color: fg,
-                clipPath: 'inset(85% 0 0 0)',
-              }}
-            >
-              R
-            </span>
-          </span>
+        <div ref={wordGroupRef} className="w-[min(86vw,1080px)]">
+          <svg
+            viewBox={RASH_WORDMARK_VIEWBOX}
+            className="w-full h-auto block overflow-visible"
+            aria-hidden="true"
+          >
+            <defs>
+              <mask id="preloader-r-mask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="640" height="740">
+                <path d={RASH_R_PATH} fill="#fff" />
+              </mask>
+              <clipPath id="preloader-r-fill-clip">
+                <rect ref={rFillClipRectRef} x="-40" y="612" width="660" height="116" />
+              </clipPath>
+              <clipPath id="preloader-r-stem-clip">
+                <rect ref={rStemClipRectRef} x="0" y="-40" width="600" height="768" />
+              </clipPath>
+              <clipPath id="preloader-r-dots-clip">
+                <rect x="144" y="-20" width="500" height="760" />
+              </clipPath>
+            </defs>
 
-          {/* A, S, H in natural flow */}
-          <div ref={ashLettersRef} className="flex items-baseline">
-            <span className="inline-block opacity-0">A</span>
-            <span className="inline-block opacity-0">S</span>
-            <span className="inline-block opacity-0">H</span>
-          </div>
+            {/* Dim outline R */}
+            <path
+              ref={rOutlineRef}
+              d={RASH_R_PATH}
+              fill="none"
+              stroke={strokeDim}
+              strokeWidth="6"
+            />
+
+            {/* Solid R fill (fills bottom-up, then right side clips back to stem 0..144) */}
+            <g clipPath="url(#preloader-r-stem-clip)">
+              <path
+                d={RASH_R_PATH}
+                fill={fg}
+                clipPath="url(#preloader-r-fill-clip)"
+              />
+            </g>
+
+            {/* Halftone dots on right side of R (scale in left-to-right before flip) */}
+            <g
+              ref={dotsGroupRef}
+              fill={fg}
+              mask="url(#preloader-r-mask)"
+              clipPath="url(#preloader-r-dots-clip)"
+            >
+              {RASH_R_DOTS.map(([cx, cy, r], i) => (
+                <circle key={i} cx={cx} cy={cy} r={r} />
+              ))}
+            </g>
+
+            {/* A, S, H letter paths (stagger in after R fills) */}
+            <g ref={ashGroupRef} fill={fg}>
+              {RASH_ASH_PATHS.map((d, i) => (
+                <path key={i} d={d} opacity={0} />
+              ))}
+            </g>
+          </svg>
         </div>
       </div>
 

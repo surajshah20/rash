@@ -527,6 +527,38 @@ export const studioData = {
       heading: 'Our own brand',
       wordmarkSrc: '/brand/RASH-wordmark-paper.svg',
       wordmarkAlt: 'RASH wordmark',
+      lockups: [
+        {
+          label: 'On paper',
+          src: '/brand/RASH-wordmark-ink.svg',
+          alt: 'RASH wordmark on paper',
+          bg: '#F4F3EE',
+          fg: '#0B0B0A',
+          width: 2542,
+          height: 768,
+          isMark: false,
+        },
+        {
+          label: 'On deep green',
+          src: '/brand/RASH-wordmark-paper.svg',
+          alt: 'RASH wordmark on deep green',
+          bg: '#0E3B2A',
+          fg: '#F4F3EE',
+          width: 2542,
+          height: 768,
+          isMark: false,
+        },
+        {
+          label: 'Mark',
+          src: '/brand/RASH-mark-paper.svg',
+          alt: 'RASH mark on ink',
+          bg: '#0B0B0A',
+          fg: '#F4F3EE',
+          width: 693,
+          height: 780,
+          isMark: true,
+        },
+      ],
       beats: [
         {
           number: '01',
