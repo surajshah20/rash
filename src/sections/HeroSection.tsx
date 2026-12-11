@@ -80,7 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     return () => ctx.revert();
   }, [ready]);
 
-  // Scroll-linked tension on the cropped edge-bleeding wordmark
+  // Scroll-linked subtle lift on the fitted wordmark
   useEffect(() => {
     const section = sectionRef.current;
     const wordmark = wordmarkRef.current;
@@ -89,10 +89,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         wordmark,
-        { scale: 1, letterSpacing: '-0.045em' },
+        { y: 0, scale: 1 },
         {
-          scale: 1.07,
-          letterSpacing: '-0.01em',
+          y: -18,
+          scale: 1.015,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -112,23 +112,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
       ref={sectionRef}
       className="relative z-10 min-h-[calc(100svh-100px)] pt-24 sm:pt-28 pb-7 sm:pb-9 flex flex-col justify-between overflow-x-clip"
     >
-      {/* Subtle ~2% edge-cropped RASH wordmark (all 4 letters clearly legible) */}
-      <div className="flex-1 flex items-center overflow-hidden">
-        <div
-          ref={wordmarkRef}
-          data-hero-wordmark
-          className="w-[104vw] -ml-[2vw] select-none will-change-transform origin-center"
-          style={{ opacity: ready ? 1 : 0 }}
-        >
-          <h1>
-            <img
-              src={isDevMode ? '/brand/RASH-wordmark-paper.svg' : '/brand/RASH-wordmark-ink.svg'}
-              alt={studioData.brand.name}
-              width={2542}
-              height={768}
-              className="w-full h-auto block"
-            />
-          </h1>
+      {/* Fitted RASH wordmark aligned to header left/right grid, zero clipping */}
+      <div className="flex-1 flex items-center">
+        <div className="container-rash">
+          <div
+            ref={wordmarkRef}
+            data-hero-wordmark
+            className="w-[103.25%] -ml-[1.62%] select-none will-change-transform origin-center"
+            style={{ opacity: ready ? 1 : 0 }}
+          >
+            <h1>
+              <img
+                src={isDevMode ? '/brand/RASH-wordmark-paper.svg' : '/brand/RASH-wordmark-ink.svg'}
+                alt={studioData.brand.name}
+                width={2542}
+                height={768}
+                className="w-full h-auto block"
+              />
+            </h1>
+          </div>
         </div>
       </div>
 

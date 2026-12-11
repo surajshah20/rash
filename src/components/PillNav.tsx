@@ -80,7 +80,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             alt="RASH"
             width={693}
             height={780}
-            className="h-7 sm:h-8 w-auto block"
+            className="h-[34px] sm:h-9 w-auto block"
           />
         </button>
 
