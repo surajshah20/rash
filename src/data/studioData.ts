@@ -1,3 +1,8 @@
+import { formatNpr } from '../lib/format';
+
+const BLUSHBOOK_REVENUE_NPR = 103188;
+const BLUSHBOOK_REVENUE_FORMATTED = formatNpr(BLUSHBOOK_REVENUE_NPR);
+
 export interface BlushbookBuilderScreen {
   image: string;
   alt: string;
@@ -188,7 +193,7 @@ export const studioData = {
       summary:
         'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
       liveUrl: 'https://www.getblushbook.com/',
-      outcome: 'NPR 1 lakh+ in sales.',
+      outcome: `${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
       client: 'Own product',
       role: 'Founder & sole developer',
       timeline: '~6 months',
@@ -208,8 +213,8 @@ export const studioData = {
         },
         {
           label: '03 / Outcome',
-          heading: 'Real printed books delivered across Nepal and NPR 1 lakh+ in sales.',
-          body: 'NPR 1 lakh+ in sales.',
+          heading: `Real printed books delivered across Nepal and ${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
+          body: `${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
         },
       ],
     },
@@ -363,7 +368,7 @@ export const studioData = {
     blushbookTo: '/work/blushbook',
   },
   proofStats: [
-    { value: 'NPR 1 lakh+', label: 'in sales' },
+    { value: BLUSHBOOK_REVENUE_FORMATTED, label: 'in sales' },
     { value: '55+', label: 'books printed' },
   ],
   blushbookCaseStudy: {
@@ -399,11 +404,11 @@ export const studioData = {
       },
     },
     result: {
-      headline: 'NPR 1 lakh+',
+      headline: BLUSHBOOK_REVENUE_FORMATTED,
       sub: 'in sales',
       secondaryHeadline: '55+',
       secondarySub: 'books printed',
-      adminRevenueNumber: 100000,
+      adminRevenueNumber: BLUSHBOOK_REVENUE_NPR,
       adminRevenueLabel: '',
     },
     builder: {

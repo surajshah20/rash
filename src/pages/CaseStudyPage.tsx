@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
+import { formatNpr } from '../lib/format';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { Magnet } from '../components/reactbits/Magnet';
 import { ProjectArtwork } from '../components/ProjectArtwork';
@@ -292,28 +293,39 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. OUTCOME FIRST: Full-width on blush pink */}
+      {/* 2. OUTCOME FIRST: Full-width on blush pink (0px layout shift) */}
       <section
         ref={resultSectionRef}
         className="py-20 sm:py-28"
         style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
       >
         <div className="container-rash">
-          <div data-reveal>
+          <div>
             <span className="text-[13px] font-semibold uppercase tracking-wider block mb-6 text-[#322D2A]">
               Outcome
             </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-end min-h-[120px] sm:min-h-[160px]">
               <div>
-                <h2 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
-                  {revenueCount >= 100000 ? data.result.headline : `NPR ${revenueCount.toLocaleString('en-IN')}`}
+                <h2
+                  className="font-display font-bold tracking-tight leading-none whitespace-nowrap tabular-nums relative inline-block"
+                  style={{ fontSize: 'clamp(2.25rem, 6.4vw, 5.75rem)' }}
+                >
+                  <span aria-hidden="true" className="invisible select-none block">
+                    {formatNpr(data.result.adminRevenueNumber)}
+                  </span>
+                  <span className="absolute inset-0 block whitespace-nowrap">
+                    {formatNpr(revenueCount)}
+                  </span>
                 </h2>
                 <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
                   {data.result.sub}
                 </p>
               </div>
               <div>
-                <p className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-none">
+                <p
+                  className="font-display font-bold tracking-tight leading-none whitespace-nowrap tabular-nums"
+                  style={{ fontSize: 'clamp(2.25rem, 6.4vw, 5.75rem)' }}
+                >
                   {data.result.secondaryHeadline}
                 </p>
                 <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
