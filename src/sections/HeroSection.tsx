@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { studioData } from '../data/studioData';
+import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 
 interface HeroSectionProps {
@@ -21,6 +22,7 @@ function getKathmanduTime(): string {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
+  const { isDevMode } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const bottomRowRef = useRef<HTMLDivElement>(null);
@@ -118,14 +120,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           className="w-[104vw] -ml-[2vw] select-none will-change-transform origin-center"
           style={{ opacity: ready ? 1 : 0 }}
         >
-          <h1
-            className="font-display font-bold uppercase text-center leading-[0.82] tracking-[-0.045em] whitespace-nowrap"
-            style={{
-              fontSize: 'clamp(6.8rem, 35vw, 37rem)',
-              color: 'var(--fg)',
-            }}
-          >
-            {studioData.brand.name}
+          <h1>
+            <img
+              src={isDevMode ? '/brand/RASH-wordmark-paper.svg' : '/brand/RASH-wordmark-ink.svg'}
+              alt={studioData.brand.name}
+              width={2542}
+              height={768}
+              className="w-full h-auto block"
+            />
           </h1>
         </div>
       </div>

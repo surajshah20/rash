@@ -522,6 +522,58 @@ export const studioData = {
         initials: 'PE',
       },
     ],
+    ownBrand: {
+      eyebrow: 'Studio identity, self-initiated',
+      heading: 'Our own brand',
+      wordmarkSrc: '/brand/RASH-wordmark-paper.svg',
+      wordmarkAlt: 'RASH wordmark',
+      beats: [
+        {
+          number: '01',
+          title: 'Research',
+          body: 'We studied how studio sites and award galleries handle work, motion and trust, then audited our own site against them.',
+        },
+        {
+          number: '02',
+          title: 'Idea',
+          body: 'One designs. One builds. The R is a solid stem that dissolves into halftone: the designed thing becoming the built thing.',
+        },
+        {
+          number: '03',
+          title: 'Build',
+          body: 'A custom wordmark set in Bricolage Grotesque 700, outlined, with a halftone R. Four colours, three fonts.',
+        },
+      ],
+      palette: [
+        { name: 'Ink', hex: '#0B0B0A', role: 'base, text' },
+        { name: 'Paper', hex: '#F4F3EE', role: 'base, surface' },
+        { name: 'Deep green', hex: '#0E3B2A', role: 'CTA, process' },
+        { name: 'Mint', hex: '#A8E6C3', role: 'hover glow only' },
+      ],
+      fonts: [
+        {
+          name: 'Bricolage Grotesque',
+          role: 'display',
+          sample: 'Aa Rash',
+          meta: '700 to 800',
+          className: 'font-display font-bold',
+        },
+        {
+          name: 'Instrument Sans',
+          role: 'body',
+          sample: 'One designs, one builds.',
+          meta: '400 to 600',
+          className: 'font-normal',
+        },
+        {
+          name: 'JetBrains Mono',
+          role: 'labels',
+          sample: 'KATHMANDU · 17:03 NPT',
+          meta: '400 to 500',
+          className: 'font-mono-label text-sm sm:text-base',
+        },
+      ],
+    },
   },
   contact: {
     budgets: ['$15k – $25k', '$25k – $50k', '$50k – $100k', '$100k+'],

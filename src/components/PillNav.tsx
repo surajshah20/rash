@@ -68,13 +68,20 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
           ready ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
-        {/* Left: RASH wordmark */}
+        {/* Left: RASH halftone mark */}
         <button
           type="button"
           onClick={() => navigateWithWipe('/')}
-          className="font-display text-xl sm:text-2xl font-extrabold tracking-tight uppercase hover:opacity-75 transition-opacity"
+          aria-label="RASH home"
+          className="inline-flex items-center hover:opacity-75 transition-opacity"
         >
-          {studioData.brand.name}
+          <img
+            src={isDevMode ? '/brand/RASH-mark-paper.svg' : '/brand/RASH-mark-ink.svg'}
+            alt="RASH"
+            width={693}
+            height={780}
+            className="h-7 sm:h-8 w-auto block"
+          />
         </button>
 
         {/* Center/Right: Links + Plain Light/Dark toggle + Main CTA */}
