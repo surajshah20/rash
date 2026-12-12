@@ -3,9 +3,10 @@ import { Check, Loader2, Send } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
+import { prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 import { Magnet } from '../components/reactbits/Magnet';
-import { CalBookingPanel } from '../components/CalBookingSection';
+import { CalBookingPanel, preloadCalEmbed } from '../components/CalBookingSection';
 
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 type ContactTab = 'brief' | 'call';
@@ -30,6 +31,9 @@ export const ContactPage: React.FC = () => {
   const briefTabRef = useRef<HTMLButtonElement>(null);
   const callTabRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const tabContentInnerRef = useRef<HTMLDivElement>(null);
+  const [panelHeight, setPanelHeight] = useState<number | undefined>(undefined);
+  const reducedMotion = prefersReducedMotion();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,6 +54,35 @@ export const ContactPage: React.FC = () => {
       setHasOpenedCallTab(true);
     }
   }, [hasCal, searchParams]);
+
+  // Preload Cal.com embed when browser is idle so tab switching is instant
+  useEffect(() => {
+    if (!hasCal) return;
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => {
+        void preloadCalEmbed();
+      }, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(() => {
+      void preloadCalEmbed();
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [hasCal]);
+
+  // Smoothly animate card content height to match the active tab panel
+  useEffect(() => {
+    const inner = tabContentInnerRef.current;
+    if (!inner) return;
+    const update = () => {
+      const h = inner.offsetHeight;
+      if (h > 0) setPanelHeight(h);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, [activeTab, hasOpenedCallTab]);
 
   const selectTab = (tab: ContactTab, scrollToCard = false) => {
     if (!hasCal && tab === 'call') return;
@@ -167,9 +200,9 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="pt-28 sm:pt-36 pb-24">
-      <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         {/* Left Column: Intro + Direct Email + Quick Tab Switch */}
-        <div className="lg:col-span-5 flex flex-col gap-8">
+        <div className="lg:col-span-4 flex flex-col gap-8">
           <div>
             <span
               className="text-xs uppercase tracking-wider block mb-3"
@@ -221,9 +254,9 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Right Column: Single Card with Segmented Tablist (Send a brief / Book a call) */}
-        <div ref={cardRef} className="lg:col-span-7">
+        <div ref={cardRef} className="lg:col-span-8">
           <div
-            className="rounded-[24px] border p-6 sm:p-10 flex flex-col gap-6"
+            className="rounded-[24px] border p-6 sm:p-8 flex flex-col gap-6"
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border)',
@@ -268,6 +301,8 @@ export const ContactPage: React.FC = () => {
                     aria-controls="panel-call"
                     tabIndex={activeTab === 'call' ? 0 : -1}
                     onClick={() => selectTab('call')}
+                    onMouseEnter={() => void preloadCalEmbed()}
+                    onFocus={() => void preloadCalEmbed()}
                     onKeyDown={handleTabKeyDown}
                     data-cursor="pointer"
                     className="rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-mono-label uppercase transition-colors text-center"
@@ -288,15 +323,24 @@ export const ContactPage: React.FC = () => {
               </div>
             )}
 
-            {/* Fixed-height tab content area so switching tabs/booking states never shifts layout */}
-            <div className="min-h-[720px] sm:min-h-[640px]">
-              {/* Panel 1: Send a brief */}
-              <div
-                id="panel-brief"
-                role="tabpanel"
-                aria-labelledby={hasCal ? 'tab-brief' : undefined}
-                hidden={hasCal && activeTab !== 'brief'}
-              >
+            {/* Height-animated tab content wrapper matching the active panel's exact height */}
+            <div
+              className="overflow-hidden"
+              style={{
+                height: panelHeight !== undefined ? `${panelHeight}px` : undefined,
+                transition: reducedMotion
+                  ? 'none'
+                  : 'height 250ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              <div ref={tabContentInnerRef}>
+                {/* Panel 1: Send a brief */}
+                <div
+                  id="panel-brief"
+                  role="tabpanel"
+                  aria-labelledby={hasCal ? 'tab-brief' : undefined}
+                  hidden={hasCal && activeTab !== 'brief'}
+                >
                 {status === 'success' ? (
                   <div className="py-6 sm:py-10">
                     <div
@@ -486,19 +530,20 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </form>
                 )}
+              </div>
 
-              {/* Panel 2: Book a call (lazy-loaded only on first tab selection) */}
-              {hasCal && (
-                <div
-                  id="panel-call"
-                  role="tabpanel"
-                  aria-labelledby="tab-call"
-                  hidden={activeTab !== 'call'}
-                >
-                  {hasOpenedCallTab && <CalBookingPanel calLink={calLink} />}
-                </div>
-              </form>
-            )}
+                {/* Panel 2: Book a call (only mounted after first need; hidden when inactive) */}
+                {hasCal && (
+                  <div
+                    id="panel-call"
+                    role="tabpanel"
+                    aria-labelledby="tab-call"
+                    hidden={activeTab !== 'call'}
+                  >
+                    {hasOpenedCallTab && <CalBookingPanel calLink={calLink} />}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

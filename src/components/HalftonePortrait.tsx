@@ -6,22 +6,29 @@ interface HalftonePortraitProps {
   src: string;
   alt: string;
   fallbackWord: string;
+  roleLabel?: string;
+  softBottomScrim?: boolean;
+  staggerIndex?: number;
 }
 
 /**
- * 2D Halftone Portrait with cursor-reactive dot light (inspired by FooterWordmark).
- * - If `src` loads, samples image brightness to size halftone dots.
- * - If `src` is missing, renders a designed halftone dot field with `fallbackWord` in large type.
- * - Pauses when off-screen (IntersectionObserver), caps DPR at 1.5, and respects prefers-reduced-motion.
+ * Founder Portrait Card:
+ * - When `src` loads: renders a 3:2 black-and-white `object-cover` portrait with an animated
+ *   halftone dot fade over the lower 40% (scroll-in wave + fine-pointer hover swell).
+ * - When `src` is missing: renders a 2D halftone dot field with cursor-reactive light.
  */
 export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
   src,
   alt,
   fallbackWord,
+  roleLabel,
+  softBottomScrim = false,
+  staggerIndex = 0,
 }) => {
   const { isDevMode } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
   const [photoLoaded, setPhotoLoaded] = useState(false);
 
@@ -46,7 +53,224 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
     };
   }, [src]);
 
+  // Animated halftone dot overlay over the lower ~40% of loaded portraits
   useEffect(() => {
+    if (!photoLoaded) return;
+    const container = containerRef.current;
+    const canvas = overlayCanvasRef.current;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = prefersReducedMotion();
+    const finePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: fine)').matches &&
+      !isTouchDevice();
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let dots: { x: number; y: number; t: number; baseR: number; alpha: number }[] = [];
+    let cachedRect: DOMRect | null = null;
+
+    let isVisible = false;
+    let hasTriggeredScrollIn = reduced;
+    let scrollInStart = 0;
+    const scrollDuration = 800;
+    const staggerDelay = staggerIndex * 120;
+
+    let pointerInside = false;
+    let hoverStrength = 0;
+    let targetHover = 0;
+    let px = -9999;
+    let py = -9999;
+    let targetPx = -9999;
+    let targetPy = -9999;
+
+    let rafId = 0;
+    let lastTime = 0;
+
+    const buildDots = () => {
+      const rect = canvas.getBoundingClientRect();
+      cachedRect = rect;
+      width = Math.max(100, Math.round(rect.width));
+      height = Math.max(60, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      const pitch = 10;
+      const maxR = 2.35;
+      dots = [];
+
+      for (let y = pitch * 0.5; y < height; y += pitch) {
+        // t = 0 at top of overlay, 1 at bottom edge
+        const t = Math.max(0, Math.min(1, y / height));
+        const eased = Math.pow(t, 1.85);
+        const baseR = maxR * eased;
+        if (baseR < 0.25) continue;
+        const alpha = 0.08 + 0.22 * eased;
+
+        for (let x = pitch * 0.5; x < width; x += pitch) {
+          dots.push({ x, y, t, baseR, alpha });
+        }
+      }
+    };
+
+    const drawFrame = (now: number) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      if (!hasTriggeredScrollIn && !reduced) {
+        return false;
+      }
+
+      const elapsed = scrollInStart > 0 ? Math.max(0, now - scrollInStart - staggerDelay) : scrollDuration;
+      const scrollDone = reduced || elapsed >= scrollDuration;
+
+      // Ease pointer & hover strength smoothly
+      const dt = lastTime > 0 ? Math.min(50, now - lastTime) : 16;
+      const lerpAlpha = 1 - Math.exp(-dt / 75);
+      hoverStrength += (targetHover - hoverStrength) * lerpAlpha;
+      if (pointerInside) {
+        px += (targetPx - px) * lerpAlpha;
+        py += (targetPy - py) * lerpAlpha;
+      }
+
+      const hoverRadius = 120;
+      const hoverRadiusSq = hoverRadius * hoverRadius;
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+
+        // Scroll-in wave: bottom row (t = 1) starts first, moving up to top (t = 0)
+        let scrollScale = 1;
+        if (!scrollDone) {
+          const rowDelay = (1 - d.t) * 0.45; // 0 for bottom row, 0.45 for top row
+          const rowSpan = 0.55;
+          const rawP = Math.max(0, Math.min(1, (elapsed / scrollDuration - rowDelay) / rowSpan));
+          scrollScale = 1 - Math.pow(1 - rawP, 3);
+        }
+        if (scrollScale <= 0.01) continue;
+
+        let swell = 1;
+        if (finePointer && hoverStrength > 0.01) {
+          const dx = d.x - px;
+          const dy = d.y - py;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < hoverRadiusSq) {
+            const falloff = 1 - Math.sqrt(distSq) / hoverRadius;
+            swell = 1 + 0.4 * falloff * falloff * hoverStrength;
+          }
+        }
+
+        const r = d.baseR * scrollScale * swell;
+        ctx.fillStyle = `rgba(244, 243, 238, ${d.alpha})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const hoverSettled = Math.abs(targetHover - hoverStrength) < 0.005 && !pointerInside;
+      return !scrollDone || !hoverSettled;
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!isVisible) return;
+      const needsMore = drawFrame(now);
+      lastTime = now;
+      if (needsMore && !reduced) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId && isVisible && !reduced) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onPointerEnter = (e: PointerEvent) => {
+      if (!finePointer || reduced) return;
+      cachedRect = canvas.getBoundingClientRect();
+      pointerInside = true;
+      targetPx = e.clientX - cachedRect.left;
+      targetPy = e.clientY - cachedRect.top;
+      px = targetPx;
+      py = targetPy;
+      targetHover = 1;
+      scheduleTick();
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!finePointer || reduced) return;
+      if (!cachedRect) cachedRect = canvas.getBoundingClientRect();
+      pointerInside = true;
+      targetPx = e.clientX - cachedRect.left;
+      targetPy = e.clientY - cachedRect.top;
+      targetHover = 1;
+      scheduleTick();
+    };
+
+    const onPointerLeave = () => {
+      pointerInside = false;
+      targetHover = 0;
+      scheduleTick();
+    };
+
+    buildDots();
+    if (reduced) {
+      drawFrame(performance.now());
+    }
+
+    const ro = new ResizeObserver(() => {
+      buildDots();
+      drawFrame(performance.now());
+    });
+    ro.observe(canvas);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.3 && !hasTriggeredScrollIn) {
+          hasTriggeredScrollIn = true;
+          scrollInStart = performance.now();
+          scheduleTick();
+        } else if (isVisible && (hasTriggeredScrollIn || pointerInside)) {
+          scheduleTick();
+        }
+      },
+      { threshold: [0, 0.3] }
+    );
+    io.observe(container);
+
+    if (finePointer && !reduced) {
+      container.addEventListener('pointerenter', onPointerEnter);
+      container.addEventListener('pointermove', onPointerMove);
+      container.addEventListener('pointerleave', onPointerLeave);
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+      io.disconnect();
+      if (finePointer && !reduced) {
+        container.removeEventListener('pointerenter', onPointerEnter);
+        container.removeEventListener('pointermove', onPointerMove);
+        container.removeEventListener('pointerleave', onPointerLeave);
+      }
+    };
+  }, [photoLoaded, staggerIndex]);
+
+  useEffect(() => {
+    if (photoLoaded) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -265,31 +489,66 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
   return (
     <div
       ref={containerRef}
-      role="img"
-      aria-label={alt}
-      className="relative w-full aspect-[4/5] max-h-[60vh] rounded-[24px] border overflow-hidden select-none"
+      role={photoLoaded ? undefined : 'img'}
+      aria-label={photoLoaded ? undefined : alt}
+      className="relative w-full aspect-[3/2] rounded-[24px] border overflow-hidden select-none"
       style={{
         backgroundColor: 'var(--bg-card)',
         borderColor: 'var(--border-strong)',
       }}
     >
-      <canvas ref={canvasRef} className="block w-full h-full" />
-
-      {!photoLoaded && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
-          <span
-            className="text-xs font-medium uppercase tracking-wider"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            Portrait Placeholder · Photo pending
-          </span>
-          <span
-            className="font-display text-lg sm:text-xl font-medium tracking-tight"
-            style={{ color: 'var(--fg)' }}
-          >
-            {fallbackWord}
-          </span>
-        </div>
+      {photoLoaded ? (
+        <>
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            className="block w-full h-full object-cover object-[50%_18%] grayscale contrast-[1.06]"
+          />
+          {/* Subtle halftone dot fade + dark scrim at bottom edge for WCAG AA role label contrast */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5"
+            style={{
+              background: softBottomScrim
+                ? 'linear-gradient(to top, rgba(11, 11, 10, 0.36) 0%, rgba(11, 11, 10, 0.20) 48%, rgba(11, 11, 10, 0) 100%)'
+                : 'linear-gradient(to top, rgba(11, 11, 10, 0.90) 0%, rgba(11, 11, 10, 0.52) 48%, rgba(11, 11, 10, 0) 100%)',
+            }}
+          />
+          <canvas
+            ref={overlayCanvasRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 w-full"
+          />
+          {roleLabel && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-4 sm:px-6 sm:pb-5 flex items-end justify-between">
+              <span
+                className="font-mono-label text-xs uppercase tracking-wider font-medium"
+                style={{ color: '#F4F3EE' }}
+              >
+                {roleLabel}
+              </span>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <canvas ref={canvasRef} className="block w-full h-full" />
+          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
+            <span
+              className="text-xs font-medium uppercase tracking-wider"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Portrait Placeholder · Photo pending
+            </span>
+            <span
+              className="font-display text-lg sm:text-xl font-medium tracking-tight"
+              style={{ color: 'var(--fg)' }}
+            >
+              {fallbackWord}
+            </span>
+          </div>
+        </>
       )}
     </div>
   );

@@ -99,13 +99,23 @@ export interface BlushbookCaseStudyData {
   };
 }
 
+export interface FounderLink {
+  label: string;
+  url: string;
+}
+
 export interface FounderItem {
   name: string;
   role: string;
   bio: string;
-  linkedinUrl: string;
+  links: FounderLink[];
+  blushbookNote?: {
+    text: string;
+    to: string;
+  };
   portraitSrc: string;
   fallbackWord: string;
+  softBottomScrim?: boolean;
 }
 
 export interface ProjectItem {
@@ -347,16 +357,29 @@ export const studioData = {
     {
       name: 'Sagar Shah',
       role: 'UI/UX Designer',
-      bio: 'Designs the experience: layout, type, flows and the details people notice.',
-      linkedinUrl: '',
+      bio: 'Designs the product, the brand and the interface.',
+      // TODO: Set VITE_SAGAR_BEHANCE_URL and VITE_SAGAR_LINKEDIN_URL (or fill URLs here)
+      links: [
+        { label: 'Behance', url: import.meta.env.VITE_SAGAR_BEHANCE_URL || '' },
+        { label: 'LinkedIn', url: import.meta.env.VITE_SAGAR_LINKEDIN_URL || '' },
+      ],
       portraitSrc: '/team/sagar.jpg',
       fallbackWord: 'Design',
+      softBottomScrim: true,
     },
     {
       name: 'Suraj Shah',
       role: 'Full-Stack Developer',
-      bio: 'Builds the product: front end, back end and everything that has to work in production.',
-      linkedinUrl: '',
+      bio: 'Builds it, from the front end to launch.',
+      // TODO: Set VITE_SURAJ_GITHUB_URL and VITE_SURAJ_LINKEDIN_URL (or fill URLs here)
+      links: [
+        { label: 'GitHub', url: import.meta.env.VITE_SURAJ_GITHUB_URL || '' },
+        { label: 'LinkedIn', url: import.meta.env.VITE_SURAJ_LINKEDIN_URL || '' },
+      ],
+      blushbookNote: {
+        text: 'Also runs Blushbook, a photo-book business he built end to end.',
+        to: '/work/blushbook',
+      },
       portraitSrc: '/team/suraj.jpg',
       fallbackWord: 'Development',
     },
@@ -364,8 +387,6 @@ export const studioData = {
   behindRash: {
     title: 'Two people. One studio.',
     subtitle: 'One designs, one builds, and we take your idea from first sketch to a live product.',
-    blushbookLine: 'I also run Blushbook, a photo book business I built end to end.',
-    blushbookTo: '/work/blushbook',
   },
   proofStats: [
     { value: BLUSHBOOK_REVENUE_FORMATTED, label: 'in sales' },

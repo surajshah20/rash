@@ -3,7 +3,7 @@ import { studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
-import { HalftonePortrait } from '../components/HalftonePortrait';
+import { FounderCard } from '../components/FounderCard';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
@@ -105,37 +105,8 @@ export const AboutPage: React.FC = () => {
         {/* Founders */}
         <section className="pb-16 sm:pb-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-            {studioData.founders.map((founder) => (
-              <div key={founder.name} className="flex flex-col">
-                <HalftonePortrait
-                  src={founder.portraitSrc}
-                  alt={`${founder.name} — ${founder.role}`}
-                  fallbackWord={founder.fallbackWord}
-                />
-                <div className="mt-5 flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                    {founder.name}
-                  </h3>
-                  {founder.linkedinUrl && (
-                    <a
-                      href={founder.linkedinUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      data-cursor="pointer"
-                      className="text-xs font-medium underline underline-offset-4 hover:opacity-75"
-                      style={{ color: 'var(--fg-muted)' }}
-                    >
-                      LinkedIn
-                    </a>
-                  )}
-                </div>
-                <p className="text-sm font-medium mt-1" style={{ color: 'var(--fg-muted)' }}>
-                  {founder.role}
-                </p>
-                <p className="text-base leading-relaxed mt-3" style={{ color: 'var(--fg-muted)' }}>
-                  {founder.bio}
-                </p>
-              </div>
+            {studioData.founders.map((founder, index) => (
+              <FounderCard key={founder.name} founder={founder} index={index} />
             ))}
           </div>
         </section>

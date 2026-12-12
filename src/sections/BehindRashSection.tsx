@@ -3,11 +3,11 @@ import { ArrowUpRight } from 'lucide-react';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
 import { SplitText } from '../components/reactbits/SplitText';
-import { HalftonePortrait } from '../components/HalftonePortrait';
+import { FounderCard } from '../components/FounderCard';
 
 export const BehindRashSection: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
-  const { title, subtitle, blushbookLine, blushbookTo } = studioData.behindRash;
+  const { title, subtitle } = studioData.behindRash;
 
   return (
     <section className="relative z-10 -mt-6 py-20 sm:py-28">
@@ -25,17 +25,6 @@ export const BehindRashSection: React.FC = () => {
           </div>
 
           <div className="flex flex-col items-start lg:items-end gap-3">
-            <p className="text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
-              <button
-                type="button"
-                onClick={() => navigateWithWipe(blushbookTo)}
-                data-cursor="pointer"
-                className="text-left underline underline-offset-4 hover:opacity-75 transition-opacity"
-                style={{ color: 'var(--fg)' }}
-              >
-                {blushbookLine}
-              </button>
-            </p>
             <button
               type="button"
               onClick={() => navigateWithWipe('/about')}
@@ -49,41 +38,10 @@ export const BehindRashSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Two founders side by side with 2D halftone portraits */}
+        {/* Two founders side by side */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-          {studioData.founders.map((founder) => (
-            <div key={founder.name} className="flex flex-col">
-              <HalftonePortrait
-                src={founder.portraitSrc}
-                alt={`${founder.name} — ${founder.role}`}
-                fallbackWord={founder.fallbackWord}
-              />
-
-              <div className="mt-5 flex items-baseline justify-between gap-4">
-                <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                  {founder.name}
-                </h3>
-                {founder.linkedinUrl && (
-                  <a
-                    href={founder.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-cursor="pointer"
-                    className="text-xs font-medium underline underline-offset-4 hover:opacity-75"
-                    style={{ color: 'var(--fg-muted)' }}
-                  >
-                    LinkedIn
-                  </a>
-                )}
-              </div>
-
-              <p className="text-sm font-medium mt-1" style={{ color: 'var(--fg-muted)' }}>
-                {founder.role}
-              </p>
-              <p className="text-sm sm:text-base leading-relaxed mt-3 max-w-lg" style={{ color: 'var(--fg-muted)' }}>
-                {founder.bio}
-              </p>
-            </div>
+          {studioData.founders.map((founder, index) => (
+            <FounderCard key={founder.name} founder={founder} index={index} />
           ))}
         </div>
       </div>
