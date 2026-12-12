@@ -139,11 +139,15 @@ export const CalBookingSection: React.FC = () => {
 
       <div
         className="relative w-full rounded-[24px] overflow-hidden min-h-[620px]"
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          border: '1px solid',
-          borderColor: isDevMode ? 'rgba(244, 243, 238, 0.12)' : 'var(--border)',
-        }}
+        style={
+          !isReady || loadFailed
+            ? {
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid',
+                borderColor: isDevMode ? 'rgba(244, 243, 238, 0.12)' : 'var(--border)',
+              }
+            : undefined
+        }
       >
         {loadFailed ? (
           <div className="min-h-[620px] flex flex-col items-center justify-center gap-3 p-8 text-center">
@@ -188,7 +192,7 @@ export const CalBookingSection: React.FC = () => {
             )}
 
             {CalComponent && (
-              <div className={isReady ? 'w-full min-h-[620px]' : 'sr-only'}>
+              <div className={isReady ? 'w-full min-h-[620px] rounded-[24px] overflow-hidden' : 'sr-only'}>
                 <CalComponent
                   namespace="rash-intro"
                   calLink={calLink}

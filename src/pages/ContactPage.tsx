@@ -363,10 +363,10 @@ export const ContactPage: React.FC = () => {
               </div>
             </form>
           )}
+
+            <CalBookingSection />
           </div>
         </div>
-
-        <CalBookingSection />
       </div>
     </div>
   );
