@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Calendar, Check, ExternalLink, Loader2, Send } from 'lucide-react';
+import { Check, Loader2, Send } from 'lucide-react';
 import { studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
 import { SplitText } from '../components/reactbits/SplitText';
 import { Magnet } from '../components/reactbits/Magnet';
+import { CalBookingSection } from '../components/CalBookingSection';
 
 type SubmitStatus = 'idle' | 'sending' | 'success' | 'error';
 
@@ -24,8 +25,6 @@ export const ContactPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [status, setStatus] = useState<SubmitStatus>('idle');
 
-  const bookingUrl =
-    import.meta.env.VITE_BOOKING_URL || 'https://cal.com/rash-studio/30min';
   const errorColor = isDevMode ? '#F87171' : '#B91C1C';
 
   const validate = (): FieldErrors => {
@@ -113,86 +112,47 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="pt-28 sm:pt-36 pb-24">
-      <div className="container-rash grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Left Column: Intro, Direct Email + Book a Call Path */}
-        <div className="lg:col-span-5 flex flex-col gap-8">
-          <div>
-            <span
-              className="text-xs uppercase tracking-wider block mb-3"
-              style={{ color: 'var(--fg-muted)' }}
-            >
-              Contact
-            </span>
-            <SplitText
-              text="Let's build something sharp."
-              as="h1"
-              className="font-display text-5xl sm:text-6xl font-bold tracking-tight"
-              triggerOnScroll={false}
-            />
-            <p className="mt-5 text-base sm:text-lg leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-              Tell us what you&apos;re shipping, your rough timeline, and where you need the most firepower. We reply within 1–2 business days.
-            </p>
-          </div>
-
-          {/* Option 2: Book a 30-minute intro call */}
-          <div
-            className="rounded-[24px] border p-6 sm:p-8 flex flex-col gap-4"
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono-label text-xs uppercase" style={{ color: 'var(--fg-muted)' }}>
-                Book a call
+      <div className="container-rash">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Column: Intro + Direct Email */}
+          <div className="lg:col-span-5 flex flex-col gap-8">
+            <div>
+              <span
+                className="text-xs uppercase tracking-wider block mb-3"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                Contact
               </span>
-              <Calendar size={16} style={{ color: 'var(--fg-muted)' }} aria-hidden="true" />
+              <SplitText
+                text="Let's build something sharp."
+                as="h1"
+                className="font-display text-5xl sm:text-6xl font-bold tracking-tight"
+                triggerOnScroll={false}
+              />
+              <p className="mt-5 text-base sm:text-lg leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+                Tell us what you&apos;re shipping, your rough timeline, and where you need the most firepower. We reply within 1–2 business days.
+              </p>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-              Prefer to talk? Book a 30-minute intro call
-            </h2>
-            <p className="text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
-              Video call on Google Meet
-            </p>
-            <div className="pt-2">
-              <Magnet padding={24} magnetStrength={4}>
-                <a
-                  href={bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="pointer"
-                  className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm sm:text-base font-semibold transition-transform hover:scale-[1.02]"
-                  style={{
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--accent-fg)',
-                  }}
-                >
-                  Book a 30-min call
-                  <ExternalLink size={15} />
-                </a>
-              </Magnet>
+
+            <div className="pt-6 border-t flex flex-col gap-2" style={{ borderColor: 'var(--border)' }}>
+              <span className="font-mono-label text-xs uppercase" style={{ color: 'var(--fg-muted)' }}>
+                Direct
+              </span>
+              <a
+                href={`mailto:${studioData.brand.email}`}
+                data-cursor="pointer"
+                className="font-display text-2xl font-bold hover:underline"
+              >
+                {studioData.brand.email}
+              </a>
+              <span className="text-sm" style={{ color: 'var(--fg-muted)' }}>
+                {studioData.brand.location}
+              </span>
             </div>
           </div>
 
-          <div className="pt-6 border-t flex flex-col gap-2" style={{ borderColor: 'var(--border)' }}>
-            <span className="font-mono-label text-xs uppercase" style={{ color: 'var(--fg-muted)' }}>
-              Direct
-            </span>
-            <a
-              href={`mailto:${studioData.brand.email}`}
-              data-cursor="pointer"
-              className="font-display text-2xl font-bold hover:underline"
-            >
-              {studioData.brand.email}
-            </a>
-            <span className="text-sm" style={{ color: 'var(--fg-muted)' }}>
-              {studioData.brand.location}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Column: Option 1 — Send a Brief Form */}
-        <div className="lg:col-span-7">
+          {/* Right Column: Send a Brief Form */}
+          <div className="lg:col-span-7">
           {status === 'success' ? (
             <div
               className="rounded-[24px] border p-8 sm:p-12"
@@ -403,7 +363,10 @@ export const ContactPage: React.FC = () => {
               </div>
             </form>
           )}
+          </div>
         </div>
+
+        <CalBookingSection />
       </div>
     </div>
   );
