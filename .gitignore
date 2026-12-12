@@ -12,6 +12,7 @@ dist/
 build/
 dist-ssr
 .env*
+!.env.example
 *.local
 
 # Editor directories and files

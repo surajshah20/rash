@@ -104,7 +104,7 @@ export const ContactPage: React.FC = () => {
       setStatus('error');
       setSubmitError(
         err instanceof Error && err.message
-          ? `${err.message} You can also email us directly below.`
+          ? `${err.message.replace(/\.?$/, '.')} You can also email us directly below.`
           : 'Something went wrong sending your brief. Please email us directly below.'
       );
     }
