@@ -66,14 +66,13 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
     const reduced = prefersReducedMotion();
     const finePointer =
       typeof window !== 'undefined' &&
-      window.matchMedia('(pointer: fine)').matches &&
-      !isTouchDevice();
+      (window.matchMedia('(pointer: fine)').matches ||
+        window.matchMedia('(any-pointer: fine)').matches);
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let dots: { x: number; y: number; t: number; baseR: number; alpha: number }[] = [];
-    let cachedRect: DOMRect | null = null;
 
     let isVisible = false;
     let hasTriggeredScrollIn = reduced;
@@ -94,7 +93,6 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
 
     const buildDots = () => {
       const rect = canvas.getBoundingClientRect();
-      cachedRect = rect;
       width = Math.max(100, Math.round(rect.width));
       height = Math.max(60, Math.round(rect.height));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -103,7 +101,7 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
       canvas.height = Math.round(height * dpr);
 
       const pitch = 10;
-      const maxR = 2.35;
+      const maxR = 2.5;
       dots = [];
 
       for (let y = pitch * 0.5; y < height; y += pitch) {
@@ -112,7 +110,7 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
         const eased = Math.pow(t, 1.85);
         const baseR = maxR * eased;
         if (baseR < 0.25) continue;
-        const alpha = 0.08 + 0.22 * eased;
+        const alpha = 0.1 + 0.24 * eased;
 
         for (let x = pitch * 0.5; x < width; x += pitch) {
           dots.push({ x, y, t, baseR, alpha });
@@ -128,20 +126,24 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
         return false;
       }
 
-      const elapsed = scrollInStart > 0 ? Math.max(0, now - scrollInStart - staggerDelay) : scrollDuration;
+      const elapsed =
+        scrollInStart > 0 ? Math.max(0, now - scrollInStart - staggerDelay) : scrollDuration;
       const scrollDone = reduced || elapsed >= scrollDuration;
 
-      // Ease pointer & hover strength smoothly
+      // Smooth lerp (~120ms in, ~300ms out)
       const dt = lastTime > 0 ? Math.min(50, now - lastTime) : 16;
-      const lerpAlpha = 1 - Math.exp(-dt / 75);
-      hoverStrength += (targetHover - hoverStrength) * lerpAlpha;
+      const strengthTau = targetHover > hoverStrength ? 50 : 115;
+      const strengthLerp = 1 - Math.exp(-dt / strengthTau);
+      const posLerp = 1 - Math.exp(-dt / 55);
+
+      hoverStrength += (targetHover - hoverStrength) * strengthLerp;
       if (pointerInside) {
-        px += (targetPx - px) * lerpAlpha;
-        py += (targetPy - py) * lerpAlpha;
+        px += (targetPx - px) * posLerp;
+        py += (targetPy - py) * posLerp;
       }
 
-      const hoverRadius = 120;
-      const hoverRadiusSq = hoverRadius * hoverRadius;
+      const hoverRadius = 150;
+      const verticalWeight = py < 0 ? 0.35 : 1.0;
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
@@ -149,7 +151,7 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
         // Scroll-in wave: bottom row (t = 1) starts first, moving up to top (t = 0)
         let scrollScale = 1;
         if (!scrollDone) {
-          const rowDelay = (1 - d.t) * 0.45; // 0 for bottom row, 0.45 for top row
+          const rowDelay = (1 - d.t) * 0.45;
           const rowSpan = 0.55;
           const rawP = Math.max(0, Math.min(1, (elapsed / scrollDuration - rowDelay) / rowSpan));
           scrollScale = 1 - Math.pow(1 - rawP, 3);
@@ -157,18 +159,21 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
         if (scrollScale <= 0.01) continue;
 
         let swell = 1;
+        let alpha = d.alpha;
         if (finePointer && hoverStrength > 0.01) {
           const dx = d.x - px;
-          const dy = d.y - py;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < hoverRadiusSq) {
-            const falloff = 1 - Math.sqrt(distSq) / hoverRadius;
-            swell = 1 + 0.4 * falloff * falloff * hoverStrength;
+          const dy = (d.y - py) * verticalWeight;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < hoverRadius) {
+            const falloff = 1 - dist / hoverRadius;
+            const weight = falloff * falloff * hoverStrength;
+            swell = 1 + 0.7 * weight;
+            alpha = Math.min(0.88, d.alpha + 0.34 * weight);
           }
         }
 
         const r = d.baseR * scrollScale * swell;
-        ctx.fillStyle = `rgba(244, 243, 238, ${d.alpha})`;
+        ctx.fillStyle = `rgba(244, 243, 238, ${alpha})`;
         ctx.beginPath();
         ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -195,24 +200,29 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
       }
     };
 
+    const updatePointerFromEvent = (e: PointerEvent, snapPos: boolean) => {
+      const rect = canvas.getBoundingClientRect();
+      targetPx = e.clientX - rect.left;
+      targetPy = e.clientY - rect.top;
+      if (snapPos) {
+        px = targetPx;
+        py = targetPy;
+      }
+    };
+
     const onPointerEnter = (e: PointerEvent) => {
       if (!finePointer || reduced) return;
-      cachedRect = canvas.getBoundingClientRect();
       pointerInside = true;
-      targetPx = e.clientX - cachedRect.left;
-      targetPy = e.clientY - cachedRect.top;
-      px = targetPx;
-      py = targetPy;
+      updatePointerFromEvent(e, hoverStrength < 0.02);
       targetHover = 1;
       scheduleTick();
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (!finePointer || reduced) return;
-      if (!cachedRect) cachedRect = canvas.getBoundingClientRect();
+      const wasOutside = !pointerInside;
       pointerInside = true;
-      targetPx = e.clientX - cachedRect.left;
-      targetPy = e.clientY - cachedRect.top;
+      updatePointerFromEvent(e, wasOutside && hoverStrength < 0.02);
       targetHover = 1;
       scheduleTick();
     };
@@ -247,7 +257,7 @@ export const HalftonePortrait: React.FC<HalftonePortraitProps> = ({
           scheduleTick();
         }
       },
-      { threshold: [0, 0.3] }
+      { threshold: [0, 0.3, 0.6] }
     );
     io.observe(container);
 

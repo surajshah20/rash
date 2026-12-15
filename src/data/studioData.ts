@@ -94,8 +94,42 @@ export interface BlushbookCaseStudyData {
     buttonLabel: string;
     buttonTo: string;
   };
-  nextRow: {
-    label: string;
+}
+
+export interface ZenTradeCaseStudyData {
+  hero: {
+    title: string;
+    meta: string;
+    credit: string;
+    behanceUrl?: string;
+  };
+  overview: {
+    paragraphs: string[];
+    facts: { label: string; value: string }[];
+  };
+  challenge: {
+    heading: string;
+    items: string[];
+  };
+  process: {
+    heading: string;
+    steps: { number: string; title: string; body: string }[];
+  };
+  screens: {
+    panelBg: string;
+    items: {
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+      caption: string;
+      cropAboveHoldings?: boolean;
+    }[];
+  };
+  designSystem: {
+    heading: string;
+    fontName: string;
+    swatches: { name: string; hex: string; role: string }[];
   };
 }
 
@@ -124,16 +158,35 @@ export interface ProjectItem {
   title: string;
   year: string;
   isConcept: boolean;
+  type?: 'Own product' | 'Concept' | 'UX case study' | 'Client';
+  layout?: 'portrait' | 'wide';
+  featured?: boolean;
   categories: string[];
+  tags?: string[];
   summary: string;
   liveUrl?: string;
+  behanceUrl?: string;
   outcome: string;
   requiredAssets?: string[];
   client: string;
   role: string;
+  credit?: string;
   timeline: string;
   designBy?: string;
   devBy?: string;
+  cover?: string;
+  coverSrcSet?: string;
+  coverFallback?: string;
+  coverAlt?: string;
+  coverPosition?: string;
+  coverWidth?: number;
+  coverHeight?: number;
+  homeCover?: string;
+  homeCoverWidth?: number;
+  homeCoverHeight?: number;
+  barColor?: string;
+  barText?: string;
+  images?: string[];
   deliverables: string[];
   blocks: {
     label: string;
@@ -199,9 +252,11 @@ export const studioData = {
       title: 'Blushbook',
       year: '2026',
       isConcept: false,
+      type: 'Own product',
+      layout: 'portrait',
       categories: ['Photo books', 'E-commerce', 'Web app'],
       summary:
-        'A photo book business I built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
+        'A photo book business built from scratch: the website, the builder, the order system, and the printed books delivered to customers across Nepal.',
       liveUrl: 'https://www.getblushbook.com/',
       outcome: `${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
       client: 'Own product',
@@ -209,6 +264,17 @@ export const studioData = {
       timeline: '~6 months',
       designBy: '',
       devBy: 'Suraj Shah',
+      cover: '/work/blushbook/cover-2880.webp',
+      coverSrcSet:
+        '/work/blushbook/cover-1280.webp 1280w, /work/blushbook/cover-1920.webp 1920w, /work/blushbook/cover-2880.webp 2880w',
+      coverFallback: '/work/blushbook/blush-cover-draft.png',
+      coverAlt:
+        'Blushbook printed photobooks: a printed spread of Nepal, the Dashain 2025 book held over Kathmandu rooftops, and the Pasni 2026 book.',
+      coverPosition: '50% 50%',
+      coverWidth: 2880,
+      coverHeight: 1370,
+      barColor: '#4A1220',
+      barText: '#FFFFFF',
       deliverables: ['Storefront', 'Interactive Book Builder', 'Order Admin Dashboard', 'Printed Books'],
       blocks: [
         {
@@ -225,6 +291,47 @@ export const studioData = {
           label: '03 / Outcome',
           heading: `Real printed books delivered across Nepal and ${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
           body: `${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
+        },
+      ],
+    },
+    {
+      slug: 'zentrade',
+      id: '02',
+      title: 'ZenTrade',
+      year: '2026',
+      isConcept: true,
+      type: 'UX case study',
+      layout: 'wide',
+      categories: ['Concept', 'UI/UX', 'Mobile app', 'Fintech'],
+      tags: ['Concept', 'UI/UX', 'Mobile app', 'Fintech'],
+      summary: 'A trading app concept: market home, charts, quick trade and portfolio.',
+      behanceUrl: 'https://www.behance.net/gallery/217897807/ZenTrade-Trading-App-Ui-Design',
+      outcome: 'Read the case study',
+      client: '',
+      role: 'UI/UX design',
+      credit: 'Designed by Sagar',
+      timeline: '',
+      designBy: 'Sagar Shah',
+      cover: '/work/zentrade/cover.webp',
+      coverSrcSet:
+        '/work/zentrade/cover-1280.webp 1280w, /work/zentrade/cover-1920.webp 1920w, /work/zentrade/cover-2576.webp 2576w',
+      coverFallback: '/work/zentrade/cover.png',
+      coverAlt: 'ZenTrade trading app home and portfolio screens shown on two phones',
+      coverPosition: 'center center',
+      coverWidth: 2576,
+      coverHeight: 1449,
+      homeCover: '/work/zentrade/cover-wide.jpg',
+      homeCoverWidth: 1024,
+      homeCoverHeight: 487,
+      barColor: '#0A1B4D',
+      barText: '#FFFFFF',
+      images: [],
+      deliverables: ['UI/UX design', 'Mobile app screens'],
+      blocks: [
+        {
+          label: 'Overview',
+          heading: 'ZenTrade is a trading app concept.',
+          body: 'ZenTrade is a trading app concept. The home screen puts the market first (indices, a live-style chart, and a quick trade prompt). The portfolio screen shows holdings, total return and daily change at a glance.',
         },
       ],
     },
@@ -409,8 +516,9 @@ export const studioData = {
       title: 'Blushbook',
       sub: 'A photo-book business we built from scratch: the storefront, the builder, the order system, and the printed books delivered across Nepal.',
       tags: ['Photo books', 'E-commerce', 'Web app'],
-      image: '/work/blushbook/book-dashain-kathmandu.jpg',
-      imageAlt: 'Printed Blushbook Dashain 2025 photo book held over Kathmandu',
+      image: '/work/blushbook/cover-2880.webp',
+      imageAlt:
+        'Blushbook printed photobooks: a printed spread of Nepal, the Dashain 2025 book held over Kathmandu rooftops, and the Pasni 2026 book.',
       liveUrl: 'https://www.getblushbook.com/',
     },
     intro: {
@@ -509,10 +617,77 @@ export const studioData = {
       buttonLabel: "Let's talk",
       buttonTo: '/contact',
     },
-    nextRow: {
-      label: 'More work coming soon',
-    },
   } as BlushbookCaseStudyData,
+  zentradeCaseStudy: {
+    hero: {
+      title: 'ZENTRADE',
+      meta: '2026 · UX CASE STUDY · UI/UX DESIGN',
+      credit: 'Designed by Sagar Sah',
+      behanceUrl: 'https://www.behance.net/gallery/217897807/ZenTrade-Trading-App-Ui-Design',
+    },
+    overview: {
+      paragraphs: [
+        'ZenTrade is a trading app concept for Indian markets. It keeps the home screen simple: live index data, a clear chart, and one-tap actions.',
+        'The interface is dark by default with a light mode switch, so traders can watch charts comfortably for long sessions.',
+      ],
+      facts: [
+        { label: 'ROLE', value: 'UI/UX design' },
+        { label: 'TYPE', value: 'UX case study' },
+        { label: 'PLATFORM', value: 'Mobile app (dark + light)' },
+      ],
+    },
+    challenge: {
+      heading: 'The challenge',
+      items: [
+        'Complex navigation: existing trading apps overload users.',
+        'Real-time data users can trust.',
+      ],
+    },
+    process: {
+      heading: 'Process',
+      steps: [
+        { number: '01', title: 'Discover', body: 'Interviews, empathy map and a user journey map.' },
+        { number: '02', title: 'Define', body: 'A problem statement and goal statement, then a competitive analysis.' },
+        { number: '03', title: 'Ideate', body: 'Information architecture and wireframes.' },
+        { number: '04', title: 'Design', body: 'Visual design, prototyping and usability testing.' },
+      ],
+    },
+    screens: {
+      panelBg: '#0E2A6B',
+      items: [
+        {
+          src: '/work/zentrade/screens/home.png',
+          alt: 'ZenTrade Home screen showing NIFTY 50, SENSEX, quick actions and candlestick chart',
+          width: 428,
+          height: 903,
+          caption: 'Live indices, quick actions and a candlestick chart.',
+        },
+        {
+          src: '/work/zentrade/screens/trading.png',
+          alt: 'ZenTrade Trading screen showing chart crosshair, day stats and sell/buy split',
+          width: 355,
+          height: 748,
+          caption: 'Chart crosshair, day stats and a sell/buy split.',
+        },
+        {
+          src: '/work/zentrade/screens/portfolio.png',
+          alt: 'ZenTrade Portfolio screen showing invested vs current value and return summary',
+          width: 355,
+          height: 747,
+          caption: 'Invested vs current value, with a sortable holdings list.',
+          cropAboveHoldings: true,
+        },
+      ],
+    },
+    designSystem: {
+      heading: 'Design system',
+      fontName: 'Inter',
+      swatches: [
+        { name: 'Indigo Accent', hex: '#5B4BFF', role: 'Active navigation & highlights' },
+        { name: 'Dark Base', hex: '#0B0E14', role: 'Primary app canvas' },
+      ],
+    },
+  } as ZenTradeCaseStudyData,
   about: {
     headline: 'Two people. One studio.',
     intro:

@@ -1,0 +1,436 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import type { ProjectItem } from '../data/studioData';
+import { gsap, prefersReducedMotion } from '../lib/animations';
+
+export interface ShowcaseTheme {
+  bg: string;
+  fg: string;
+}
+
+const SHOWCASE_THEMES: Record<string, ShowcaseTheme> = {
+  blushbook: {
+    bg: '#4A1220',
+    fg: '#FFFFFF',
+  },
+  zentrade: {
+    bg: '#0A1B4D',
+    fg: '#FFFFFF',
+  },
+  aasan: {
+    bg: '#1A1208',
+    fg: '#FFFFFF',
+  },
+};
+
+export function getShowcaseTheme(project: ProjectItem): ShowcaseTheme {
+  const fallback = SHOWCASE_THEMES[project.slug] ?? SHOWCASE_THEMES.zentrade;
+  return {
+    bg: project.barColor ?? fallback.bg,
+    fg: project.barText ?? fallback.fg,
+  };
+}
+
+function getCategoryCentre(project: ProjectItem): string {
+  if (project.slug === 'blushbook') return 'PHOTOBOOKS';
+  if (project.slug === 'zentrade') return 'TRADING APP';
+  const primaryCat =
+    project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';
+  return primaryCat;
+}
+
+function getTypeRight(project: ProjectItem): string {
+  return (project.type ?? (project.isConcept ? 'Concept' : 'Client')).toUpperCase();
+}
+
+interface ProjectShowcaseCardProps {
+  project: ProjectItem;
+  index: number;
+  totalCount: number;
+  onOpen: (project: ProjectItem) => void;
+  mediaDataAttr?: 'data-work-media' | 'data-panel-media';
+  titleDataAttr?: 'data-work-title' | 'data-panel-title';
+  panelDataAttr?: 'data-work-panel' | 'data-work-stack-panel';
+  fullBleed?: boolean;
+  showIndexBadge?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
+  project,
+  index,
+  totalCount,
+  onOpen,
+  mediaDataAttr = 'data-work-media',
+  titleDataAttr = 'data-work-title',
+  panelDataAttr = 'data-work-panel',
+  fullBleed = true,
+  showIndexBadge = false,
+  className = '',
+  style,
+}) => {
+  const theme = getShowcaseTheme(project);
+  const isZenTrade = project.slug === 'zentrade';
+  const categoryLabel = getCategoryCentre(project);
+  const typeLabel = getTypeRight(project);
+
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const letterTrackRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const arrowCircleRef = useRef<HTMLSpanElement>(null);
+  const arrowPrimaryRef = useRef<SVGSVGElement>(null);
+  const arrowCloneRef = useRef<SVGSVGElement>(null);
+
+  const chars = useMemo(() => Array.from(project.title), [project.title]);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const titleEl = titleRef.current;
+    const circle = arrowCircleRef.current;
+    if (!card || prefersReducedMotion()) return;
+
+    const noHover = window.matchMedia('(hover: none)').matches;
+    const tracks = letterTrackRefs.current.filter(
+      (el): el is HTMLSpanElement => el !== null
+    );
+    const arrow1 = arrowPrimaryRef.current;
+    const arrow2 = arrowCloneRef.current;
+
+    let isTitleHovered = false;
+    let isArrowHovered = false;
+    let isFocusVisible = false;
+
+    const playTitleEnter = () => {
+      if (!tracks.length) return;
+      gsap.killTweensOf(tracks);
+      gsap.set(tracks, { yPercent: 0 });
+      gsap.to(tracks, {
+        yPercent: -100,
+        duration: 0.55,
+        ease: 'expo.out',
+        stagger: 0.03,
+        overwrite: true,
+      });
+    };
+
+    const playTitleLeave = () => {
+      if (!tracks.length) return;
+      gsap.killTweensOf(tracks);
+      gsap.set(tracks, { yPercent: 0 });
+      gsap.to(tracks, {
+        yPercent: -100,
+        duration: 0.55,
+        ease: 'expo.out',
+        stagger: 0.03,
+        overwrite: true,
+        onComplete: () => {
+          gsap.set(tracks, { yPercent: 0 });
+        },
+      });
+    };
+
+    const playArrowEnter = () => {
+      if (circle) {
+        gsap.to(circle, {
+          backgroundColor: '#FFFFFF',
+          borderColor: '#FFFFFF',
+          color: theme.bg,
+          duration: 0.25,
+          ease: 'power2.out',
+          overwrite: true,
+        });
+      }
+      if (arrow1 && arrow2) {
+        gsap.killTweensOf([arrow1, arrow2]);
+        gsap.to(arrow1, {
+          x: 14,
+          y: -14,
+          opacity: 0,
+          duration: 0.4,
+          ease: 'power3.out',
+          overwrite: true,
+        });
+        gsap.fromTo(
+          arrow2,
+          { x: -14, y: 14, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: true,
+          }
+        );
+      }
+    };
+
+    const playArrowLeave = () => {
+      if (circle) {
+        gsap.to(circle, {
+          backgroundColor: 'transparent',
+          borderColor: 'rgba(255, 255, 255, 0.6)',
+          color: '#FFFFFF',
+          duration: 0.25,
+          ease: 'power2.out',
+          overwrite: true,
+        });
+      }
+      if (arrow1 && arrow2) {
+        gsap.killTweensOf([arrow1, arrow2]);
+        gsap.to(arrow2, {
+          x: 14,
+          y: -14,
+          opacity: 0,
+          duration: 0.4,
+          ease: 'power3.out',
+          overwrite: true,
+        });
+        gsap.fromTo(
+          arrow1,
+          { x: -14, y: 14, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: true,
+          }
+        );
+      }
+    };
+
+    const onTitleEnter = () => {
+      if (noHover) return;
+      isTitleHovered = true;
+      if (!isFocusVisible) playTitleEnter();
+    };
+    const onTitleLeave = () => {
+      if (noHover) return;
+      isTitleHovered = false;
+      if (!isFocusVisible) playTitleLeave();
+    };
+    const onArrowEnter = () => {
+      if (noHover) return;
+      isArrowHovered = true;
+      if (!isFocusVisible) playArrowEnter();
+    };
+    const onArrowLeave = () => {
+      if (noHover) return;
+      isArrowHovered = false;
+      if (!isFocusVisible) playArrowLeave();
+    };
+    const onFocusIn = () => {
+      if (!card.matches(':focus-visible')) return;
+      isFocusVisible = true;
+      if (!isTitleHovered) playTitleEnter();
+      if (!isArrowHovered) playArrowEnter();
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (card.contains(e.relatedTarget as Node)) return;
+      if (!isFocusVisible) return;
+      isFocusVisible = false;
+      if (!isTitleHovered) playTitleLeave();
+      if (!isArrowHovered) playArrowLeave();
+    };
+
+    titleEl?.addEventListener('pointerenter', onTitleEnter);
+    titleEl?.addEventListener('pointerleave', onTitleLeave);
+    circle?.addEventListener('pointerenter', onArrowEnter);
+    circle?.addEventListener('pointerleave', onArrowLeave);
+    card.addEventListener('focusin', onFocusIn);
+    card.addEventListener('focusout', onFocusOut);
+
+    return () => {
+      titleEl?.removeEventListener('pointerenter', onTitleEnter);
+      titleEl?.removeEventListener('pointerleave', onTitleLeave);
+      circle?.removeEventListener('pointerenter', onArrowEnter);
+      circle?.removeEventListener('pointerleave', onArrowLeave);
+      card.removeEventListener('focusin', onFocusIn);
+      card.removeEventListener('focusout', onFocusOut);
+      gsap.killTweensOf([...tracks, circle, arrow1, arrow2].filter(Boolean));
+    };
+  }, [theme.bg]);
+
+  const panelAttr = { [panelDataAttr]: '' };
+  const mediaAttr = { [mediaDataAttr]: '' };
+  const titleAttr = { [titleDataAttr]: '' };
+
+  const radiusClass = fullBleed
+    ? 'rounded-[24px] motion-safe:min-[900px]:rounded-none'
+    : 'rounded-[32px]';
+
+  const indexLabel = `${String(index + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
+
+  return (
+    <a
+      ref={cardRef}
+      href={`/work/${project.slug}`}
+      onClick={(e) => {
+        e.preventDefault();
+        onOpen(project);
+      }}
+      aria-label={`Open ${project.title} case study`}
+      {...panelAttr}
+      className={`group flex flex-col w-full ${radiusClass} overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-4 ${className}`}
+      style={{
+        backgroundColor: theme.bg,
+        color: theme.fg,
+        outlineColor: 'var(--focus-ring)',
+        ...style,
+      }}
+    >
+      {/* Continuous Image Area (card barColor background shows when media clip is inset) */}
+      <div
+        data-cursor="view"
+        className="relative w-full aspect-[4/3] motion-safe:min-[900px]:aspect-auto motion-safe:min-[900px]:flex-1 motion-safe:min-[900px]:min-h-0 overflow-hidden shrink-0"
+        style={{ backgroundColor: theme.bg }}
+      >
+        {showIndexBadge && (
+          <span
+            aria-hidden="true"
+            className="hidden min-[900px]:inline-block absolute top-[calc(var(--nav-h,73px)+16px)] right-5 z-10 text-[14px] font-medium tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] pointer-events-none select-none"
+            style={{ fontFamily: "'Instrument Sans', sans-serif" }}
+          >
+            {indexLabel}
+          </span>
+        )}
+
+        <div {...mediaAttr} className="w-full h-full">
+          {project.homeCover ? (
+            <img
+              src={project.homeCover}
+              alt={project.coverAlt ?? project.title}
+              width={project.homeCoverWidth}
+              height={project.homeCoverHeight}
+              loading="lazy"
+              style={{
+                objectPosition: '50% 50%',
+                viewTransitionName: `${project.slug}-cover`,
+              }}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <picture className="block w-full h-full">
+              {(project.coverSrcSet || project.cover) && (
+                <source
+                  srcSet={project.coverSrcSet ?? project.cover}
+                  sizes="(min-width: 900px) 82vw, 100vw"
+                  type="image/webp"
+                />
+              )}
+              <img
+                src={project.coverFallback ?? project.cover}
+                alt={project.coverAlt ?? project.title}
+                width={project.coverWidth}
+                height={project.coverHeight}
+                loading="lazy"
+                style={{
+                  objectPosition: isZenTrade ? 'center 40%' : '50% 50%',
+                  viewTransitionName: `${project.slug}-cover`,
+                }}
+                className="w-full h-full object-cover"
+              />
+            </picture>
+          )}
+        </div>
+      </div>
+
+      {/* Editorial Caption Bar */}
+      <div
+        className="w-full motion-safe:min-[900px]:min-h-[clamp(180px,23svh,240px)] motion-safe:min-[900px]:shrink-0 px-5 py-5 sm:px-8 min-[900px]:pt-6 min-[900px]:px-[40px] min-[900px]:pb-[32px] flex flex-col justify-between gap-4 overflow-hidden"
+        style={{
+          backgroundColor: theme.bg,
+          color: theme.fg,
+          fontFamily: "'Instrument Sans', sans-serif",
+        }}
+      >
+        {/* Top Meta Row */}
+        <div className="grid grid-cols-3 items-center w-full gap-2 sm:gap-4">
+          <div className="justify-self-start">
+            <span
+              className="inline-block font-medium text-[13px] sm:text-[18px] leading-none"
+              style={{
+                border: '1px solid rgba(255, 255, 255, 0.5)',
+                padding: '6px 12px',
+              }}
+            >
+              {project.year}
+            </span>
+          </div>
+
+          <span className="text-center font-medium text-[12px] sm:text-[18px] uppercase tracking-[0.02em] leading-none truncate">
+            {categoryLabel}
+          </span>
+
+          <span className="text-right font-medium text-[12px] sm:text-[18px] uppercase tracking-[0.02em] leading-none truncate">
+            {typeLabel}
+          </span>
+        </div>
+
+        {/* Bottom Row: Letter-roll Title + Clipped 72px Arrow */}
+        <div className="flex items-end justify-between gap-6">
+          <div className="min-w-0">
+            <h2
+              ref={titleRef}
+              {...titleAttr}
+              aria-label={project.title}
+              className="inline-block w-fit font-normal uppercase leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[clamp(36px,9.5vw,56px)] sm:text-[clamp(56px,7.2vw,120px)]"
+              style={{
+                color: theme.fg,
+                fontFamily: "'Instrument Sans', sans-serif",
+                fontKerning: 'normal',
+                textRendering: 'optimizeLegibility',
+              }}
+            >
+              {chars.map((ch, i) => {
+                const display = ch === ' ' ? '\u00A0' : ch;
+                return (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    className="relative inline-block overflow-hidden align-top leading-[0.95]"
+                  >
+                    <span
+                      ref={(el) => {
+                        letterTrackRefs.current[i] = el;
+                      }}
+                      className="block relative"
+                    >
+                      <span className="block">{display}</span>
+                      <span className="block absolute left-0 top-full w-full">{display}</span>
+                    </span>
+                  </span>
+                );
+              })}
+            </h2>
+          </div>
+
+          <div className="shrink-0">
+            <span
+              ref={arrowCircleRef}
+              aria-hidden="true"
+              className="relative h-14 w-14 min-[900px]:h-[72px] min-[900px]:w-[72px] rounded-full flex items-center justify-center shrink-0 border overflow-hidden"
+              style={{
+                backgroundColor: 'transparent',
+                borderColor: 'rgba(255, 255, 255, 0.6)',
+                color: '#FFFFFF',
+              }}
+            >
+              <ArrowUpRight ref={arrowPrimaryRef} size={28} strokeWidth={1.75} />
+              <ArrowUpRight
+                ref={arrowCloneRef}
+                size={28}
+                strokeWidth={1.75}
+                className="absolute opacity-0"
+                style={{ transform: 'translate(-14px, 14px)' }}
+              />
+            </span>
+          </div>
+        </div>
+      </div>
+    </a>
+  );
+};

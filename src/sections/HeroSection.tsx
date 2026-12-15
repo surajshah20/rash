@@ -70,8 +70,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
           opacity: 1,
           y: 0,
           duration: 0.48,
-          stagger: 0.08,
-          ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          stagger: 0.1,
+          ease: 'power3.out',
           clearProps: 'transform,opacity',
         }
       );
@@ -110,7 +110,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 min-h-[calc(100svh-100px)] pt-24 sm:pt-28 pb-7 sm:pb-9 flex flex-col justify-between overflow-x-clip"
+      className="relative z-10 min-h-[100svh] pt-24 sm:pt-28 pb-7 sm:pb-9 flex flex-col justify-between overflow-x-clip"
     >
       {/* Fitted RASH wordmark aligned to header left/right grid, zero clipping */}
       <div className="flex-1 flex items-center">

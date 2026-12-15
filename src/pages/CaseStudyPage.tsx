@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
@@ -7,6 +7,7 @@ import { formatNpr } from '../lib/format';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { Magnet } from '../components/reactbits/Magnet';
 import { ProjectArtwork } from '../components/ProjectArtwork';
+import { NextProjectBlock } from '../components/NextProjectBlock';
 
 const BlushbookCaseStudy: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
@@ -279,14 +280,24 @@ const BlushbookCaseStudy: React.FC = () => {
 
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
               <div
-                className="w-full max-w-[440px] rounded-[24px] overflow-hidden shadow-xl border"
+                className="w-full max-w-[520px] aspect-[2880/1370] rounded-[24px] overflow-hidden shadow-xl border"
                 style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
               >
-                <img
-                  src={data.hero.image}
-                  alt={data.hero.imageAlt}
-                  className="w-full h-auto block object-cover"
-                />
+                <picture className="block w-full h-full">
+                  <source
+                    srcSet="/work/blushbook/cover-1280.webp 1280w, /work/blushbook/cover-1920.webp 1920w, /work/blushbook/cover-2880.webp 2880w"
+                    sizes="(min-width: 1024px) 520px, 94vw"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/work/blushbook/blush-cover-draft.png"
+                    alt={data.hero.imageAlt}
+                    width={2880}
+                    height={1370}
+                    style={{ viewTransitionName: 'blushbook-cover', objectPosition: '50% 50%' }}
+                    className="w-full h-full block object-cover"
+                  />
+                </picture>
               </div>
             </div>
           </div>
@@ -399,9 +410,10 @@ const BlushbookCaseStudy: React.FC = () => {
       </section>
 
       {/* 4. BUILDER: Pinned 100svh horizontal scroll on desktop, vertical stack on mobile */}
-      <section
-        ref={builderSectionRef}
-        className="py-16 md:pt-20 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
+      <div>
+        <section
+          ref={builderSectionRef}
+          className="py-16 md:pt-20 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
         style={{ backgroundColor: palette.cream, color: palette.ink }}
       >
         <div className="container-rash mb-8 md:mb-0 shrink-0">
@@ -462,7 +474,8 @@ const BlushbookCaseStudy: React.FC = () => {
             </figure>
           ))}
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* 5. REAL BOOKS: Staggered pair with scroll-linked motion */}
       <section
@@ -755,25 +768,399 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 10. NEXT PROJECT: Single "More work coming soon" row */}
+      {/* 10. NEXT PROJECT */}
       <section
-        className="py-12 border-t"
+        className="py-12 sm:py-16 border-t"
         style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.14)' }}
       >
-        <div className="container-rash flex items-center justify-between">
-          <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
-            {data.nextRow.label}
-          </span>
-          <button
-            type="button"
-            onClick={() => navigateWithWipe('/work')}
-            data-cursor="pointer"
-            className="text-sm font-medium underline underline-offset-4 hover:opacity-70"
-          >
-            All work
-          </button>
+        <div className="container-rash">
+          <NextProjectBlock
+            currentSlug="blushbook"
+            cardBg="#FFFFFF"
+            cardBorder="rgba(50, 45, 42, 0.18)"
+            textColor={palette.ink}
+            mutedColor="rgba(50, 45, 42, 0.72)"
+            arrowBg={palette.ink}
+            arrowFg={palette.cream}
+          />
         </div>
       </section>
+    </article>
+  );
+};
+
+const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }> = ({
+  project,
+}) => {
+  const { navigateWithCrossfade } = usePageTransition();
+  const zt = studioData.zentradeCaseStudy;
+  const pageRef = useRef<HTMLElement>(null);
+  const screensWrapperRef = useRef<HTMLDivElement>(null);
+  const screensSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    const screensSection = screensSectionRef.current;
+    if (!page || !screensSection || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const phones = screensSection.querySelectorAll<HTMLElement>('[data-zt-phone]');
+      if (phones.length) {
+        gsap.fromTo(
+          phones,
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.12,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: screensSection,
+              start: 'top 78%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 900px)', () => {
+        // Sticky/pinned showcase panel + 24px parallax difference (home slower, portfolio faster)
+        const pinTrigger = gsap.to(screensSection, {
+          scrollTrigger: {
+            trigger: screensSection,
+            start: 'top top',
+            end: '+=420',
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        const homeEl = screensSection.querySelector<HTMLElement>('[data-zt-parallax="0"]');
+        const portfolioEl = screensSection.querySelector<HTMLElement>('[data-zt-parallax="2"]');
+
+        if (homeEl) {
+          gsap.fromTo(
+            homeEl,
+            { y: 12 },
+            {
+              y: -12,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: screensWrapperRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        }
+        if (portfolioEl) {
+          gsap.fromTo(
+            portfolioEl,
+            { y: -12 },
+            {
+              y: 12,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: screensWrapperRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        return () => {
+          pinTrigger.kill();
+        };
+      });
+
+      return () => mm.revert();
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const behanceUrl = project.behanceUrl ?? zt.hero.behanceUrl;
+
+  return (
+    <article ref={pageRef} className="pt-28 sm:pt-36 pb-20">
+      <div className="container-rash">
+        <button
+          type="button"
+          onClick={() => navigateWithCrossfade('/work')}
+          data-cursor="pointer"
+          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs uppercase mb-8 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+          style={{ borderColor: 'var(--border-strong)' }}
+        >
+          <ArrowLeft size={14} />
+          Back to Work
+        </button>
+
+        {/* 1. HERO */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
+          <div>
+            <p
+              className="font-mono-label text-xs uppercase tracking-[0.12em] mb-3"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              {zt.hero.meta}
+            </p>
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold uppercase tracking-tight leading-[0.94]">
+              {zt.hero.title}
+            </h1>
+            <p className="mt-3 text-sm sm:text-base font-medium" style={{ color: 'var(--fg-muted)' }}>
+              {zt.hero.credit}
+            </p>
+          </div>
+
+          {behanceUrl && (
+            <div className="shrink-0">
+              <a
+                href={behanceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="pointer"
+                className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+                style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
+              >
+                View on Behance
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+          )}
+        </div>
+
+        <div
+          className="w-full max-w-[2576px] aspect-[16/9] rounded-[24px] overflow-hidden shadow-2xl"
+          style={{ backgroundColor: '#0F2A66' }}
+        >
+          <picture className="block w-full h-full">
+            {(project.coverSrcSet || project.cover) && (
+              <source
+                srcSet={project.coverSrcSet ?? project.cover}
+                sizes="(min-width: 1500px) 1360px, 94vw"
+                type="image/webp"
+              />
+            )}
+            <img
+              src={project.coverFallback ?? project.cover}
+              alt={project.coverAlt ?? project.title}
+              width={project.coverWidth ?? 2576}
+              height={project.coverHeight ?? 1449}
+              loading="eager"
+              decoding="async"
+              style={{ viewTransitionName: 'zentrade-cover' }}
+              className="w-full h-full block object-cover object-center"
+            />
+          </picture>
+        </div>
+
+        {/* 2. OVERVIEW */}
+        <section
+          className="py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+              Overview
+            </h2>
+            {zt.overview.paragraphs.map((para, i) => (
+              <p
+                key={i}
+                className="text-base sm:text-xl leading-relaxed"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {para}
+              </p>
+            ))}
+          </div>
+
+          <dl className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6 content-start">
+            {zt.overview.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt
+                  className="font-mono-label text-xs uppercase tracking-wider mb-1"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {fact.label}
+                </dt>
+                <dd className="text-base sm:text-lg font-medium">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* 3. THE CHALLENGE */}
+        <section
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-6"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {zt.challenge.heading}
+          </span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+            {zt.challenge.items.map((item, idx) => (
+              <div
+                key={idx}
+                className="rounded-[20px] border p-6 sm:p-8"
+                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}
+              >
+                <span
+                  className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  0{idx + 1}
+                </span>
+                <p className="font-display text-2xl sm:text-3xl font-semibold tracking-tight leading-snug">
+                  {item}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. PROCESS */}
+        <section className="py-16 sm:py-24">
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-8"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {zt.process.heading}
+          </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            {zt.process.steps.map((step) => (
+              <div
+                key={step.number}
+                className="border-t pt-5"
+                style={{ borderColor: 'var(--border-strong)' }}
+              >
+                <span
+                  className="font-mono-label text-xs uppercase tracking-wider block mb-2"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {step.number}
+                </span>
+                <h3 className="font-display text-2xl font-bold tracking-tight mb-2">
+                  {step.title}
+                </h3>
+                <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+                  {step.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* 5. SCREENS: Sticky deep-blue panel (#0E2A6B) */}
+      <div ref={screensWrapperRef} className="w-full">
+        <section
+          ref={screensSectionRef}
+          aria-label="ZenTrade app screens"
+          className="py-16 sm:py-24 min-[900px]:min-h-[100svh] flex items-center"
+          style={{ backgroundColor: zt.screens.panelBg, color: '#FFFFFF' }}
+        >
+          <div className="container-rash">
+            <span className="font-mono-label text-xs uppercase tracking-wider block mb-10 text-white/75">
+              Screens
+            </span>
+
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:pb-0 items-start">
+              {zt.screens.items.map((screen, idx) => (
+                <figure
+                  key={screen.src}
+                  data-zt-phone
+                  className="shrink-0 w-[270px] snap-center min-[900px]:w-full flex flex-col items-center text-center"
+                >
+                  <div
+                    data-zt-parallax={idx}
+                    className={`w-full max-w-[300px] ${
+                      screen.cropAboveHoldings ? 'max-h-[214px] overflow-hidden rounded-t-[36px]' : ''
+                    }`}
+                  >
+                    <img
+                      src={screen.src}
+                      alt={screen.alt}
+                      width={screen.width}
+                      height={screen.height}
+                      loading="lazy"
+                      className={`w-full ${
+                        screen.cropAboveHoldings ? 'h-auto object-cover object-top' : 'h-auto'
+                      } block drop-shadow-[0_24px_48px_rgba(0,0,0,0.45)]`}
+                    />
+                  </div>
+                  <figcaption className="mt-5 text-sm sm:text-base text-white/85 max-w-[300px] leading-snug">
+                    {screen.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* 6. DESIGN SYSTEM & 7. NEXT PROJECT */}
+      <div className="container-rash">
+        <section
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-8"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {zt.designSystem.heading}
+          </span>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6">
+              <p
+                className="text-7xl sm:text-8xl lg:text-9xl font-bold tracking-tight leading-none"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                Aa
+              </p>
+              <p className="mt-4 font-mono-label text-xs uppercase tracking-wider" style={{ color: 'var(--fg-muted)' }}>
+                {zt.designSystem.fontName}
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {zt.designSystem.swatches.map((swatch) => (
+                <div
+                  key={swatch.hex}
+                  className="rounded-[20px] p-6 flex flex-col justify-between min-h-[160px] border"
+                  style={{
+                    backgroundColor: swatch.hex,
+                    color: '#FFFFFF',
+                    borderColor: 'rgba(255, 255, 255, 0.14)',
+                  }}
+                >
+                  <span className="font-mono-label text-xs uppercase tracking-wider opacity-85">
+                    {swatch.hex}
+                  </span>
+                  <div>
+                    <p className="font-display text-xl font-bold">{swatch.name}</p>
+                    <p className="text-xs opacity-80 mt-1">{swatch.role}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="pt-12 sm:pt-16">
+          <NextProjectBlock currentSlug={project.slug} />
+        </section>
+      </div>
     </article>
   );
 };
@@ -789,6 +1176,9 @@ export const CaseStudyPage: React.FC = () => {
   const project = studioData.projects.find((p) => p.slug === slug) ?? studioData.projects[0];
   if (project.slug === 'blushbook') {
     return <BlushbookCaseStudy />;
+  }
+  if (project.slug === 'zentrade') {
+    return <ZenTradeCaseStudy project={project} />;
   }
 
   return (
@@ -814,7 +1204,7 @@ export const CaseStudyPage: React.FC = () => {
                 color: project.isConcept ? 'var(--fg)' : 'var(--accent-fg)',
               }}
             >
-              Concept
+              {project.type ?? 'UX case study'}
             </span>
           </div>
           <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight">
@@ -852,12 +1242,7 @@ export const CaseStudyPage: React.FC = () => {
           ))}
         </div>
 
-        <div
-          className="rounded-[24px] border p-8 sm:p-10 flex items-center justify-between"
-          style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-elevated)' }}
-        >
-          <span className="font-display text-2xl sm:text-3xl font-bold">More work coming soon</span>
-        </div>
+        <NextProjectBlock currentSlug={project.slug} />
       </div>
     </article>
   );

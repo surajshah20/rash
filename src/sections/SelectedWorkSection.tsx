@@ -1,199 +1,160 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { usePageTransition } from '../context/TransitionContext';
-import { studioData } from '../data/studioData';
-import { gsap, prefersReducedMotion } from '../lib/animations';
+import { studioData, type ProjectItem } from '../data/studioData';
+import { gsap, prefersReducedMotion, ScrollTrigger } from '../lib/animations';
+import { ProjectShowcaseCard } from '../components/ProjectShowcaseCard';
 
 export const SelectedWorkSection: React.FC = () => {
-  const { navigateWithWipe } = usePageTransition();
-  const reelWrapRef = useRef<HTMLDivElement>(null);
-  const reelTrackRef = useRef<HTMLDivElement>(null);
+  const { navigateWithWipe, navigateWithCrossfade } = usePageTransition();
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  const realProjects = studioData.projects.filter((p) => !p.isConcept);
-  const featured = realProjects[0];
-  const useHorizontalReel = realProjects.length >= 3;
+  const featuredProjects = useMemo(
+    () => studioData.projects.filter((p) => p.featured !== false),
+    []
+  );
+  const totalCount = featuredProjects.length;
 
-  // Horizontal pinned reel activates automatically when 3+ real projects exist
   useEffect(() => {
-    if (!useHorizontalReel || prefersReducedMotion()) return;
-    const wrap = reelWrapRef.current;
-    const track = reelTrackRef.current;
-    if (!wrap || !track) return;
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track || totalCount === 0) return;
+
+    const reduced = prefersReducedMotion();
+    if (reduced) return;
 
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 768px)', () => {
-      const getScrollAmount = () => -(track.scrollWidth - window.innerWidth);
-      const tween = gsap.to(track, {
-        x: getScrollAmount,
+
+    mm.add('(min-width: 900px)', () => {
+      const getScrollAmount = () => Math.max(0, track.scrollWidth - window.innerWidth);
+
+      const trackTween = gsap.to(track, {
+        x: () => -getScrollAmount(),
         ease: 'none',
         scrollTrigger: {
-          trigger: wrap,
+          trigger: section,
           start: 'top top',
-          end: () => `+=${Math.abs(getScrollAmount())}`,
+          end: () => `+=${getScrollAmount()}`,
           pin: true,
-          scrub: 0.75,
+          scrub: true,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
-      return () => tween.kill();
+
+      // Scroll-driven media clip-path reveal for cards after the first (first card uses 9vw start gap)
+      const panels = Array.from(track.querySelectorAll<HTMLElement>('[data-work-panel]'));
+      panels.forEach((panel, idx) => {
+        if (idx === 0) return;
+        const mediaWrap = panel.querySelector<HTMLElement>('[data-work-media]');
+        if (!mediaWrap) return;
+
+        gsap.fromTo(
+          mediaWrap,
+          { clipPath: 'inset(18% 3% 0% 3%)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: trackTween,
+              start: 'left 90%',
+              end: 'left 30%',
+              scrub: true,
+            },
+          }
+        );
+      });
+
+      return () => {
+        trackTween.kill();
+      };
     });
 
+    ScrollTrigger.refresh();
     return () => mm.revert();
-  }, [useHorizontalReel]);
+  }, [totalCount]);
 
-  if (!featured) return null;
+  if (totalCount === 0) return null;
 
-  // Horizontal reel path for 3+ real projects
-  if (useHorizontalReel) {
-    return (
-      <section id="work" ref={reelWrapRef} className="relative z-10 overflow-hidden">
-        <div ref={reelTrackRef} className="flex flex-col md:flex-row md:w-max">
-          {realProjects.map((project) => (
-            <article
-              key={project.slug}
-              data-cursor="view"
-              onClick={() => navigateWithWipe(`/work/${project.slug}`)}
-              className="w-full md:w-screen min-h-[85vh] flex items-center cursor-pointer py-16"
-              style={{ backgroundColor: '#FB5093', color: '#322D2A' }}
-            >
-              <div className="container-rash">
-                <h2 className="type-display font-bold uppercase text-white">{project.title}</h2>
-                <p className="mt-4 type-body max-w-xl text-[#322D2A]">{project.summary}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    );
-  }
+  const openProject = (project: ProjectItem) => {
+    navigateWithCrossfade(`/work/${project.slug}`);
+  };
 
-  // Single real project: full-bleed 100svh Blushbook colour-takeover panel
   return (
-    <section
-      id="work"
-      className="relative z-10 w-full min-h-[100svh] py-10 sm:py-14 flex flex-col justify-between"
-      style={{ backgroundColor: '#FB5093', color: '#0B0B0A' }}
-    >
-      <div className="container-rash flex-1 flex flex-col justify-between gap-8">
-        {/* Top bar */}
+    <div id="work" className="relative z-10 w-full pt-[12vh]">
+      <section
+        ref={sectionRef}
+        aria-label="Selected work"
+        className="relative w-full motion-safe:min-[900px]:h-[100svh] motion-safe:min-[900px]:overflow-hidden flex flex-col"
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
+      >
+        {/* Track: 9vw starting gap on left, 82vw cards (9vw next card peek), 40vw end-cap */}
         <div
-          className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b"
-          style={{ borderColor: 'rgba(11, 11, 10, 0.18)' }}
+          ref={trackRef}
+          className="flex-1 min-h-0 flex flex-col gap-6 px-[var(--gutter)] py-6 motion-safe:min-[900px]:flex-row motion-safe:min-[900px]:items-stretch motion-safe:min-[900px]:w-max motion-safe:min-[900px]:gap-0 motion-safe:min-[900px]:pl-[9vw] motion-safe:min-[900px]:pr-0 motion-safe:min-[900px]:py-0"
         >
-          <span className="type-caption font-semibold uppercase tracking-wider text-[#0B0B0A]">
-            Selected work
-          </span>
+          {featuredProjects.map((project, idx) => (
+            <ProjectShowcaseCard
+              key={project.slug}
+              project={project}
+              index={idx}
+              totalCount={totalCount}
+              onOpen={openProject}
+              mediaDataAttr="data-work-media"
+              titleDataAttr="data-work-title"
+              panelDataAttr="data-work-panel"
+              fullBleed
+              showIndexBadge
+              className="motion-safe:min-[900px]:w-[82vw] motion-safe:min-[900px]:h-full motion-safe:min-[900px]:shrink-0"
+            />
+          ))}
+
+          {/* End-cap (~40vw on desktop, full height, page ink/paper bg, 72px round arrow) */}
           <button
             type="button"
             onClick={() => navigateWithWipe('/work')}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-            style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
+            data-cursor="pointer"
+            data-work-endcap
+            aria-label="View all projects"
+            className="group w-full rounded-[24px] p-8 flex items-center justify-between gap-6 border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:min-[900px]:w-[40vw] motion-safe:min-[900px]:h-full motion-safe:min-[900px]:shrink-0 motion-safe:min-[900px]:rounded-none motion-safe:min-[900px]:flex-col motion-safe:min-[900px]:justify-between motion-safe:min-[900px]:items-start motion-safe:min-[900px]:p-12 motion-safe:min-[900px]:border-y-0 motion-safe:min-[900px]:border-r-0"
+            style={{
+              backgroundColor: 'var(--bg)',
+              borderColor: 'var(--border)',
+              color: 'var(--fg)',
+              outlineColor: 'var(--focus-ring)',
+            }}
           >
-            {realProjects.length >= 3 ? `All Projects (${realProjects.length})` : 'All Projects'}
-            <ArrowUpRight size={15} />
+            <span
+              className="hidden min-[900px]:block font-mono-label text-xs uppercase tracking-wider"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Archive
+            </span>
+
+            <div className="w-full flex items-center justify-between gap-6">
+              <span className="font-display font-bold tracking-tight leading-[0.95] text-[32px] sm:text-[clamp(40px,5vw,80px)]">
+                All projects
+              </span>
+              <span
+                aria-hidden="true"
+                className="relative h-14 w-14 min-[900px]:h-[72px] min-[900px]:w-[72px] rounded-full flex items-center justify-center shrink-0 overflow-hidden"
+                style={{ backgroundColor: 'var(--fg)', color: 'var(--bg)' }}
+              >
+                <ArrowUpRight
+                  size={26}
+                  className="motion-safe:transition-all motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-6 motion-safe:group-hover:-translate-y-6 motion-safe:group-hover:opacity-0"
+                />
+                <ArrowUpRight
+                  size={26}
+                  className="motion-reduce:hidden absolute -translate-x-6 translate-y-6 opacity-0 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+                />
+              </span>
+            </div>
           </button>
         </div>
-
-        {/* Full-bleed takeover grid */}
-        <article
-          data-cursor="view"
-          onClick={() => navigateWithWipe(`/work/${featured.slug}`)}
-          className="group my-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center cursor-pointer"
-        >
-          {/* Left: Blushbook Typography, Outcome & Meta */}
-          <div className="lg:col-span-6 flex flex-col items-start gap-5 sm:gap-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="rounded-full px-3.5 py-1 text-[13px] font-semibold"
-                style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
-              >
-                {featured.year} · Own product
-              </span>
-              {featured.categories.map((cat) => (
-                <span
-                  key={cat}
-                  className="rounded-full px-3.5 py-1 text-[13px] font-medium"
-                  style={{ backgroundColor: 'rgba(249, 242, 234, 0.88)', color: '#0B0B0A' }}
-                >
-                  {cat}
-                </span>
-              ))}
-            </div>
-
-            <h2
-              className="font-display font-bold uppercase tracking-[-0.035em] leading-[0.86]"
-              style={{
-                fontSize: 'clamp(3.15rem, 6.2vw, 6.75rem)',
-                color: '#FFFFFF',
-              }}
-            >
-              {featured.title}
-            </h2>
-
-            <p className="type-body max-w-xl font-medium" style={{ color: '#0B0B0A' }}>
-              {featured.summary}
-            </p>
-
-            {/* Cream outcome + actions bar (17.7:1 contrast) */}
-            <div
-              className="w-full max-w-xl rounded-[16px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              style={{ backgroundColor: '#F9F2EA', color: '#0B0B0A' }}
-            >
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider block opacity-75">
-                  Outcome
-                </span>
-                <p className="font-display text-xl sm:text-2xl font-bold mt-0.5">
-                  {featured.outcome}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                {featured.liveUrl && (
-                  <a
-                    href={featured.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:opacity-70"
-                    style={{ color: '#0B0B0A' }}
-                  >
-                    Live site
-                    <ExternalLink size={14} />
-                  </a>
-                )}
-                <span
-                  aria-hidden="true"
-                  className="h-12 w-12 rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
-                  style={{ backgroundColor: '#0B0B0A', color: '#F9F2EA' }}
-                >
-                  <ArrowUpRight size={20} />
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Large Blushbook Product Photography */}
-          <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-end">
-            <div className="col-span-8 rounded-[16px] overflow-hidden shadow-2xl h-[44vh] sm:h-[58vh] lg:h-[68vh] bg-[#F9F2EA]">
-              <img
-                src="/work/blushbook/book-dashain-kathmandu.jpg"
-                alt="Printed Blushbook Dashain 2025 photo book held over Kathmandu"
-                loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-            </div>
-            <div className="col-span-4 rounded-[16px] overflow-hidden shadow-xl aspect-[3/4] bg-[#F9F2EA]">
-              <img
-                src="/work/blushbook/postcard-front.jpg"
-                alt="Blushbook thank-you postcard"
-                loading="lazy"
-                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };

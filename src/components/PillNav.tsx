@@ -14,6 +14,26 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   const [isHidden, setIsHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const lastScrollY = useRef(0);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const syncNavHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) {
+        document.documentElement.style.setProperty('--nav-h', `${h}px`);
+      }
+    };
+    syncNavHeight();
+    const ro = new ResizeObserver(syncNavHeight);
+    ro.observe(el);
+    window.addEventListener('resize', syncNavHeight);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', syncNavHeight);
+    };
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -48,7 +68,8 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md"
+      ref={headerRef}
+      className="fixed top-0 left-0 right-0 z-50 border-b"
       style={{
         backgroundColor: 'var(--nav-bg)',
         borderColor: 'var(--border)',
