@@ -184,6 +184,9 @@ export interface ProjectItem {
   homeCover?: string;
   homeCoverWidth?: number;
   homeCoverHeight?: number;
+  workCover?: string;
+  workCoverWidth?: number;
+  workCoverHeight?: number;
   barColor?: string;
   barText?: string;
   images?: string[];
@@ -273,8 +276,11 @@ export const studioData = {
       coverPosition: '50% 50%',
       coverWidth: 2880,
       coverHeight: 1370,
-      barColor: '#4A1220',
-      barText: '#FFFFFF',
+      workCover: '/work/blushbook/blushbook-cover.jpeg',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      barColor: '#EFE7DA',
+      barText: '#161514',
       deliverables: ['Storefront', 'Interactive Book Builder', 'Order Admin Dashboard', 'Printed Books'],
       blocks: [
         {
@@ -312,17 +318,16 @@ export const studioData = {
       credit: 'Designed by Sagar',
       timeline: '',
       designBy: 'Sagar Shah',
-      cover: '/work/zentrade/cover.webp',
-      coverSrcSet:
-        '/work/zentrade/cover-1280.webp 1280w, /work/zentrade/cover-1920.webp 1920w, /work/zentrade/cover-2576.webp 2576w',
-      coverFallback: '/work/zentrade/cover.png',
-      coverAlt: 'ZenTrade trading app home and portfolio screens shown on two phones',
+      cover: '/work/zentrade/zentradingcover.jpeg',
+      coverFallback: '/work/zentrade/zentradingcover.jpeg',
+      coverAlt:
+        'ZenTrade trading app five-screen showcase featuring portfolio, charts, home, help, and support',
       coverPosition: 'center center',
-      coverWidth: 2576,
-      coverHeight: 1449,
-      homeCover: '/work/zentrade/cover-wide.jpg',
-      homeCoverWidth: 1024,
-      homeCoverHeight: 487,
+      coverWidth: 2560,
+      coverHeight: 1600,
+      homeCover: '/work/zentrade/zentradingcover.jpeg',
+      homeCoverWidth: 2560,
+      homeCoverHeight: 1600,
       barColor: '#0A1B4D',
       barText: '#FFFFFF',
       images: [],

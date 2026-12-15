@@ -43,30 +43,6 @@ export const SelectedWorkSection: React.FC = () => {
         },
       });
 
-      // Scroll-driven media clip-path reveal for cards after the first (first card uses 9vw start gap)
-      const panels = Array.from(track.querySelectorAll<HTMLElement>('[data-work-panel]'));
-      panels.forEach((panel, idx) => {
-        if (idx === 0) return;
-        const mediaWrap = panel.querySelector<HTMLElement>('[data-work-media]');
-        if (!mediaWrap) return;
-
-        gsap.fromTo(
-          mediaWrap,
-          { clipPath: 'inset(18% 3% 0% 3%)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: panel,
-              containerAnimation: trackTween,
-              start: 'left 90%',
-              end: 'left 30%',
-              scrub: true,
-            },
-          }
-        );
-      });
-
       return () => {
         trackTween.kill();
       };

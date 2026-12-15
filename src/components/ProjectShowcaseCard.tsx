@@ -10,8 +10,8 @@ export interface ShowcaseTheme {
 
 const SHOWCASE_THEMES: Record<string, ShowcaseTheme> = {
   blushbook: {
-    bg: '#4A1220',
-    fg: '#FFFFFF',
+    bg: '#EFE7DA',
+    fg: '#161514',
   },
   zentrade: {
     bg: '#0A1B4D',
@@ -71,6 +71,8 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
   style,
 }) => {
   const theme = getShowcaseTheme(project);
+  const isLightBar = theme.fg.toUpperCase() !== '#FFFFFF';
+  const defaultBorder = isLightBar ? 'rgba(22, 21, 20, 0.42)' : 'rgba(255, 255, 255, 0.6)';
   const isZenTrade = project.slug === 'zentrade';
   const categoryLabel = getCategoryCentre(project);
   const typeLabel = getTypeRight(project);
@@ -133,8 +135,8 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
     const playArrowEnter = () => {
       if (circle) {
         gsap.to(circle, {
-          backgroundColor: '#FFFFFF',
-          borderColor: '#FFFFFF',
+          backgroundColor: theme.fg,
+          borderColor: theme.fg,
           color: theme.bg,
           duration: 0.25,
           ease: 'power2.out',
@@ -170,8 +172,8 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
       if (circle) {
         gsap.to(circle, {
           backgroundColor: 'transparent',
-          borderColor: 'rgba(255, 255, 255, 0.6)',
-          color: '#FFFFFF',
+          borderColor: defaultBorder,
+          color: theme.fg,
           duration: 0.25,
           ease: 'power2.out',
           overwrite: true,
@@ -252,7 +254,7 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
       card.removeEventListener('focusout', onFocusOut);
       gsap.killTweensOf([...tracks, circle, arrow1, arrow2].filter(Boolean));
     };
-  }, [theme.bg]);
+  }, [theme.bg, theme.fg, defaultBorder]);
 
   const panelAttr = { [panelDataAttr]: '' };
   const mediaAttr = { [mediaDataAttr]: '' };
@@ -291,7 +293,7 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
         {showIndexBadge && (
           <span
             aria-hidden="true"
-            className="hidden min-[900px]:inline-block absolute top-[calc(var(--nav-h,73px)+16px)] right-5 z-10 text-[14px] font-medium tracking-wider text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] pointer-events-none select-none"
+            className="hidden min-[900px]:inline-block absolute top-4 right-5 z-10 text-[12px] leading-none font-medium tracking-wider text-white bg-black/55 backdrop-blur-sm px-2.5 py-1.5 rounded-full pointer-events-none select-none"
             style={{ fontFamily: "'Instrument Sans', sans-serif" }}
           >
             {indexLabel}
@@ -340,7 +342,7 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
 
       {/* Editorial Caption Bar */}
       <div
-        className="w-full motion-safe:min-[900px]:min-h-[clamp(180px,23svh,240px)] motion-safe:min-[900px]:shrink-0 px-5 py-5 sm:px-8 min-[900px]:pt-6 min-[900px]:px-[40px] min-[900px]:pb-[32px] flex flex-col justify-between gap-4 overflow-hidden"
+        className="w-full motion-safe:min-[900px]:min-h-[clamp(124px,15svh,158px)] motion-safe:min-[900px]:shrink-0 px-5 py-4 sm:px-8 min-[900px]:pt-4 min-[900px]:px-[40px] min-[900px]:pb-5 flex flex-col justify-between gap-2.5 overflow-hidden"
         style={{
           backgroundColor: theme.bg,
           color: theme.fg,
@@ -351,33 +353,33 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
         <div className="grid grid-cols-3 items-center w-full gap-2 sm:gap-4">
           <div className="justify-self-start">
             <span
-              className="inline-block font-medium text-[13px] sm:text-[18px] leading-none"
+              className="inline-block font-medium text-[13px] sm:text-[16px] leading-none"
               style={{
-                border: '1px solid rgba(255, 255, 255, 0.5)',
-                padding: '6px 12px',
+                border: `1px solid ${defaultBorder}`,
+                padding: '5px 10px',
               }}
             >
               {project.year}
             </span>
           </div>
 
-          <span className="text-center font-medium text-[12px] sm:text-[18px] uppercase tracking-[0.02em] leading-none truncate">
+          <span className="text-center font-medium text-[12px] sm:text-[16px] uppercase tracking-[0.02em] leading-none truncate">
             {categoryLabel}
           </span>
 
-          <span className="text-right font-medium text-[12px] sm:text-[18px] uppercase tracking-[0.02em] leading-none truncate">
+          <span className="text-right font-medium text-[12px] sm:text-[16px] uppercase tracking-[0.02em] leading-none truncate">
             {typeLabel}
           </span>
         </div>
 
-        {/* Bottom Row: Letter-roll Title + Clipped 72px Arrow */}
+        {/* Bottom Row: Letter-roll Title + Clipped Arrow */}
         <div className="flex items-end justify-between gap-6">
           <div className="min-w-0">
             <h2
               ref={titleRef}
               {...titleAttr}
               aria-label={project.title}
-              className="inline-block w-fit font-normal uppercase leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[clamp(36px,9.5vw,56px)] sm:text-[clamp(56px,7.2vw,120px)]"
+              className="inline-block w-fit font-normal uppercase leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[clamp(34px,8.5vw,52px)] sm:text-[clamp(40px,5.2vw,84px)]"
               style={{
                 color: theme.fg,
                 fontFamily: "'Instrument Sans', sans-serif",
@@ -412,17 +414,17 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
             <span
               ref={arrowCircleRef}
               aria-hidden="true"
-              className="relative h-14 w-14 min-[900px]:h-[72px] min-[900px]:w-[72px] rounded-full flex items-center justify-center shrink-0 border overflow-hidden"
+              className="relative h-12 w-12 min-[900px]:h-14 min-[900px]:w-14 rounded-full flex items-center justify-center shrink-0 border overflow-hidden"
               style={{
                 backgroundColor: 'transparent',
-                borderColor: 'rgba(255, 255, 255, 0.6)',
-                color: '#FFFFFF',
+                borderColor: defaultBorder,
+                color: theme.fg,
               }}
             >
-              <ArrowUpRight ref={arrowPrimaryRef} size={28} strokeWidth={1.75} />
+              <ArrowUpRight ref={arrowPrimaryRef} size={24} strokeWidth={1.75} />
               <ArrowUpRight
                 ref={arrowCloneRef}
-                size={28}
+                size={24}
                 strokeWidth={1.75}
                 className="absolute opacity-0"
                 style={{ transform: 'translate(-14px, 14px)' }}

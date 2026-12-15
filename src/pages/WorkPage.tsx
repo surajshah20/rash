@@ -363,9 +363,8 @@ export const WorkPage: React.FC = () => {
 
       {/* 3. Asymmetric 12-Column Editorial Grid */}
       <div ref={gridRef} className="container-rash pb-16 sm:pb-24 flex flex-col gap-12 sm:gap-16">
-        {rows.map((row, rowIndex) => {
+        {rows.map((row) => {
           const isSingle = row.length === 1;
-          const reversePair = rowIndex % 2 === 1;
 
           return (
             <div
@@ -373,21 +372,15 @@ export const WorkPage: React.FC = () => {
               data-archive-row
               className="grid grid-cols-1 min-[900px]:grid-cols-12 gap-6 min-[900px]:gap-6 items-start"
             >
-              {row.map((project, cellIndex) => {
-                const isPortraitSlot = !isSingle && (reversePair ? cellIndex === 1 : cellIndex === 0);
-
+              {row.map((project) => {
                 const colClass = isSingle
                   ? 'min-[900px]:col-span-7'
-                  : isPortraitSlot
-                  ? 'min-[900px]:col-span-5'
-                  : 'min-[900px]:col-span-7';
+                  : 'min-[900px]:col-span-6';
 
                 const aspectClass =
-                  'aspect-[4/3] min-[900px]:aspect-auto min-[900px]:h-[clamp(340px,36vw,560px)]';
+                  'aspect-[4/3] min-[900px]:aspect-[21/10]';
 
-                const sizesAttr = isPortraitSlot
-                  ? '(min-width: 900px) 38vw, 94vw'
-                  : '(min-width: 900px) 55vw, 94vw';
+                const sizesAttr = '(min-width: 900px) 46vw, 94vw';
 
                 const monoMeta = getMonoMetaLine(project);
 
@@ -413,7 +406,7 @@ export const WorkPage: React.FC = () => {
                       >
                         <div data-archive-img className="w-full h-full">
                           <picture className="block w-full h-full">
-                            {project.coverSrcSet && (
+                            {!project.workCover && project.coverSrcSet && (
                               <source
                                 srcSet={project.coverSrcSet}
                                 sizes={sizesAttr}
@@ -421,10 +414,10 @@ export const WorkPage: React.FC = () => {
                               />
                             )}
                             <img
-                              src={project.coverFallback ?? project.cover}
+                              src={project.workCover ?? project.coverFallback ?? project.cover}
                               alt={project.coverAlt ?? project.title}
-                              width={project.coverWidth}
-                              height={project.coverHeight}
+                              width={project.workCoverWidth ?? project.coverWidth}
+                              height={project.workCoverHeight ?? project.coverHeight}
                               loading="lazy"
                               style={{
                                 objectPosition: project.coverPosition ?? 'center center',
