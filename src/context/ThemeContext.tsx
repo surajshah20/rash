@@ -28,7 +28,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     window.localStorage.setItem(STORAGE_KEY, theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dev' ? '#0B0B0A' : '#F4F3EE');
+      metaTheme.setAttribute('content', theme === 'dev' ? '#0B0B0A' : '#F8F8F7');
     }
   }, [theme]);
 

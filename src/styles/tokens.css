@@ -1,6 +1,6 @@
 :root {
   /* Core Palette: Warm Paper + Ink + Deep Green Accent */
-  --color-paper: #F4F3EE;
+  --color-paper: #F8F8F7;
   --color-ink: #0B0B0A;
   --color-deep-green: #0E3B2A;
   --color-deep-green-soft: #175B41;
@@ -30,7 +30,7 @@
 
   /* Theme Defaults: Light (Paper + Ink) */
   --bg: var(--color-paper);
-  --bg-elevated: #EAE8E0;
+  --bg-elevated: #F0F0EE;
   --bg-card: #FFFFFF;
   --bg-invert: var(--color-ink);
   --fg: var(--color-ink);
@@ -39,7 +39,7 @@
   --fg-on-invert: var(--color-paper);
   --border: rgba(11, 11, 10, 0.14);
   --border-strong: rgba(11, 11, 10, 0.28);
-  --nav-bg: rgba(244, 243, 238, 0.92);
+  --nav-bg: rgba(248, 248, 247, 0.92);
   --accent: var(--color-deep-green);
   --accent-fg: var(--color-paper);
   --focus-ring: var(--color-deep-green);

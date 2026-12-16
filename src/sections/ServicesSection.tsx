@@ -4,9 +4,9 @@ import { gsap, prefersReducedMotion, ScrollTrigger } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 
 const SERVICE_COLORS: Record<string, string> = {
-  'logo-brand-identity': '#FB5093',
+  'logo-brand-identity': '#0E3B2A',
   'packaging-design': '#2A211C',
-  'ui-ux-design': '#0E3B2A',
+  'ui-ux-design': '#12263A',
   'websites-web-apps': '#162430',
   '3d-interactive': '#241B2F',
 };

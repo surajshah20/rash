@@ -15,7 +15,7 @@ export const HalftoneStaticFallback: React.FC<HalftoneStaticFallbackProps> = ({
   portraitSrc,
 }) => {
   const { isDevMode } = useTheme();
-  const bg = isDevMode ? '#0B0B0A' : '#F4F3EE';
+  const bg = isDevMode ? '#0B0B0A' : '#F8F8F7';
   const dot = isDevMode ? '#F4F3EE' : '#0B0B0A';
   const patternId = React.useId();
 
