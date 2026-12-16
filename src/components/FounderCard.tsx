@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { usePageTransition } from '../context/TransitionContext';
 import type { FounderItem } from '../data/studioData';
 import { HalftonePortrait } from './HalftonePortrait';
@@ -17,7 +16,7 @@ export const FounderCard: React.FC<FounderCardProps> = ({ founder, index = 0 }) 
     <div className="flex flex-col">
       <HalftonePortrait
         src={founder.portraitSrc}
-        alt={founder.name}
+        alt={`Portrait of ${founder.name}`}
         roleLabel={founder.fallbackWord}
         fallbackWord={founder.fallbackWord}
         softBottomScrim={founder.softBottomScrim}
@@ -38,36 +37,37 @@ export const FounderCard: React.FC<FounderCardProps> = ({ founder, index = 0 }) 
         {founder.bio}
       </p>
 
-      {activeLinks.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-5">
-          {activeLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="pointer"
-              className="inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4 hover:opacity-75 transition-opacity"
-              style={{ color: 'var(--fg)' }}
-            >
-              {link.label}
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          ))}
-        </div>
-      )}
-
       {founder.blushbookNote && (
         <p className="mt-3 text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
           <button
             type="button"
             onClick={() => navigateWithWipe(founder.blushbookNote!.to)}
             data-cursor="pointer"
-            className="text-left underline underline-offset-4 hover:opacity-75 transition-opacity"
+            className="text-left underline underline-offset-4 hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             style={{ color: 'var(--fg)' }}
           >
             {founder.blushbookNote.text}
           </button>
+        </p>
+      )}
+
+      {activeLinks.length > 0 && (
+        <p className="mt-3 font-mono-label text-xs uppercase tracking-wider" style={{ color: 'var(--fg-muted)' }}>
+          {activeLinks.map((link, i) => (
+            <React.Fragment key={link.label}>
+              {i > 0 && <span aria-hidden="true"> &middot; </span>}
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener"
+                data-cursor="pointer"
+                className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                style={{ color: 'var(--fg)' }}
+              >
+                {link.label}
+              </a>
+            </React.Fragment>
+          ))}
         </p>
       )}
     </div>

@@ -16,17 +16,17 @@ export const ServicesPage: React.FC = () => {
             className="type-display font-bold max-w-5xl"
             triggerOnScroll={false}
           />
-          <p className="mt-6 type-body max-w-2xl" style={{ color: 'var(--fg-muted)' }}>
+          <p className="mt-6 text-lg sm:text-xl leading-relaxed max-w-[65ch]" style={{ color: 'var(--fg)' }}>
             We are a two-person studio from Nepal. One designs, one builds, and everything ships under one roof.
           </p>
         </div>
       </section>
 
       {/* Services List on Ink */}
-      <ServicesSection />
+      <ServicesSection variant="page" />
 
       {/* Process on Deep Green */}
-      <ProcessSection />
+      <ProcessSection variant="page" />
 
       {/* Oversized CTA on Ink */}
       <CtaSection />

@@ -3,7 +3,11 @@ import { studioData } from '../data/studioData';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
 
-export const ProcessSection: React.FC = () => {
+interface ProcessSectionProps {
+  variant?: 'home' | 'page';
+}
+
+export const ProcessSection: React.FC<ProcessSectionProps> = ({ variant = 'home' }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -58,43 +62,81 @@ export const ProcessSection: React.FC = () => {
             return (
               <div
                 key={step.number}
-                className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-9 sm:py-12 border-b items-baseline transition-colors duration-300"
+                className={`grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-9 sm:py-12 border-b items-start lg:items-baseline transition-colors duration-300 ${
+                  variant === 'page' ? 'px-4 sm:px-6' : ''
+                }`}
                 style={{
                   borderColor: isCurrent
                     ? 'rgba(244, 243, 238, 0.65)'
                     : 'rgba(244, 243, 238, 0.2)',
                 }}
               >
-                <div className="md:col-span-2">
-                  <span
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300"
-                    style={{
-                      backgroundColor: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.14)',
-                      color: isCurrent ? '#0B0B0A' : '#F4F3EE',
-                    }}
-                  >
-                    {step.number}
-                  </span>
-                </div>
+                {variant === 'page' ? (
+                  <>
+                    <div className="lg:col-span-7 flex items-center gap-4 sm:gap-6">
+                      <span
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold shrink-0 transition-colors duration-300"
+                        style={{
+                          backgroundColor: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.14)',
+                          color: isCurrent ? '#0B0B0A' : '#F4F3EE',
+                        }}
+                      >
+                        {step.number}
+                      </span>
+                      <h3
+                        className="font-display font-bold tracking-[-0.03em] leading-[0.94] transition-colors duration-300"
+                        style={{
+                          fontSize: 'clamp(2.25rem, 5.5vw, 5rem)',
+                          color: isCurrent ? '#FFFFFF' : 'rgba(244, 243, 238, 0.76)',
+                        }}
+                      >
+                        {step.title}
+                      </h3>
+                    </div>
 
-                <h3
-                  className="md:col-span-5 font-display font-bold tracking-[-0.03em] leading-[0.94] transition-colors duration-300"
-                  style={{
-                    fontSize: 'clamp(2.25rem, 5.5vw, 5rem)',
-                    color: isCurrent ? '#FFFFFF' : 'rgba(244, 243, 238, 0.76)',
-                  }}
-                >
-                  {step.title}
-                </h3>
+                    <p
+                      className="lg:col-span-5 text-base sm:text-lg leading-relaxed transition-colors duration-300"
+                      style={{
+                        color: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.76)',
+                      }}
+                    >
+                      {step.description}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="lg:col-span-2">
+                      <span
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition-colors duration-300"
+                        style={{
+                          backgroundColor: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.14)',
+                          color: isCurrent ? '#0B0B0A' : '#F4F3EE',
+                        }}
+                      >
+                        {step.number}
+                      </span>
+                    </div>
 
-                <p
-                  className="md:col-span-5 text-base sm:text-lg leading-relaxed transition-colors duration-300"
-                  style={{
-                    color: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.76)',
-                  }}
-                >
-                  {step.description}
-                </p>
+                    <h3
+                      className="lg:col-span-5 font-display font-bold tracking-[-0.03em] leading-[0.94] transition-colors duration-300"
+                      style={{
+                        fontSize: 'clamp(2.25rem, 5.5vw, 5rem)',
+                        color: isCurrent ? '#FFFFFF' : 'rgba(244, 243, 238, 0.76)',
+                      }}
+                    >
+                      {step.title}
+                    </h3>
+
+                    <p
+                      className="lg:col-span-5 text-base sm:text-lg leading-relaxed transition-colors duration-300"
+                      style={{
+                        color: isCurrent ? '#F4F3EE' : 'rgba(244, 243, 238, 0.76)',
+                      }}
+                    >
+                      {step.description}
+                    </p>
+                  </>
+                )}
               </div>
             );
           })}

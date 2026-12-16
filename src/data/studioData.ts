@@ -200,6 +200,11 @@ export interface ProjectItem {
   }[];
 }
 
+export interface ServiceProofItem {
+  label: string;
+  href: string;
+}
+
 export interface ServiceItem {
   id: string;
   discipline: 'Design' | 'Build';
@@ -207,6 +212,7 @@ export interface ServiceItem {
   description: string;
   showOnSite: boolean;
   proofProjects: string[];
+  proof?: ServiceProofItem[];
   icon: 'sparkles' | 'package' | 'layout' | 'code' | 'box';
 }
 
@@ -265,7 +271,7 @@ export const studioData = {
       liveUrl: 'https://www.getblushbook.com/',
       outcome: `${BLUSHBOOK_REVENUE_FORMATTED} in sales.`,
       client: 'Own product',
-      role: 'Founder & sole developer',
+      role: 'Founder & developer',
       timeline: '~6 months',
       designBy: '',
       devBy: 'Suraj Shah',
@@ -290,13 +296,13 @@ export const studioData = {
       blocks: [
         {
           label: '01 / Context',
-          heading: 'Blushbook is my own business. I designed and built everything it runs on, alone, in about 6 months.',
+          heading: 'Blushbook is our own business. We designed and built everything it runs on in about 6 months.',
           body: 'Customers design their own photo books directly in the website’s builder—no design skills needed—and receive printed keepsake books delivered across Nepal.',
         },
         {
           label: '02 / Execution',
           heading: 'Storefront, browser book builder, and order management built end to end.',
-          body: 'I built the entire web stack as the sole developer: storefront discovery, the custom photo book builder, order processing, and the admin dashboard I use to manage orders.',
+          body: 'We built the entire web stack from scratch: storefront discovery, the custom photo book builder, order processing, and the admin dashboard we use to manage orders.',
         },
         {
           label: '03 / Outcome',
@@ -362,7 +368,8 @@ export const studioData = {
       title: 'Logo & Brand Identity',
       description: 'Marks, colour, type, and visual systems built to hold up in print and on screen.',
       showOnSite: true,
-      proofProjects: [],
+      proofProjects: ['blushbook'],
+      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
       icon: 'sparkles',
     },
     {
@@ -371,7 +378,8 @@ export const studioData = {
       title: 'Packaging Design',
       description: 'Tactile packaging, print collateral, and physical unboxing details designed for real shelves.',
       showOnSite: true,
-      proofProjects: [],
+      proofProjects: ['blushbook'],
+      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
       icon: 'package',
     },
     {
@@ -380,7 +388,11 @@ export const studioData = {
       title: 'UI/UX Design',
       description: 'Interfaces, flows, and component systems designed for clarity and real-world use.',
       showOnSite: true,
-      proofProjects: ['blushbook'],
+      proofProjects: ['zentrade', 'blushbook'],
+      proof: [
+        { label: 'ZenTrade', href: '/work/zentrade' },
+        { label: 'Blushbook', href: '/work/blushbook' },
+      ],
       icon: 'layout',
     },
     {
@@ -390,6 +402,7 @@ export const studioData = {
       description: 'Marketing sites, custom storefronts, and full-stack web apps engineered from scratch.',
       showOnSite: true,
       proofProjects: ['blushbook'],
+      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
       icon: 'code',
     },
     {
@@ -398,7 +411,8 @@ export const studioData = {
       title: '3D & Interactive',
       description: 'Custom motion, WebGL, and interactive details that make a product feel alive.',
       showOnSite: true,
-      proofProjects: ['rash-studio'],
+      proofProjects: [],
+      proof: [],
       icon: 'box',
     },
   ] as ServiceItem[],
@@ -482,9 +496,13 @@ export const studioData = {
       bio: 'Designs the product, the brand and the interface.',
       // TODO: Set VITE_SAGAR_BEHANCE_URL and VITE_SAGAR_LINKEDIN_URL (or fill URLs here)
       links: [
-        { label: 'Behance', url: import.meta.env.VITE_SAGAR_BEHANCE_URL || '' },
         { label: 'LinkedIn', url: import.meta.env.VITE_SAGAR_LINKEDIN_URL || '' },
+        { label: 'Behance', url: import.meta.env.VITE_SAGAR_BEHANCE_URL || '' },
       ],
+      blushbookNote: {
+        text: 'Designed ZenTrade, a trading app case study.',
+        to: '/work/zentrade',
+      },
       portraitSrc: '/team/sagar.jpg',
       fallbackWord: 'Design',
       softBottomScrim: true,
@@ -495,11 +513,11 @@ export const studioData = {
       bio: 'Builds it, from the front end to launch.',
       // TODO: Set VITE_SURAJ_GITHUB_URL and VITE_SURAJ_LINKEDIN_URL (or fill URLs here)
       links: [
-        { label: 'GitHub', url: import.meta.env.VITE_SURAJ_GITHUB_URL || '' },
         { label: 'LinkedIn', url: import.meta.env.VITE_SURAJ_LINKEDIN_URL || '' },
+        { label: 'GitHub', url: import.meta.env.VITE_SURAJ_GITHUB_URL || '' },
       ],
       blushbookNote: {
-        text: 'Also runs Blushbook, a photo-book business he built end to end.',
+        text: 'Also runs Blushbook, a photo-book business we built end to end.',
         to: '/work/blushbook',
       },
       portraitSrc: '/team/suraj.jpg',
@@ -784,7 +802,7 @@ export const studioData = {
     hero: {
       title: 'ZENTRADE',
       meta: '2026 · UX CASE STUDY · UI/UX DESIGN',
-      credit: 'Designed by Sagar Sah',
+      credit: 'Designed by Sagar Shah',
       behanceUrl: 'https://www.behance.net/gallery/217897807/ZenTrade-Trading-App-Ui-Design',
       cover: '/work/zentrade/hero/zentrade-cover-2880x1370.png',
       coverAlt: 'ZenTrade trading app hero showcase displaying the dark home screen on a smartphone',
@@ -1080,7 +1098,7 @@ export const studioData = {
   about: {
     headline: 'Two people. One studio.',
     intro:
-      'RASH is a two-person studio: one designs, one builds, and we take your idea from first sketch to a live product.',
+      'RASH is a two-person studio from Nepal: one designs, one builds, and we take your idea from first sketch to a live product, for clients anywhere.',
     values: [
       {
         number: '01',

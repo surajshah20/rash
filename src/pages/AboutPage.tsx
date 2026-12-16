@@ -72,7 +72,7 @@ export const AboutPage: React.FC = () => {
         {/* Values */}
         <section className="py-16 sm:py-24">
           <h2 className="font-mono-label text-xs uppercase mb-8" style={{ color: 'var(--fg-muted)' }}>
-            How we work
+            What we believe
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {studioData.about.values.map((val) => (
@@ -225,7 +225,7 @@ export const AboutPage: React.FC = () => {
                     className="h-24 sm:h-28 w-full rounded-[16px] border"
                     style={{
                       backgroundColor: swatch.hex,
-                      borderColor: isDevMode ? 'rgba(244, 243, 238, 0.2)' : 'rgba(11, 11, 10, 0.18)',
+                      borderColor: 'var(--border-strong)',
                     }}
                   />
                   <div className="mt-3 flex items-baseline justify-between gap-2">
