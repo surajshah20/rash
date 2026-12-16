@@ -16,35 +16,23 @@ export const ManifestoSection: React.FC = () => {
     if (!wordNodes.length) return;
 
     if (prefersReducedMotion()) {
-      gsap.set(wordNodes, { opacity: 1, clearProps: 'filter' });
+      gsap.set(wordNodes, { opacity: 1 });
       return;
     }
 
     const ctx = gsap.context(() => {
-      const clearBlur = () => {
-        gsap.set(wordNodes, { opacity: 1, clearProps: 'filter' });
-      };
-
       gsap.fromTo(
         wordNodes,
-        { opacity: 0.28, filter: 'blur(4px)' },
+        { opacity: 0.2 },
         {
           opacity: 1,
-          filter: 'blur(0px)',
           stagger: 0.04,
           ease: 'none',
-          onComplete: clearBlur,
           scrollTrigger: {
             trigger: textEl,
             start: 'top 85%',
             end: 'bottom 55%',
             scrub: 0.5,
-            onUpdate: (self) => {
-              if (self.progress >= 0.99) {
-                clearBlur();
-              }
-            },
-            onLeave: clearBlur,
           },
         }
       );
@@ -85,7 +73,7 @@ export const ManifestoSection: React.FC = () => {
                   <span
                     key={`word-${index}`}
                     data-manifesto-word
-                    className="inline-block will-change-[opacity,filter]"
+                    className="inline-block will-change-[opacity]"
                   >
                     {segment}
                   </span>
