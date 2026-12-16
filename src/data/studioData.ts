@@ -1,5 +1,6 @@
 import { formatNpr } from '../lib/format';
 
+export const STUDIO_EMAIL = 'rashstudio.co@gmail.com';
 const BLUSHBOOK_REVENUE_NPR = 103188;
 const BLUSHBOOK_REVENUE_FORMATTED = formatNpr(BLUSHBOOK_REVENUE_NPR);
 
@@ -29,7 +30,7 @@ export interface BlushbookCaseStudyData {
     imageAlt: string;
     liveUrl: string;
   };
-    intro: {
+  intro: {
     sentence: string;
     meta: {
       role: string;
@@ -207,7 +208,7 @@ export interface ServiceProofItem {
 
 export interface ServiceItem {
   id: string;
-  discipline: 'Design' | 'Build';
+  discipline: 'Design' | 'Development';
   title: string;
   description: string;
   showOnSite: boolean;
@@ -239,7 +240,7 @@ export const studioData = {
     descriptor: 'Design + Development Studio',
     summary: "We're two people: one designs, one builds. Together we take your idea from first sketch to a live product.",
     tagline: 'Design it. Build it. Ship it.',
-    email: 'rashstudio.co@gmail.com',
+    email: STUDIO_EMAIL,
     location: 'Remote / Worldwide',
     availability: 'Booking Q2–Q3 Projects',
   },
@@ -397,7 +398,7 @@ export const studioData = {
     },
     {
       id: 'websites-web-apps',
-      discipline: 'Build',
+      discipline: 'Development',
       title: 'Websites & Web Apps',
       description: 'Marketing sites, custom storefronts, and full-stack web apps engineered from scratch.',
       showOnSite: true,
@@ -407,7 +408,7 @@ export const studioData = {
     },
     {
       id: '3d-interactive',
-      discipline: 'Build',
+      discipline: 'Development',
       title: '3D & Interactive',
       description: 'Custom motion, WebGL, and interactive details that make a product feel alive.',
       showOnSite: true,
@@ -486,7 +487,7 @@ export const studioData = {
     {
       question: 'How soon can we start?',
       answer:
-        'We take on two to three projects per quarter so both of us stay hands-on. Reach out via rashstudio.co@gmail.com or the contact form to lock in a slot.',
+        `We take on two to three projects per quarter so both of us stay hands-on. Reach out via ${STUDIO_EMAIL} or the contact form to lock in a slot.`,
     },
   ] as FaqItem[],
   founders: [
@@ -1216,6 +1217,8 @@ export const studioData = {
     },
   },
   contact: {
-    budgets: ['Under $2k', '$2k-$5k', '$5k-$10k', '$10k+', 'Not sure yet'],
+    needs: ['Brand', 'UI/UX', 'Website / app', 'Packaging', '3D & interactive'],
+    timelines: ['ASAP', '1–3 months', 'Flexible'],
+    budgets: ['Under $2k', '$2k–$5k', '$5k–$10k', '$10k+', 'Not sure yet'],
   },
 };

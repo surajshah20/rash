@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { prefersReducedMotion } from '../lib/animations';
 
 type CalComponentType = React.ComponentType<{
   calLink: string;
@@ -30,15 +31,15 @@ const CAL_CSS_VARS_PER_THEME = {
   light: {
     'cal-brand': '#0E3B2A',
     'cal-brand-emphasis': '#175B41',
-    'cal-brand-text': '#F4F3EE',
+    'cal-brand-text': '#F8F8F7',
     'cal-bg': '#FFFFFF',
-    'cal-bg-emphasis': '#F4F3EE',
+    'cal-bg-emphasis': '#F8F8F7',
     'cal-border-subtle': 'rgba(11, 11, 10, 0.10)',
   },
   dark: {
-    'cal-brand': '#0E3B2A',
-    'cal-brand-emphasis': '#175B41',
-    'cal-brand-text': '#F4F3EE',
+    'cal-brand': '#175B41',
+    'cal-brand-emphasis': '#0E3B2A',
+    'cal-brand-text': '#F8F8F7',
     'cal-bg': '#171715',
     'cal-bg-emphasis': '#1F1F1C',
     'cal-border-subtle': 'rgba(244, 243, 238, 0.12)',
@@ -47,6 +48,7 @@ const CAL_CSS_VARS_PER_THEME = {
 
 export const CalBookingPanel: React.FC<CalBookingPanelProps> = ({ calLink }) => {
   const { isDevMode } = useTheme();
+  const reducedMotion = prefersReducedMotion();
   const calTheme: 'dark' | 'light' = isDevMode ? 'dark' : 'light';
   const calThemeRef = useRef<'dark' | 'light'>(calTheme);
   calThemeRef.current = calTheme;
@@ -165,40 +167,17 @@ export const CalBookingPanel: React.FC<CalBookingPanelProps> = ({ calLink }) => 
         <div className="relative w-full">
           {!isReady && (
             <div
-              aria-hidden="true"
-              className="h-[570px] w-full flex flex-col gap-5 animate-pulse pt-1"
+              role="status"
+              aria-live="polite"
+              className="h-[570px] w-full flex items-center justify-center"
               style={{ backgroundColor: 'var(--bg-card)' }}
             >
-              {/* Month & navigation skeleton */}
-              <div className="flex items-center justify-between">
-                <div className="h-6 w-36 rounded-lg" style={{ backgroundColor: 'var(--border)' }} />
-                <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-lg" style={{ backgroundColor: 'var(--border)' }} />
-                  <div className="h-8 w-8 rounded-lg" style={{ backgroundColor: 'var(--border)' }} />
-                </div>
-              </div>
-
-              {/* Weekday header row */}
-              <div className="grid grid-cols-7 gap-2.5">
-                {Array.from({ length: 7 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-3.5 rounded"
-                    style={{ backgroundColor: 'var(--border)' }}
-                  />
-                ))}
-              </div>
-
-              {/* 7x5 calendar grid of grey blocks */}
-              <div className="grid grid-cols-7 gap-2.5">
-                {Array.from({ length: 35 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="h-14 sm:h-16 rounded-xl"
-                    style={{ backgroundColor: 'var(--border)' }}
-                  />
-                ))}
-              </div>
+              <span
+                className="font-mono-label text-xs uppercase tracking-wider"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                Loading calendar&hellip;
+              </span>
             </div>
           )}
 
@@ -206,7 +185,7 @@ export const CalBookingPanel: React.FC<CalBookingPanelProps> = ({ calLink }) => 
             <div
               className={
                 isReady
-                  ? 'w-full opacity-100 transition-opacity duration-200'
+                  ? `w-full opacity-100 ${reducedMotion ? '' : 'transition-opacity duration-200'}`
                   : 'absolute inset-0 opacity-0 pointer-events-none overflow-hidden'
               }
             >

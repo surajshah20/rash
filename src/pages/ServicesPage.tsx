@@ -23,7 +23,7 @@ export const ServicesPage: React.FC = () => {
       </section>
 
       {/* Services List on Ink */}
-      <ServicesSection variant="page" />
+      <ServicesSection />
 
       {/* Process on Deep Green */}
       <ProcessSection variant="page" />
