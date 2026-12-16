@@ -795,310 +795,562 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
   const { navigateWithCrossfade } = usePageTransition();
   const zt = studioData.zentradeCaseStudy;
   const pageRef = useRef<HTMLElement>(null);
-  const screensWrapperRef = useRef<HTMLDivElement>(null);
-  const screensSectionRef = useRef<HTMLElement>(null);
+  const [screenMode, setScreenMode] = useState<'dark' | 'light'>('dark');
 
   useEffect(() => {
     const page = pageRef.current;
-    const screensSection = screensSectionRef.current;
-    if (!page || !screensSection || prefersReducedMotion()) return;
+    if (!page || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      const phones = screensSection.querySelectorAll<HTMLElement>('[data-zt-phone]');
-      if (phones.length) {
+      const reveals = page.querySelectorAll<HTMLElement>('[data-zt-reveal]');
+      reveals.forEach((el) => {
         gsap.fromTo(
-          phones,
-          { opacity: 0, y: 40 },
+          el,
+          { opacity: 0, y: 12 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
-            stagger: 0.12,
-            ease: 'power3.out',
+            duration: 0.4,
+            ease: 'power2.out',
+            clearProps: 'transform',
             scrollTrigger: {
-              trigger: screensSection,
-              start: 'top 78%',
+              trigger: el,
+              start: 'top 88%',
               once: true,
             },
           }
         );
-      }
-
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 900px)', () => {
-        // Sticky/pinned showcase panel + 24px parallax difference (home slower, portfolio faster)
-        const pinTrigger = gsap.to(screensSection, {
-          scrollTrigger: {
-            trigger: screensSection,
-            start: 'top top',
-            end: '+=420',
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        const homeEl = screensSection.querySelector<HTMLElement>('[data-zt-parallax="0"]');
-        const portfolioEl = screensSection.querySelector<HTMLElement>('[data-zt-parallax="2"]');
-
-        if (homeEl) {
-          gsap.fromTo(
-            homeEl,
-            { y: 12 },
-            {
-              y: -12,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: screensWrapperRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          );
-        }
-        if (portfolioEl) {
-          gsap.fromTo(
-            portfolioEl,
-            { y: -12 },
-            {
-              y: 12,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: screensWrapperRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          );
-        }
-
-        return () => {
-          pinTrigger.kill();
-        };
       });
-
-      return () => mm.revert();
     }, pageRef);
 
     return () => ctx.revert();
   }, []);
 
   const behanceUrl = project.behanceUrl ?? zt.hero.behanceUrl;
+  const isLightScreens = screenMode === 'light';
 
   return (
-    <article ref={pageRef} className="pt-28 sm:pt-36 pb-20">
+    <article ref={pageRef} className="pt-20 sm:pt-24 pb-20">
       <div className="container-rash">
         <button
           type="button"
           onClick={() => navigateWithCrossfade('/work')}
           data-cursor="pointer"
-          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs uppercase mb-8 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs uppercase mb-4 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
           style={{ borderColor: 'var(--border-strong)' }}
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={14} aria-hidden="true" />
           Back to Work
         </button>
 
         {/* 1. HERO */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
-          <div>
-            <p
-              className="font-mono-label text-xs uppercase tracking-[0.12em] mb-3"
-              style={{ color: 'var(--fg-muted)' }}
-            >
-              {zt.hero.meta}
-            </p>
-            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold uppercase tracking-tight leading-[0.94]">
-              {zt.hero.title}
-            </h1>
-            <p className="mt-3 text-sm sm:text-base font-medium" style={{ color: 'var(--fg-muted)' }}>
-              {zt.hero.credit}
-            </p>
-          </div>
-
-          {behanceUrl && (
-            <div className="shrink-0">
-              <a
-                href={behanceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="pointer"
-                className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
-                style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
-              >
-                View on Behance
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-            </div>
-          )}
-        </div>
-
-        <div
-          className="w-full max-w-[2576px] aspect-[16/9] rounded-[24px] overflow-hidden shadow-2xl"
-          style={{ backgroundColor: '#0F2A66' }}
-        >
-          <picture className="block w-full h-full">
-            {(project.coverSrcSet || project.cover) && (
-              <source
-                srcSet={project.coverSrcSet ?? project.cover}
-                sizes="(min-width: 1500px) 1360px, 94vw"
-                type="image/webp"
-              />
-            )}
-            <img
-              src={project.coverFallback ?? project.cover}
-              alt={project.coverAlt ?? project.title}
-              width={project.coverWidth ?? 2576}
-              height={project.coverHeight ?? 1449}
-              loading="eager"
-              decoding="async"
-              style={{ viewTransitionName: 'zentrade-cover' }}
-              className="w-full h-full block object-cover object-center"
-            />
-          </picture>
-        </div>
-
-        {/* 2. OVERVIEW */}
-        <section
-          className="py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 border-b"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          <div className="lg:col-span-7 flex flex-col gap-5">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Overview
-            </h2>
-            {zt.overview.paragraphs.map((para, i) => (
+        <header className="mb-5 sm:mb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
               <p
-                key={i}
-                className="text-base sm:text-xl leading-relaxed"
+                className="font-mono-label text-xs uppercase tracking-[0.12em] mb-2"
                 style={{ color: 'var(--fg-muted)' }}
               >
-                {para}
+                {zt.hero.meta}
               </p>
-            ))}
+              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight leading-[0.94]">
+                {zt.hero.title}
+              </h1>
+              <p className="mt-2 text-sm sm:text-base font-medium" style={{ color: 'var(--fg-muted)' }}>
+                {zt.hero.credit}
+              </p>
+            </div>
+
+            {behanceUrl && (
+              <div className="shrink-0">
+                <a
+                  href={behanceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="pointer"
+                  className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+                  style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
+                >
+                  View on Behance
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            )}
           </div>
 
-          <dl className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6 content-start">
-            {zt.overview.facts.map((fact) => (
-              <div key={fact.label}>
+          <dl
+            className="mt-4 pt-3 border-t flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            {zt.hero.facts.map((fact) => (
+              <div key={fact.label} className="flex items-baseline gap-2">
                 <dt
-                  className="font-mono-label text-xs uppercase tracking-wider mb-1"
+                  className="font-mono-label text-[11px] uppercase tracking-wider"
                   style={{ color: 'var(--fg-muted)' }}
                 >
                   {fact.label}
                 </dt>
-                <dd className="text-base sm:text-lg font-medium">{fact.value}</dd>
+                <dd className="font-medium">{fact.value}</dd>
               </div>
             ))}
           </dl>
+        </header>
+
+        <div
+          className="w-full max-w-[1140px] mx-auto aspect-[2880/1370] rounded-[24px] overflow-hidden"
+          style={{ backgroundColor: '#EAEEF8' }}
+        >
+          <img
+            src={zt.hero.cover}
+            alt={zt.hero.coverAlt}
+            width={zt.hero.coverWidth}
+            height={zt.hero.coverHeight}
+            loading="eager"
+            decoding="async"
+            style={{ viewTransitionName: 'zentrade-cover' }}
+            className="w-full h-full block object-cover object-center"
+          />
+        </div>
+
+        {/* 2. OVERVIEW */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+            <div className="lg:col-span-7 flex flex-col gap-5">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                Overview
+              </h2>
+              {zt.overview.paragraphs.map((para, i) => (
+                <p
+                  key={i}
+                  className="text-base sm:text-xl leading-relaxed max-w-[65ch]"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {para}
+                </p>
+              ))}
+            </div>
+
+            <dl className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-6 content-start">
+              {zt.overview.facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt
+                    className="font-mono-label text-xs uppercase tracking-wider mb-1"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {fact.label}
+                  </dt>
+                  <dd className="text-base sm:text-lg font-medium">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div
+            className="mt-10 pt-8 border-t grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <h3
+              className="lg:col-span-3 font-mono-label text-xs uppercase tracking-wider pt-1"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              My role
+            </h3>
+            <p
+              className="lg:col-span-9 text-sm sm:text-base leading-relaxed max-w-[70ch]"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              {zt.overview.myRole.join(', ')}.
+            </p>
+          </div>
         </section>
 
-        {/* 3. THE CHALLENGE */}
+        {/* 3. THE PROBLEM -> WHAT I DESIGNED */}
         <section
+          data-zt-reveal
           className="py-16 sm:py-24 border-b"
           style={{ borderColor: 'var(--border)' }}
         >
           <span
-            className="font-mono-label text-xs uppercase tracking-wider block mb-6"
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
             style={{ color: 'var(--fg-muted)' }}
           >
-            {zt.challenge.heading}
+            Problem &amp; response
           </span>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-            {zt.challenge.items.map((item, idx) => (
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-10">
+            The problem &rarr; what I designed
+          </h2>
+
+          <div className="border-t" style={{ borderColor: 'var(--border)' }}>
+            {zt.problems.map((row) => (
               <div
-                key={idx}
-                className="rounded-[20px] border p-6 sm:p-8"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-card)' }}
+                key={row.number}
+                className="py-6 sm:py-8 border-b grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start"
+                style={{ borderColor: 'var(--border)' }}
               >
                 <span
-                  className="font-mono-label text-xs uppercase tracking-wider block mb-3"
-                  style={{ color: 'var(--fg-muted)' }}
+                  className="md:col-span-1 font-mono-label text-xs uppercase tracking-wider pt-1 font-semibold"
+                  style={{ color: '#5A4DFF' }}
                 >
-                  0{idx + 1}
+                  {row.number}
                 </span>
-                <p className="font-display text-2xl sm:text-3xl font-semibold tracking-tight leading-snug">
-                  {item}
-                </p>
+                <div className="md:col-span-5">
+                  <p className="text-base sm:text-lg leading-relaxed max-w-[60ch]">
+                    <strong className="font-semibold">{row.problemTitle}</strong>{' '}
+                    <span style={{ color: 'var(--fg-muted)' }}>{row.problemBody}</span>
+                  </p>
+                </div>
+                <div className="md:col-span-6">
+                  <p
+                    className="text-base sm:text-lg leading-relaxed max-w-[62ch]"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {row.response}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 4. PROCESS */}
-        <section className="py-16 sm:py-24">
+        {/* 4. RESEARCH */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
           <span
-            className="font-mono-label text-xs uppercase tracking-wider block mb-8"
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
             style={{ color: 'var(--fg-muted)' }}
           >
-            {zt.process.heading}
+            Research
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {zt.process.steps.map((step) => (
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-10">
+            What traders prioritized
+          </h2>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
+            {zt.research.stats.map((stat) => (
+              <div key={stat.label}>
+                <p className="font-display text-4xl sm:text-5xl font-bold tracking-tight tabular-nums leading-none">
+                  {stat.value}
+                </p>
+                <p
+                  className="mt-3 text-sm leading-snug max-w-[24ch]"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p
+            className="mt-6 text-xs sm:text-sm italic max-w-[70ch]"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {zt.research.disclaimer}
+          </p>
+
+          <div
+            className="mt-12 pt-10 border-t grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <div className="lg:col-span-4">
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
+                Key findings
+              </h3>
+            </div>
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {zt.research.findings.map((finding, idx) => (
+                <p
+                  key={idx}
+                  className="text-base leading-relaxed max-w-[60ch]"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {finding}
+                </p>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. PERSONA */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Persona
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-10">
+            Designing for {zt.persona.name}
+          </h2>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-5 flex items-center gap-5">
               <div
-                key={step.number}
-                className="border-t pt-5"
+                aria-hidden="true"
+                className="w-16 h-16 rounded-full flex items-center justify-center shrink-0 font-display text-xl font-bold text-white"
+                style={{ backgroundColor: '#5A4DFF' }}
+              >
+                {zt.persona.initials}
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-bold tracking-tight">
+                  {zt.persona.name}
+                </h3>
+                <p className="mt-1 text-sm sm:text-base" style={{ color: 'var(--fg-muted)' }}>
+                  {zt.persona.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <div>
+                <h3
+                  className="font-mono-label text-xs uppercase tracking-wider mb-2"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  A day in his life
+                </h3>
+                <p
+                  className="text-base sm:text-lg leading-relaxed max-w-[65ch]"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {zt.persona.dayInLife}
+                </p>
+              </div>
+              <div>
+                <h3
+                  className="font-mono-label text-xs uppercase tracking-wider mb-2"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  Pain points
+                </h3>
+                <p
+                  className="text-base sm:text-lg leading-relaxed max-w-[65ch]"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {zt.persona.painPoints}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <blockquote
+            className="mt-12 pt-10 border-t font-display text-2xl sm:text-4xl font-bold tracking-tight leading-snug max-w-[34ch]"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            &ldquo;{zt.persona.quote}&rdquo;
+          </blockquote>
+        </section>
+
+        {/* 6. PRIORITIZATION */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Prioritization
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-10">
+            Eisenhower matrix
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 border-t border-l" style={{ borderColor: 'var(--border-strong)' }}>
+            {zt.prioritization.quadrants.map((q) => (
+              <div
+                key={`${q.urgency}-${q.importance}`}
+                className="p-6 sm:p-8 border-r border-b"
                 style={{ borderColor: 'var(--border-strong)' }}
               >
-                <span
-                  className="font-mono-label text-xs uppercase tracking-wider block mb-2"
-                  style={{ color: 'var(--fg-muted)' }}
-                >
-                  {step.number}
-                </span>
-                <h3 className="font-display text-2xl font-bold tracking-tight mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
-                  {step.body}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span
+                    className="font-mono-label text-[11px] uppercase tracking-wider"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {q.urgency}
+                  </span>
+                  <span aria-hidden="true" style={{ color: 'var(--fg-muted)' }}>
+                    /
+                  </span>
+                  <span
+                    className="font-mono-label text-[11px] uppercase tracking-wider"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {q.importance}
+                  </span>
+                </div>
+                <ul className="space-y-2 text-base sm:text-lg">
+                  {q.items.map((item) => (
+                    <li key={item} className="leading-snug">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
         </section>
-      </div>
 
-      {/* 5. SCREENS: Sticky deep-blue panel (#0E2A6B) */}
-      <div ref={screensWrapperRef} className="w-full">
-        <section
-          ref={screensSectionRef}
-          aria-label="ZenTrade app screens"
-          className="py-16 sm:py-24 min-[900px]:min-h-[100svh] flex items-center"
-          style={{ backgroundColor: zt.screens.panelBg, color: '#FFFFFF' }}
-        >
-          <div className="container-rash">
-            <span className="font-mono-label text-xs uppercase tracking-wider block mb-10 text-white/75">
-              Screens
-            </span>
+        {/* 7. PROCESS */}
+        <section data-zt-reveal className="py-16 sm:py-24">
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Process
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-10">
+            From research to interface
+          </h2>
 
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:pb-0 items-start">
-              {zt.screens.items.map((screen, idx) => (
-                <figure
-                  key={screen.src}
-                  data-zt-phone
-                  className="shrink-0 w-[270px] snap-center min-[900px]:w-full flex flex-col items-center text-center"
+          {/* Horizontal timeline split into UX design & UI design */}
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute top-[28px] left-0 right-0 h-px"
+              style={{ backgroundColor: 'var(--border-strong)' }}
+            />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8">
+              {zt.process.phases.map((phase, phaseIdx) => (
+                <div
+                  key={phase.label}
+                  className={phaseIdx === 0 ? 'lg:col-span-9' : 'lg:col-span-3'}
                 >
-                  <div
-                    data-zt-parallax={idx}
-                    className={`w-full max-w-[300px] ${
-                      screen.cropAboveHoldings ? 'max-h-[214px] overflow-hidden rounded-t-[36px]' : ''
-                    }`}
+                  <p
+                    className="font-mono-label text-xs uppercase tracking-wider mb-5"
+                    style={{ color: phaseIdx === 1 ? '#5A4DFF' : 'var(--fg-muted)' }}
                   >
-                    <img
-                      src={screen.src}
-                      alt={screen.alt}
-                      width={screen.width}
-                      height={screen.height}
-                      loading="lazy"
-                      className={`w-full ${
-                        screen.cropAboveHoldings ? 'h-auto object-cover object-top' : 'h-auto'
-                      } block drop-shadow-[0_24px_48px_rgba(0,0,0,0.45)]`}
-                    />
+                    {phase.label}
+                  </p>
+                  <div
+                    className={`grid grid-cols-1 ${
+                      phaseIdx === 0 ? 'sm:grid-cols-3' : ''
+                    } gap-6 lg:gap-8`}
+                  >
+                    {phase.steps.map((step) => (
+                      <div key={step.number} className="relative pt-4 border-t lg:border-t-0" style={{ borderColor: 'var(--border)' }}>
+                        <span
+                          className="font-mono-label text-xs uppercase tracking-wider block mb-2"
+                          style={{ color: 'var(--fg-muted)' }}
+                        >
+                          {step.number}
+                        </span>
+                        <h3 className="font-display text-2xl font-bold tracking-tight mb-2">
+                          {step.title}
+                        </h3>
+                        <p
+                          className="text-sm sm:text-base leading-relaxed"
+                          style={{ color: 'var(--fg-muted)' }}
+                        >
+                          {step.body}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <figcaption className="mt-5 text-sm sm:text-base text-white/85 max-w-[300px] leading-snug">
-                    {screen.caption}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Wireframes -> final */}
+          <div className="mt-16 pt-12 border-t" style={{ borderColor: 'var(--border)' }}>
+            <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-8">
+              Wireframes &rarr; final
+            </h3>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+              {zt.process.comparisons.map((comp) => (
+                <div key={comp.title}>
+                  <p
+                    className="font-mono-label text-xs uppercase tracking-wider mb-5"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {comp.title}
+                  </p>
+                  <div className="grid grid-cols-2 gap-4 sm:gap-6 items-end">
+                    <figure className="flex flex-col items-center">
+                      <img
+                        src={comp.wireframe.src}
+                        alt={comp.wireframe.alt}
+                        width={comp.wireframe.width}
+                        height={comp.wireframe.height}
+                        loading="lazy"
+                        className="w-full max-w-[315px] h-auto block"
+                      />
+                      <figcaption
+                        className="mt-3 font-mono-label text-[11px] uppercase tracking-wider"
+                        style={{ color: 'var(--fg-muted)' }}
+                      >
+                        Low-fi wireframe
+                      </figcaption>
+                    </figure>
+                    <figure className="flex flex-col items-center">
+                      <img
+                        src={comp.final.src}
+                        alt={comp.final.alt}
+                        width={comp.final.width}
+                        height={comp.final.height}
+                        loading="lazy"
+                        className="w-full max-w-[320px] h-auto block"
+                      />
+                      <figcaption
+                        className="mt-3 font-mono-label text-[11px] uppercase tracking-wider"
+                        style={{ color: 'var(--fg-muted)' }}
+                      >
+                        Final
+                      </figcaption>
+                    </figure>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Horizontally scrollable strip of all wireframes */}
+          <div className="mt-16 pt-12 border-t" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-baseline justify-between gap-4 mb-6">
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
+                All wireframes
+              </h3>
+              <span
+                className="font-mono-label text-[11px] uppercase tracking-wider"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                Scroll &rarr;
+              </span>
+            </div>
+            <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 pr-12">
+              {zt.process.wireframes.map((wf) => (
+                <figure
+                  key={wf.src}
+                  className="shrink-0 w-[210px] sm:w-[240px] snap-start flex flex-col items-center"
+                >
+                  <img
+                    src={wf.src}
+                    alt={wf.alt}
+                    width={wf.width}
+                    height={wf.height}
+                    loading="lazy"
+                    className="w-full max-w-[315px] h-auto block"
+                  />
+                  <figcaption
+                    className="mt-3 font-mono-label text-[11px] uppercase tracking-wider"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {wf.label}
                   </figcaption>
                 </figure>
               ))}
@@ -1107,56 +1359,487 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
         </section>
       </div>
 
-      {/* 6. DESIGN SYSTEM & 7. NEXT PROJECT */}
+      {/* 8. SCREENS: DARK AND LIGHT (full-bleed #04090F / #F3F3F3) */}
+      <section
+        data-zt-reveal
+        aria-label="ZenTrade dark and light screens"
+        className="w-full py-16 sm:py-24 transition-colors duration-200"
+        style={{
+          backgroundColor: isLightScreens ? zt.screens.lightBg : zt.screens.darkBg,
+          color: isLightScreens ? '#1E1E1E' : '#FFFFFF',
+        }}
+      >
+        <div className="container-rash">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div>
+              <span
+                className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+                style={{ color: isLightScreens ? '#595959' : 'rgba(255,255,255,0.68)' }}
+              >
+                Screens
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                Screens: dark and light
+              </h2>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Screen appearance"
+              className="inline-flex rounded-full border p-1 self-start sm:self-auto"
+              style={{
+                borderColor: isLightScreens ? 'rgba(30,30,30,0.2)' : 'rgba(255,255,255,0.22)',
+              }}
+            >
+              <button
+                type="button"
+                aria-pressed={screenMode === 'dark'}
+                onClick={() => setScreenMode('dark')}
+                data-cursor="pointer"
+                className="rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A4DFF]"
+                style={{
+                  backgroundColor: screenMode === 'dark' ? '#5A4DFF' : 'transparent',
+                  color:
+                    screenMode === 'dark'
+                      ? '#FFFFFF'
+                      : isLightScreens
+                      ? '#1E1E1E'
+                      : 'rgba(255,255,255,0.75)',
+                }}
+              >
+                Dark
+              </button>
+              <button
+                type="button"
+                aria-pressed={screenMode === 'light'}
+                onClick={() => setScreenMode('light')}
+                data-cursor="pointer"
+                className="rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A4DFF]"
+                style={{
+                  backgroundColor: screenMode === 'light' ? '#5A4DFF' : 'transparent',
+                  color:
+                    screenMode === 'light'
+                      ? '#FFFFFF'
+                      : isLightScreens
+                      ? '#1E1E1E'
+                      : 'rgba(255,255,255,0.75)',
+                }}
+              >
+                Light
+              </button>
+            </div>
+          </div>
+
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:pb-0 items-end">
+            {zt.screens.items.map((screen) => (
+              <figure
+                key={screen.id}
+                className="shrink-0 w-[260px] snap-center min-[900px]:w-full flex flex-col items-center text-center"
+              >
+                <div className="relative w-full max-w-[320px]">
+                  <img
+                    src={screen.darkSrc}
+                    alt={screen.darkAlt}
+                    width={screen.width}
+                    height={screen.height}
+                    loading="lazy"
+                    aria-hidden={isLightScreens}
+                    className={`w-full h-auto block transition-opacity duration-200 ${
+                      isLightScreens ? 'opacity-0' : 'opacity-100'
+                    }`}
+                  />
+                  <img
+                    src={screen.lightSrc}
+                    alt={screen.lightAlt}
+                    width={screen.width}
+                    height={screen.height}
+                    loading="lazy"
+                    aria-hidden={!isLightScreens}
+                    className={`absolute inset-0 w-full h-auto block transition-opacity duration-200 ${
+                      isLightScreens ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
+                <figcaption
+                  className="mt-5 text-sm sm:text-base max-w-[320px] leading-snug"
+                  style={{ color: isLightScreens ? '#595959' : 'rgba(255,255,255,0.82)' }}
+                >
+                  {screen.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <div className="container-rash">
+        {/* 9. FLOWS */}
         <section
+          data-zt-reveal
           className="py-16 sm:py-24 border-b"
           style={{ borderColor: 'var(--border)' }}
         >
           <span
-            className="font-mono-label text-xs uppercase tracking-wider block mb-8"
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Flows
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-12">
+            Core user journeys
+          </h2>
+
+          <div className="flex flex-col gap-16">
+            {/* Onboarding */}
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight mb-2">
+                {zt.flows.onboarding.title}
+              </h3>
+              <p
+                className="text-sm sm:text-base mb-8 max-w-[65ch]"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {zt.flows.onboarding.intro}
+              </p>
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-4 min-[900px]:grid min-[900px]:grid-cols-6 min-[900px]:overflow-visible min-[900px]:pb-0">
+                {zt.flows.onboarding.screens.map((s) => (
+                  <figure
+                    key={s.num}
+                    className="shrink-0 w-[210px] snap-start min-[900px]:w-full flex flex-col items-center"
+                  >
+                    <img
+                      src={s.src}
+                      alt={s.alt}
+                      width={s.width}
+                      height={s.height}
+                      loading="lazy"
+                      className="w-full max-w-[320px] h-auto block"
+                    />
+                    <figcaption
+                      className="mt-3 font-mono-label text-xs uppercase tracking-wider"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      {s.num}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+
+            {/* Sign-up & identity verification */}
+            <div className="pt-12 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight mb-2">
+                {zt.flows.signupVerify.title}
+              </h3>
+              <p
+                className="text-sm sm:text-base mb-8 max-w-[65ch]"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {zt.flows.signupVerify.intro}
+              </p>
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-4 min-[900px]:grid min-[900px]:grid-cols-5 min-[900px]:overflow-visible min-[900px]:pb-0">
+                {zt.flows.signupVerify.screens.map((s) => (
+                  <figure
+                    key={s.num}
+                    className="shrink-0 w-[210px] snap-start min-[900px]:w-full flex flex-col items-center"
+                  >
+                    <img
+                      src={s.src}
+                      alt={s.alt}
+                      width={s.width}
+                      height={s.height}
+                      loading="lazy"
+                      className="w-full max-w-[320px] h-auto block"
+                    />
+                    <figcaption
+                      className="mt-3 font-mono-label text-xs uppercase tracking-wider"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      {s.num}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+
+            {/* Help & alerts */}
+            <div className="pt-12 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight mb-2">
+                {zt.flows.helpAlerts.title}
+              </h3>
+              <p
+                className="text-sm sm:text-base mb-8 max-w-[65ch]"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {zt.flows.helpAlerts.intro}
+              </p>
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:pb-0">
+                {zt.flows.helpAlerts.screens.map((s) => (
+                  <figure
+                    key={s.num}
+                    className="shrink-0 w-[240px] snap-start min-[900px]:w-full flex flex-col items-center"
+                  >
+                    <img
+                      src={s.src}
+                      alt={s.alt}
+                      width={s.width}
+                      height={s.height}
+                      loading="lazy"
+                      className="w-full max-w-[320px] h-auto block"
+                    />
+                    <figcaption
+                      className="mt-3 font-mono-label text-xs uppercase tracking-wider"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      {s.num}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 10. EDGE STATES */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-4">
+              <span
+                className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                Edge states
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+                Clear recovery states
+              </h2>
+              <p
+                className="text-base sm:text-lg leading-relaxed max-w-[60ch]"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {zt.edgeStates.intro}
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 flex overflow-x-auto snap-x snap-mandatory gap-6 pb-4 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-10 min-[900px]:overflow-visible min-[900px]:pb-0">
+              {zt.edgeStates.screens.map((s) => (
+                <figure
+                  key={s.src}
+                  className="shrink-0 w-[240px] snap-center min-[900px]:w-full flex justify-center"
+                >
+                  <img
+                    src={s.src}
+                    alt={s.alt}
+                    width={s.width}
+                    height={s.height}
+                    loading="lazy"
+                    className="w-full max-w-[320px] h-auto block"
+                  />
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 11. DESIGN SYSTEM */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
             style={{ color: 'var(--fg-muted)' }}
           >
             {zt.designSystem.heading}
           </span>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-12">
+            Logo, colors &amp; type
+          </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6">
+          {/* Logo tiles */}
+          <div className="mb-12">
+            <h3
+              className="font-mono-label text-xs uppercase tracking-wider mb-4"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Logo
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+              <div
+                className="h-32 rounded-[16px] border flex items-center justify-center p-6"
+                style={{ backgroundColor: '#FFFFFF', borderColor: 'var(--border)' }}
+              >
+                <img
+                  src={zt.designSystem.logoSrc}
+                  alt="ZenTrade logo on white background"
+                  width={180}
+                  height={48}
+                  loading="lazy"
+                  className="h-10 w-auto object-contain"
+                />
+              </div>
+              <div
+                className="h-32 rounded-[16px] border flex items-center justify-center p-6"
+                style={{ backgroundColor: '#04090F', borderColor: 'rgba(255,255,255,0.14)' }}
+              >
+                <img
+                  src={zt.designSystem.logoSrc}
+                  alt="ZenTrade logo on dark #04090F background"
+                  width={180}
+                  height={48}
+                  loading="lazy"
+                  className="h-10 w-auto object-contain"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Flat rectangular color swatches */}
+          <div className="mb-14">
+            <h3
+              className="font-mono-label text-xs uppercase tracking-wider mb-4"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Colors
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {zt.designSystem.swatches.map((swatch) => (
+                <div
+                  key={swatch.hex}
+                  className="p-4 h-28 flex flex-col justify-between border"
+                  style={{
+                    backgroundColor: swatch.hex,
+                    color: swatch.lightText ? '#FFFFFF' : '#1E1E1E',
+                    borderColor: swatch.lightText
+                      ? 'rgba(255, 255, 255, 0.12)'
+                      : 'rgba(11, 11, 10, 0.14)',
+                  }}
+                >
+                  <span className="font-mono-label text-xs uppercase tracking-wider">
+                    {swatch.hex}
+                  </span>
+                  <span className="text-sm font-medium">{swatch.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Inter Type Scale */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-4">
+              <h3
+                className="font-mono-label text-xs uppercase tracking-wider mb-4"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                Type
+              </h3>
               <p
                 className="text-7xl sm:text-8xl lg:text-9xl font-bold tracking-tight leading-none"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Aa
               </p>
-              <p className="mt-4 font-mono-label text-xs uppercase tracking-wider" style={{ color: 'var(--fg-muted)' }}>
+              <p
+                className="mt-4 font-mono-label text-xs uppercase tracking-wider"
+                style={{ color: 'var(--fg-muted)' }}
+              >
                 {zt.designSystem.fontName}
               </p>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {zt.designSystem.swatches.map((swatch) => (
+            <div className="lg:col-span-8 border-t" style={{ borderColor: 'var(--border)' }}>
+              {zt.designSystem.typeScale.map((row) => (
                 <div
-                  key={swatch.hex}
-                  className="rounded-[20px] p-6 flex flex-col justify-between min-h-[160px] border"
-                  style={{
-                    backgroundColor: swatch.hex,
-                    color: '#FFFFFF',
-                    borderColor: 'rgba(255, 255, 255, 0.14)',
-                  }}
+                  key={row.role}
+                  className="py-5 border-b flex flex-col sm:flex-row sm:items-baseline justify-between gap-2"
+                  style={{ borderColor: 'var(--border)', fontFamily: "'Inter', sans-serif" }}
                 >
-                  <span className="font-mono-label text-xs uppercase tracking-wider opacity-85">
-                    {swatch.hex}
-                  </span>
                   <div>
-                    <p className="font-display text-xl font-bold">{swatch.name}</p>
-                    <p className="text-xs opacity-80 mt-1">{swatch.role}</p>
+                    <span
+                      className="font-mono-label text-[11px] uppercase tracking-wider block mb-1"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      {row.role}
+                    </span>
+                    <p
+                      className="leading-snug"
+                      style={{
+                        fontSize: row.size,
+                        fontWeight: row.role === 'Display' ? 700 : row.role === 'Heading' ? 600 : row.role === 'Caption' ? 500 : 400,
+                      }}
+                    >
+                      {row.sample}
+                    </p>
                   </div>
+                  <span
+                    className="font-mono-label text-xs shrink-0"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {row.size} &middot; {row.weight}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
+        {/* 12. OUTCOME & NEXT STEPS */}
+        <section
+          data-zt-reveal
+          className="py-16 sm:py-24 border-b grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div className="lg:col-span-5">
+            <span
+              className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Outcome &amp; next steps
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+              What this solves &amp; what comes next
+            </h2>
+            <p
+              className="text-base sm:text-lg leading-relaxed max-w-[60ch]"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              {zt.outcome.summary}
+            </p>
+          </div>
+
+          <div className="lg:col-span-7">
+            <h3
+              className="font-mono-label text-xs uppercase tracking-wider mb-4"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Next steps
+            </h3>
+            <ul className="border-t" style={{ borderColor: 'var(--border)' }}>
+              {zt.outcome.nextSteps.map((step, idx) => (
+                <li
+                  key={step}
+                  className="py-4 border-b flex items-baseline gap-4 text-base sm:text-lg"
+                  style={{ borderColor: 'var(--border)' }}
+                >
+                  <span
+                    className="font-mono-label text-xs shrink-0 font-semibold"
+                    style={{ color: '#5A4DFF' }}
+                  >
+                    0{idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 13. NEXT PROJECT */}
         <section className="pt-12 sm:pt-16">
           <NextProjectBlock currentSlug={project.slug} />
         </section>
