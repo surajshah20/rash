@@ -58,24 +58,26 @@ export const NextProjectBlock: React.FC<NextProjectBlockProps> = ({
         </div>
 
         <div className="flex items-center gap-5 shrink-0">
-          {(nextProject.cover || nextProject.coverFallback) && (
+          {(nextProject.workCover || nextProject.cover || nextProject.coverFallback) && (
             <div
-              className="hidden sm:block w-[160px] aspect-[16/10] rounded-[14px] overflow-hidden shrink-0"
-              style={{ backgroundColor: nextProject.slug === 'zentrade' ? '#0F2A66' : '#F9F2EA' }}
+              className="hidden sm:block w-[160px] aspect-[2880/1370] rounded-[14px] overflow-hidden shrink-0"
+              style={{ backgroundColor: nextProject.slug === 'zentrade' ? '#EAEEF8' : '#F9F2EA' }}
             >
               <picture className="block w-full h-full">
-                {(nextProject.coverSrcSet || (nextProject.cover && nextProject.cover.endsWith('.webp'))) && (
-                  <source
-                    srcSet={nextProject.coverSrcSet ?? nextProject.cover}
-                    sizes="160px"
-                    type="image/webp"
-                  />
-                )}
+                {!nextProject.workCover &&
+                  (nextProject.coverSrcSet ||
+                    (nextProject.cover && nextProject.cover.endsWith('.webp'))) && (
+                    <source
+                      srcSet={nextProject.coverSrcSet ?? nextProject.cover}
+                      sizes="160px"
+                      type="image/webp"
+                    />
+                  )}
                 <img
-                  src={nextProject.coverFallback ?? nextProject.cover}
-                  alt={nextProject.coverAlt ?? nextProject.title}
-                  width={nextProject.coverWidth}
-                  height={nextProject.coverHeight}
+                  src={nextProject.workCover ?? nextProject.coverFallback ?? nextProject.cover}
+                  alt={nextProject.workCoverAlt ?? nextProject.coverAlt ?? nextProject.title}
+                  width={nextProject.workCoverWidth ?? nextProject.coverWidth}
+                  height={nextProject.workCoverHeight ?? nextProject.coverHeight}
                   loading="lazy"
                   className="w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-[600ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04] motion-reduce:transition-none"
                 />

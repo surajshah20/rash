@@ -13,26 +13,21 @@ const BlushbookCaseStudy: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
   const data = studioData.blushbookCaseStudy;
   const { palette } = data;
+  const reduced = prefersReducedMotion();
 
   const pageRef = useRef<HTMLElement>(null);
   const builderSectionRef = useRef<HTMLElement>(null);
   const builderTrackRef = useRef<HTMLDivElement>(null);
-  const bookLeftRef = useRef<HTMLDivElement>(null);
-  const bookRightRef = useRef<HTMLDivElement>(null);
   const brandMosaicRef = useRef<HTMLElement>(null);
-  const resultSectionRef = useRef<HTMLElement>(null);
 
-  const [revenueCount, setRevenueCount] = useState<number>(
-    prefersReducedMotion() ? data.result.adminRevenueNumber : 0
-  );
+  const [showFullWalkthrough, setShowFullWalkthrough] = useState(false);
+  const [playAiLoop, setPlayAiLoop] = useState(false);
   const totalBuilderSteps = data.builder.screens.length;
   const [builderStep, setBuilderStep] = useState<number>(1);
 
   useEffect(() => {
     const page = pageRef.current;
     if (!page) return;
-
-    const reduced = prefersReducedMotion();
 
     const ctx = gsap.context(() => {
       // One reveal style: fade + 24px rise, 600ms (or gentle fade only when reduced motion)
@@ -73,27 +68,7 @@ const BlushbookCaseStudy: React.FC = () => {
         }
       });
 
-      // Section 3: Count-up animation on scroll
-      if (resultSectionRef.current) {
-        if (reduced) {
-          setRevenueCount(data.result.adminRevenueNumber);
-        } else {
-          const counter = { val: 0 };
-          gsap.to(counter, {
-            val: data.result.adminRevenueNumber,
-            duration: 1.1,
-            ease: 'power2.out',
-            onUpdate: () => setRevenueCount(Math.round(counter.val)),
-            scrollTrigger: {
-              trigger: resultSectionRef.current,
-              start: 'top 78%',
-              once: true,
-            },
-          });
-        }
-      }
-
-      // Section 6: Brand mosaic clip-path wipe from bottom (staggered 80ms) + logo scale 0.92 -> 1
+      // Brand mosaic clip-path wipe from bottom (staggered 80ms) + logo scale 0.92 -> 1
       if (brandMosaicRef.current) {
         const blocks = brandMosaicRef.current.querySelectorAll<HTMLElement>('[data-mosaic-block]');
         const logos = brandMosaicRef.current.querySelectorAll<HTMLElement>('[data-mosaic-logo]');
@@ -152,13 +127,14 @@ const BlushbookCaseStudy: React.FC = () => {
 
       if (reduced) return;
 
-      // Section 4: Pinned horizontal scroll for Builder screens on desktop
+      // Section 5: Pinned horizontal scroll for Builder screens on desktop
       const mm = gsap.matchMedia();
       mm.add('(min-width: 768px)', () => {
         const track = builderTrackRef.current;
         const container = builderSectionRef.current;
         if (!track || !container) return;
 
+        gsap.set(track, { x: 0 });
         const getScrollAmount = () => -(track.scrollWidth - window.innerWidth);
 
         const tween = gsap.to(track, {
@@ -183,42 +159,10 @@ const BlushbookCaseStudy: React.FC = () => {
 
         return () => tween.kill();
       });
-
-      // Section 5: Staggered books scroll-linked parallax
-      if (bookLeftRef.current && bookRightRef.current) {
-        gsap.fromTo(
-          bookLeftRef.current,
-          { y: 28 },
-          {
-            y: -28,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: bookLeftRef.current,
-              start: 'top 90%',
-              end: 'bottom 15%',
-              scrub: 0.6,
-            },
-          }
-        );
-        gsap.fromTo(
-          bookRightRef.current,
-          { y: 64 },
-          {
-            y: -48,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: bookLeftRef.current,
-              start: 'top 90%',
-              end: 'bottom 15%',
-              scrub: 0.6,
-            },
-          }
-        );
-      }
     }, pageRef);
 
     return () => ctx.revert();
-  }, [data.result.adminRevenueNumber, totalBuilderSteps]);
+  }, [reduced, totalBuilderSteps]);
 
   return (
     <article ref={pageRef} style={{ backgroundColor: palette.cream, color: palette.ink }}>
@@ -304,9 +248,8 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. OUTCOME FIRST: Full-width on blush pink (0px layout shift) */}
+      {/* 2. OUTCOME FIRST: Full-width on blush pink (no animated counters) */}
       <section
-        ref={resultSectionRef}
         className="py-20 sm:py-28"
         style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
       >
@@ -315,18 +258,13 @@ const BlushbookCaseStudy: React.FC = () => {
             <span className="text-[13px] font-semibold uppercase tracking-wider block mb-6 text-[#322D2A]">
               Outcome
             </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-end min-h-[120px] sm:min-h-[160px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-end">
               <div>
                 <h2
-                  className="font-display font-bold tracking-tight leading-none whitespace-nowrap tabular-nums relative inline-block"
+                  className="font-display font-bold tracking-tight leading-none whitespace-nowrap tabular-nums"
                   style={{ fontSize: 'clamp(2.25rem, 6.4vw, 5.75rem)' }}
                 >
-                  <span aria-hidden="true" className="invisible select-none block">
-                    {formatNpr(data.result.adminRevenueNumber)}
-                  </span>
-                  <span className="absolute inset-0 block whitespace-nowrap">
-                    {formatNpr(revenueCount)}
-                  </span>
+                  {formatNpr(data.result.adminRevenueNumber)}
                 </h2>
                 <p className="mt-4 text-2xl sm:text-4xl font-display font-medium tracking-tight text-[#322D2A]">
                   {data.result.sub}
@@ -409,75 +347,308 @@ const BlushbookCaseStudy: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. BUILDER: Pinned 100svh horizontal scroll on desktop, vertical stack on mobile */}
-      <div>
-        <section
-          ref={builderSectionRef}
-          className="py-16 md:pt-20 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
-        style={{ backgroundColor: palette.cream, color: palette.ink }}
+      {/* 4. THE STOREFRONT */}
+      <section
+        className="py-20 sm:py-28 border-t"
+        style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
       >
-        <div className="container-rash mb-8 md:mb-0 shrink-0">
-          <div data-reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
-                {data.builder.heading}
-              </h2>
-              <p className="mt-2 text-base sm:text-lg max-w-xl" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
-                {data.builder.intro}
-              </p>
-            </div>
+        <div className="container-rash">
+          <div data-reveal className="mb-12 max-w-2xl">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+              {data.storefront.heading}
+            </h2>
+            <p className="mt-3 text-base sm:text-lg max-w-[65ch]" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+              {data.storefront.subtitle}
+            </p>
+          </div>
+
+          {/* 01-home full width */}
+          <figure data-reveal className="mb-10 sm:mb-12">
             <div
-              className="hidden md:block font-display text-lg font-semibold tabular-nums tracking-tight"
-              style={{ color: palette.ink }}
-              aria-live="polite"
+              className="rounded-[20px] border overflow-hidden bg-white"
+              style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
             >
-              {String(builderStep).padStart(2, '0')} / {String(totalBuilderSteps).padStart(2, '0')}
+              <img
+                src={data.storefront.hero.image}
+                alt={data.storefront.hero.alt}
+                width={data.storefront.hero.width}
+                height={data.storefront.hero.height}
+                loading="lazy"
+                className="w-full h-auto block"
+              />
+            </div>
+            <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
+              <span
+                className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
+                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+              >
+                {data.storefront.hero.step}
+              </span>
+              <p className="text-sm sm:text-base font-medium max-w-[65ch]" style={{ color: palette.ink }}>
+                {data.storefront.hero.caption}
+              </p>
+            </figcaption>
+          </figure>
+
+          {/* 02-product + 03-template-picker */}
+          <div data-reveal className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 mb-10 sm:mb-12">
+            {data.storefront.pairOne.map((item) => (
+              <figure key={item.step}>
+                <div
+                  className="rounded-[20px] border overflow-hidden bg-white"
+                  style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    className="w-full h-auto block"
+                  />
+                </div>
+                <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
+                  <span
+                    className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
+                    style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                  >
+                    {item.step}
+                  </span>
+                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: palette.ink }}>
+                    {item.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          {/* 06-cart + 07-checkout */}
+          <div data-reveal className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+            {data.storefront.pairTwo.map((item) => (
+              <figure key={item.step}>
+                <div
+                  className="rounded-[20px] border overflow-hidden bg-white"
+                  style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    className="w-full h-auto block"
+                  />
+                </div>
+                <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
+                  <span
+                    className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
+                    style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                  >
+                    {item.step}
+                  </span>
+                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: palette.ink }}>
+                    {item.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. THE BUILDER: Intro (Choose Mode + AI Video), Pinned Carousel, Full Editor */}
+      <section
+        className="pt-20 sm:pt-28 pb-10 border-t"
+        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.12)' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="mb-10 max-w-2xl">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+              {data.builder.heading}
+            </h2>
+            <p className="mt-2 text-base sm:text-lg max-w-[65ch]" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+              {data.builder.intro}
+            </p>
+          </div>
+
+          <div data-reveal className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">
+            <figure>
+              <div
+                className="rounded-[20px] border overflow-hidden bg-white"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+              >
+                <img
+                  src={data.builder.chooseMode.image}
+                  alt={data.builder.chooseMode.alt}
+                  width={data.builder.chooseMode.width}
+                  height={data.builder.chooseMode.height}
+                  loading="lazy"
+                  className="w-full h-auto block"
+                />
+              </div>
+              <figcaption className="mt-3.5 text-sm sm:text-base font-medium max-w-[60ch]">
+                {data.builder.chooseMode.caption}
+              </figcaption>
+            </figure>
+
+            <div>
+              <div
+                className="rounded-[20px] border overflow-hidden bg-white relative aspect-[1600/772]"
+                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+              >
+                {showFullWalkthrough ? (
+                  <video
+                    key="ai-full"
+                    src={data.builder.aiVideo.fullSrc}
+                    poster={data.builder.aiVideo.poster}
+                    width={data.builder.aiVideo.width}
+                    height={data.builder.aiVideo.height}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-cover block"
+                  />
+                ) : reduced && !playAiLoop ? (
+                  <div className="relative w-full h-full">
+                    <img
+                      src={data.builder.aiVideo.poster}
+                      alt="Blushbook AI Mode walkthrough preview"
+                      width={data.builder.aiVideo.width}
+                      height={data.builder.aiVideo.height}
+                      loading="lazy"
+                      className="w-full h-full object-cover block"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlayAiLoop(true)}
+                      className="absolute inset-0 m-auto w-fit h-fit rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[#322D2A] text-white"
+                    >
+                      Play AI Mode preview
+                    </button>
+                  </div>
+                ) : (
+                  <video
+                    key="ai-loop"
+                    src={data.builder.aiVideo.loopSrc}
+                    poster={data.builder.aiVideo.poster}
+                    width={data.builder.aiVideo.width}
+                    height={data.builder.aiVideo.height}
+                    autoPlay={!reduced || playAiLoop}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover block"
+                  />
+                )}
+              </div>
+              <div className="mt-3.5 flex items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => setShowFullWalkthrough((prev) => !prev)}
+                  data-cursor="pointer"
+                  className="text-sm font-semibold underline underline-offset-4 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FB5093]"
+                  style={{ color: palette.ink }}
+                >
+                  {showFullWalkthrough
+                    ? 'Back to silent AI Mode loop'
+                    : data.builder.aiVideo.buttonLabel}
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div
-          ref={builderTrackRef}
-          className="flex flex-col md:flex-row gap-8 md:w-max items-start"
-          style={{
-            paddingInline: 'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
-          }}
+      <div>
+        <section
+          ref={builderSectionRef}
+          className="py-12 md:pt-16 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
+          style={{ backgroundColor: palette.cream, color: palette.ink }}
         >
-          {data.builder.screens.map((screen, idx) => (
-            <figure key={screen.image} className="shrink-0 flex flex-col gap-3.5 w-full md:w-auto">
-              <div
-                className="aspect-[16/10] w-full md:h-[calc(100svh-290px)] md:max-h-[520px] md:min-h-[280px] rounded-[24px] border shadow-lg overflow-hidden"
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: 'rgba(50, 45, 42, 0.14)',
-                }}
+          <div className="container-rash mb-6 md:mb-0 shrink-0">
+            <div className="flex items-end justify-between gap-4">
+              <span
+                className="font-mono-label text-xs uppercase tracking-wider"
+                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
               >
-                <img
-                  src={screen.image}
-                  alt={screen.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-top block"
-                />
+                AI Mode step by step
+              </span>
+              <div
+                className="hidden md:block font-display text-lg font-semibold tabular-nums tracking-tight"
+                style={{ color: palette.ink }}
+                aria-live="polite"
+              >
+                {String(builderStep).padStart(2, '0')} / {String(totalBuilderSteps).padStart(2, '0')}
               </div>
+            </div>
+          </div>
 
-              <figcaption className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-left">
-                <span
-                  className="text-[13px] font-semibold uppercase tracking-wider shrink-0"
-                  style={{ color: 'rgba(50, 45, 42, 0.76)' }}
+          <div
+            ref={builderTrackRef}
+            className="flex flex-col md:flex-row gap-8 md:w-max items-start pl-[max(var(--gutter),calc((100vw-var(--max-width))/2+var(--gutter)))] pr-[var(--gutter)]"
+          >
+            {data.builder.screens.map((screen, idx) => (
+              <figure key={screen.image} className="shrink-0 flex flex-col gap-3.5 w-full md:w-auto">
+                <div
+                  className="aspect-[16/10] w-full md:h-[calc(100svh-250px)] md:max-h-[520px] md:min-h-[280px] rounded-[24px] border overflow-hidden"
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderColor: 'rgba(50, 45, 42, 0.14)',
+                  }}
                 >
-                  Step {String(idx + 1).padStart(2, '0')}
-                </span>
-                <p className="text-base sm:text-lg font-medium leading-snug" style={{ color: palette.ink }}>
-                  {screen.caption}
-                </p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+                  <img
+                    src={screen.image}
+                    alt={screen.alt}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top block"
+                  />
+                </div>
+
+                <figcaption className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-left">
+                  <span
+                    className="text-[13px] font-semibold uppercase tracking-wider shrink-0"
+                    style={{ color: 'rgba(50, 45, 42, 0.76)' }}
+                  >
+                    Step {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <p className="text-base sm:text-lg font-medium leading-snug" style={{ color: palette.ink }}>
+                    {screen.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </section>
       </div>
 
-      {/* 5. REAL BOOKS: Staggered pair with scroll-linked motion */}
+      <section
+        className="pb-20 sm:pb-28 pt-8"
+        style={{ backgroundColor: palette.cream, color: palette.ink }}
+      >
+        <div className="container-rash">
+          <figure data-reveal>
+            <div
+              className="rounded-[20px] border overflow-hidden bg-white"
+              style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+            >
+              <img
+                src={data.builder.editor.image}
+                alt={data.builder.editor.alt}
+                width={data.builder.editor.width}
+                height={data.builder.editor.height}
+                loading="lazy"
+                className="w-full h-auto block"
+              />
+            </div>
+            <figcaption className="mt-3.5 text-sm sm:text-base font-medium max-w-[65ch]">
+              {data.builder.editor.caption}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 6. REAL BOOKS: Equal-height flex rows, natural aspect ratios */}
       <section
         className="py-20 sm:py-28 border-t"
         style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
@@ -495,34 +666,79 @@ const BlushbookCaseStudy: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 items-start">
-            <div ref={bookLeftRef} className="md:col-span-6">
+          <div data-reveal data-rb-row="1" className="flex flex-col md:flex-row gap-4">
+            {data.realBooks.row1.map((tile) => (
               <div
-                className="rounded-[16px] overflow-hidden border shadow-xl w-full"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+                key={tile.src}
+                className="min-w-0 md:[flex:var(--ar)_1_0]"
+                style={{ '--ar': tile.ar } as React.CSSProperties}
               >
                 <img
-                  src={data.realBooks.dashainImage}
-                  alt={data.realBooks.dashainAlt}
+                  src={tile.src}
+                  alt={tile.alt}
+                  width={tile.width}
+                  height={tile.height}
                   loading="lazy"
-                  className="w-full h-auto block object-cover"
+                  className="block w-full object-cover rounded-[16px]"
+                  style={{ aspectRatio: 'var(--ar)' }}
                 />
               </div>
-            </div>
+            ))}
+          </div>
 
-            <div ref={bookRightRef} className="md:col-span-6 md:mt-16">
-              <div
-                className="rounded-[16px] overflow-hidden border shadow-xl w-full"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
+          <div data-reveal data-rb-row="2" className="mt-4 flex flex-col md:flex-row gap-4">
+            {data.realBooks.row2.map((tile) => (
+              <figure
+                key={tile.src}
+                className="min-w-0 md:[flex:var(--ar)_1_0]"
+                style={{ '--ar': tile.ar } as React.CSSProperties}
               >
-                <img
-                  src={data.realBooks.lastPageImage}
-                  alt={data.realBooks.lastPageAlt}
-                  loading="lazy"
-                  className="w-full h-auto block object-cover"
-                />
-              </div>
-            </div>
+                {tile.type === 'video' ? (
+                  reduced ? (
+                    <img
+                      src={tile.poster}
+                      alt={tile.ariaLabel}
+                      width={tile.width}
+                      height={tile.height}
+                      loading="lazy"
+                      className="block w-full object-cover rounded-[16px]"
+                      style={{ aspectRatio: 'var(--ar)' }}
+                    />
+                  ) : (
+                    <video
+                      src={tile.src}
+                      poster={tile.poster}
+                      aria-label={tile.ariaLabel}
+                      width={tile.width}
+                      height={tile.height}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      className="block w-full object-cover rounded-[16px]"
+                      style={{ aspectRatio: 'var(--ar)' }}
+                    />
+                  )
+                ) : (
+                  <img
+                    src={tile.src}
+                    alt={tile.alt}
+                    width={tile.width}
+                    height={tile.height}
+                    loading="lazy"
+                    className="block w-full object-cover rounded-[16px]"
+                    style={{ aspectRatio: 'var(--ar)' }}
+                  />
+                )}
+                <figcaption
+                  className="mt-2.5 text-sm font-medium leading-snug"
+                  style={{ color: 'rgba(50, 45, 42, 0.78)' }}
+                >
+                  {tile.caption}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
@@ -645,6 +861,30 @@ const BlushbookCaseStudy: React.FC = () => {
             </div>
           </div>
 
+          {/* Social avatar badge tile */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div
+              data-mosaic-block
+              className="rounded-[8px] border flex flex-col items-center justify-center p-6 gap-3"
+              style={{ backgroundColor: '#FFFFFF', borderColor: 'rgba(50, 45, 42, 0.14)' }}
+            >
+              <img
+                src={data.brand.socialBadge.src}
+                alt={data.brand.socialBadge.alt}
+                width={data.brand.socialBadge.width}
+                height={data.brand.socialBadge.height}
+                loading="lazy"
+                className="w-24 h-24 rounded-full object-cover"
+              />
+              <span
+                className="font-mono-label text-[11px] uppercase tracking-wider"
+                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+              >
+                {data.brand.socialBadge.caption}
+              </span>
+            </div>
+          </div>
+
           {/* Row 3: Flat full-bleed colour strips (no cards, cream has 1px border) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {data.swatches.map((swatch) => {
@@ -692,16 +932,20 @@ const BlushbookCaseStudy: React.FC = () => {
               <img
                 src={data.print.frontImage}
                 alt={data.print.frontAlt}
+                width={data.print.frontWidth}
+                height={data.print.frontHeight}
                 loading="lazy"
-                className="w-full max-w-[440px] rounded-2xl shadow-2xl -rotate-2"
+                className="w-full max-w-[440px] h-auto rounded-2xl shadow-2xl -rotate-2"
               />
             </div>
             <div className="flex justify-center">
               <img
                 src={data.print.backImage}
                 alt={data.print.backAlt}
+                width={data.print.backWidth}
+                height={data.print.backHeight}
                 loading="lazy"
-                className="w-full max-w-[440px] rounded-2xl shadow-2xl rotate-2"
+                className="w-full max-w-[440px] h-auto rounded-2xl shadow-2xl rotate-2"
               />
             </div>
           </div>
@@ -731,6 +975,8 @@ const BlushbookCaseStudy: React.FC = () => {
               <img
                 src={data.admin.image}
                 alt={data.admin.imageAlt}
+                width={data.admin.imageWidth}
+                height={data.admin.imageHeight}
                 loading="lazy"
                 className="w-full h-auto block"
               />
@@ -739,6 +985,33 @@ const BlushbookCaseStudy: React.FC = () => {
             <p className="mt-5 text-base sm:text-lg font-medium text-center" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
               {data.admin.caption}
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. WHAT WE LEARNED */}
+      <section
+        className="py-20 sm:py-28 border-t"
+        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.12)' }}
+      >
+        <div className="container-rash">
+          <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-4">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+                {data.learned.heading}
+              </h2>
+            </div>
+            <div className="lg:col-span-8 flex flex-col gap-5 max-w-[65ch]">
+              {data.learned.paragraphs.map((para, idx) => (
+                <p
+                  key={idx}
+                  className="text-base sm:text-lg leading-relaxed"
+                  style={{ color: 'rgba(50, 45, 42, 0.82)' }}
+                >
+                  {para}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
       </section>

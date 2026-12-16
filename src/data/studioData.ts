@@ -187,6 +187,8 @@ export interface ProjectItem {
   workCover?: string;
   workCoverWidth?: number;
   workCoverHeight?: number;
+  workCoverAlt?: string;
+  workOutcome?: string;
   barColor?: string;
   barText?: string;
   images?: string[];
@@ -276,9 +278,12 @@ export const studioData = {
       coverPosition: '50% 50%',
       coverWidth: 2880,
       coverHeight: 1370,
-      workCover: '/work/blushbook/blushbook-cover.jpeg',
+      workCover: '/work/blushbook-card.jpg',
       workCoverWidth: 2880,
       workCoverHeight: 1370,
+      workCoverAlt:
+        'Hand holding a laptop showing the Blushbook photo book editor with a Nepal travel cover',
+      workOutcome: `${BLUSHBOOK_REVENUE_FORMATTED} in sales · 55+ books printed`,
       barColor: '#EFE7DA',
       barText: '#161514',
       deliverables: ['Storefront', 'Interactive Book Builder', 'Order Admin Dashboard', 'Printed Books'],
@@ -328,6 +333,11 @@ export const studioData = {
       homeCover: '/work/zentrade/ZenTrade_Cover_Clean_2880x1370.png',
       homeCoverWidth: 2880,
       homeCoverHeight: 1370,
+      workCover: '/work/zentrade-card.png',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      workCoverAlt: 'Gloved hand holding a phone showing the ZenTrade trading app home screen',
+      workOutcome: 'Dark + light trading app, from research to hi-fi screens',
       barColor: '#0A1B4D',
       barText: '#FFFFFF',
       images: [],
@@ -545,9 +555,82 @@ export const studioData = {
       adminRevenueNumber: BLUSHBOOK_REVENUE_NPR,
       adminRevenueLabel: '',
     },
+    storefront: {
+      heading: 'The Storefront',
+      subtitle:
+        'Where customers find a template, see the price and order, built for how people in Nepal shop.',
+      hero: {
+        step: 'HOME',
+        image: '/work/blushbook/storefront/01-home.png',
+        alt: 'Blushbook homepage showing occasions like Dashain, Pasni, Teej, and travel as real books',
+        width: 1902,
+        height: 915,
+        caption:
+          'Homepage: occasions people already celebrate (Dashain, Pasni, Teej, travel) shown as real books.',
+      },
+      pairOne: [
+        {
+          step: 'PRODUCT',
+          image: '/work/blushbook/storefront/02-product.png',
+          alt: 'Blushbook product page showing clear pricing and family bundle discounts',
+          width: 1902,
+          height: 906,
+          caption: 'Clear price up front, with bundle discounts for families ordering more than one.',
+        },
+        {
+          step: 'TEMPLATES',
+          image: '/work/blushbook/storefront/03-template-picker.png',
+          alt: 'Blushbook template picker showing editable cover designs',
+          width: 1902,
+          height: 913,
+          caption: 'Pick a ready-made cover or start from scratch. Every template is editable.',
+        },
+      ],
+      pairTwo: [
+        {
+          step: 'CART',
+          image: '/work/blushbook/storefront/06-cart.png',
+          alt: 'Blushbook shopping cart showing progress toward free delivery',
+          width: 1901,
+          height: 912,
+          caption: 'Cart shows how far you are from free delivery.',
+        },
+        {
+          step: 'CHECKOUT',
+          image: '/work/blushbook/storefront/07-checkout.png',
+          alt: 'Blushbook checkout with Nepal province, district, and nearest landmark address fields',
+          width: 1900,
+          height: 907,
+          caption: 'Address fields made for Nepal: province, district and nearest landmark.',
+        },
+      ],
+    },
     builder: {
       heading: 'The Builder',
       intro: 'Customers design their own photo books directly inside the browser before checkout.',
+      chooseMode: {
+        image: '/work/blushbook/storefront/04-choose-mode.png',
+        alt: 'Blushbook mode selector offering Smart Photo Book AI Mode or Manual Design',
+        width: 1917,
+        height: 911,
+        caption: 'Two ways in: let AI build the book, or design every page yourself.',
+      },
+      aiVideo: {
+        loopSrc: '/work/blushbook/video/ai-mode-loop.mp4',
+        fullSrc: '/work/blushbook/video/ai-mode-full.mp4',
+        poster: '/work/blushbook/video/ai-mode-poster.jpg',
+        width: 1600,
+        height: 772,
+        buttonLabel: 'Watch the full walkthrough (1:35, with sound)',
+      },
+      editor: {
+        image: '/work/blushbook/storefront/05-editor.png',
+        alt: 'Blushbook spread editor with layouts, backgrounds, stickers, text, and QR codes',
+        width: 1917,
+        height: 910,
+        caption:
+          'The editor: layouts, backgrounds, stickers, text and QR codes, with every spread in view.',
+      },
       video: '/work/blushbook/builder/builder-walkthrough.mp4',
       poster: '/work/blushbook/builder/builder-poster.jpg',
       screens: [
@@ -587,6 +670,59 @@ export const studioData = {
       heading: 'Real Books',
       caption: 'Printed and delivered in Nepal.',
       lastPageNote: 'The Blushbook logo is printed on the last page of every book.',
+      row1: [
+        {
+          src: '/work/blushbook/photos/dashain-reading.jpg',
+          alt: 'Reader holding an open Dashain 2025 photo book on a rooftop',
+          ar: 1,
+          width: 1254,
+          height: 1254,
+        },
+        {
+          src: '/work/blushbook/photos/dashain-rooftop.jpg',
+          alt: 'Dashain 2025 photo book held up over the Kathmandu skyline',
+          ar: 0.75,
+          width: 960,
+          height: 1280,
+        },
+        {
+          src: '/work/blushbook/photos/bali-book.jpg',
+          alt: "Bali 2026 photo book cover, 'A Little Book of You'",
+          ar: 0.75,
+          width: 1800,
+          height: 2400,
+        },
+      ],
+      row2: [
+        {
+          type: 'image' as const,
+          src: '/work/blushbook/photos/dashain-stack.jpg',
+          alt: 'Stack of shrink-wrapped Dashain photo books with a thank-you card on top',
+          ar: 1.3333,
+          width: 2400,
+          height: 1800,
+          caption: 'Orders packed and ready, each with a handwritten thank-you card.',
+        },
+        {
+          type: 'image' as const,
+          src: '/work/blushbook/photos/last-page-logo.jpg',
+          alt: 'Open photo book showing the Blushbook logo on the last page',
+          ar: 1.3333,
+          width: 1280,
+          height: 960,
+          caption: 'The Blushbook mark on the last page.',
+        },
+        {
+          type: 'video' as const,
+          src: '/work/blushbook/video/print-floor-loop.mp4',
+          poster: '/work/blushbook/video/print-floor-poster.jpg',
+          ariaLabel: 'Printed photo book being flipped open at the print shop',
+          ar: 0.5625,
+          width: 576,
+          height: 1024,
+          caption: 'Fresh off the press.',
+        },
+      ],
       dashainImage: '/work/blushbook/book-dashain-kathmandu.jpg',
       dashainAlt: 'Real printed Blushbook Dashain 2025 photo book held over Kathmandu',
       lastPageImage: '/work/blushbook/book-last-page-branding.jpg',
@@ -594,6 +730,13 @@ export const studioData = {
     },
     brand: {
       label: 'Brand',
+      socialBadge: {
+        src: '/work/blushbook/brand/logo-badge.png',
+        alt: 'Blushbook round badge logo used as social media avatar',
+        width: 1254,
+        height: 1254,
+        caption: 'Social avatar',
+      },
       logos: {
         wordmarkColor: '/work/blushbook/logos/logo-wordmark-tagline-color.png',
         wordmarkWhite: '/work/blushbook/logos/logo-wordmark-tagline-white.png',
@@ -606,23 +749,37 @@ export const studioData = {
     print: {
       heading: 'Print',
       caption: 'Thank-you postcard included with every delivered book.',
-      frontImage: '/work/blushbook/postcard-front.jpg',
+      frontImage: '/work/blushbook/print/postcard-front.jpg',
       frontAlt: 'Blushbook thank-you postcard front showing wordmark and tagline on cream',
-      backImage: '/work/blushbook/postcard-back.png',
+      frontWidth: 1792,
+      frontHeight: 2400,
+      backImage: '/work/blushbook/print/postcard-back.png',
       backAlt: 'Blushbook thank-you postcard back with note, QR code, and contact details',
+      backWidth: 1083,
+      backHeight: 1452,
     },
     admin: {
       heading: 'Behind the scenes',
-      caption: 'The admin dashboard we built to manage orders.',
-      image: '/work/blushbook/admin-manage-orders.png',
-      imageAlt: 'Blushbook admin dashboard showing order management and total revenue Rs. 103,188',
+      caption: 'The admin dashboard we built to manage orders. Customer details are blurred for privacy.',
+      image: '/work/blushbook/admin/orders-dashboard.png',
+      imageWidth: 1888,
+      imageHeight: 833,
+      imageAlt: 'Blushbook admin dashboard showing order management with customer details blurred for privacy',
+    },
+    learned: {
+      heading: 'What we learned',
+      paragraphs: [
+        'Building the storefront, browser book builder, order system and printing workflow ourselves showed us where customers actually stall: not at checkout, but at choosing and arranging dozens of photos from scratch.',
+        'Most orders came around festivals and family milestones like Dashain, Pasni and Teej, where families wanted a real keepsake book without spending an evening fighting layout tools.',
+        'AI Mode took that hardest step off the customer, turning raw camera-roll photos into a complete draft in seconds while keeping every spread editable.',
+      ],
     },
     closingCta: {
       headline: "We built and run Blushbook. Let's build yours.",
       buttonLabel: "Let's talk",
       buttonTo: '/contact',
     },
-  } as BlushbookCaseStudyData,
+  },
   zentradeCaseStudy: {
     hero: {
       title: 'ZENTRADE',
