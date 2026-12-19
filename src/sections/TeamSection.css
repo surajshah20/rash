@@ -1,0 +1,330 @@
+@property --team-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.team-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.team-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: #c8c8c6;
+  height: 70svh;
+  min-height: 440px;
+  max-height: 680px;
+}
+
+@media (min-width: 1024px) {
+  .team-stage {
+    height: auto;
+    max-height: none;
+    aspect-ratio: 2880 / 1234;
+    min-height: 620px;
+  }
+}
+
+.team-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+  user-select: none;
+  pointer-events: none;
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .team-img {
+    object-position: 60% center;
+  }
+}
+
+/* Halftone bottom-to-top print-in entrance (once) */
+.team-halftone-layer {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-stage[data-entered='true'] .team-halftone-layer {
+  clip-path: inset(0% 0 0 0);
+}
+
+/* Desktop lens mask revealing real photo through halftone */
+.team-photo-lens {
+  --team-r: 0px;
+  transition: --team-r 400ms ease;
+  -webkit-mask-image: radial-gradient(
+    circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
+    #000 0%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+.team-photo-lens[data-lens-active='true'] {
+  --team-r: 240px;
+}
+
+/* Mobile tap-to-reveal per-person mask */
+.team-photo-mask-sagar,
+.team-photo-mask-suraj {
+  opacity: 0;
+  transition: opacity 260ms ease;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: 62% center;
+  mask-position: 62% center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+@media (min-width: 1024px) {
+  .team-photo-mask-sagar,
+  .team-photo-mask-suraj {
+    -webkit-mask-position: 60% center;
+    mask-position: 60% center;
+  }
+}
+
+.team-photo-mask-sagar {
+  -webkit-mask-image: url('/team/sagar-mask-720.png');
+  mask-image: url('/team/sagar-mask-720.png');
+}
+
+.team-photo-mask-suraj {
+  -webkit-mask-image: url('/team/suraj-mask-720.png');
+  mask-image: url('/team/suraj-mask-720.png');
+}
+
+.team-photo-mask-sagar[data-active='true'],
+.team-photo-mask-suraj[data-active='true'] {
+  opacity: 1;
+}
+
+/* Statement lines scroll entrance */
+.team-statement-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-section[data-entered='true'] .team-statement-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Statement text styling on desktop wall vs dark mode panel */
+.team-statement-block {
+  color: var(--fg);
+}
+
+@media (min-width: 1024px) {
+  .team-statement-block {
+    color: var(--color-ink);
+    background-color: rgba(248, 248, 247, 0.88);
+    padding: 1.5rem 1.75rem;
+  }
+
+  [data-theme='dev'] .team-statement-block {
+    color: var(--color-paper);
+    background-color: rgba(11, 11, 10, 0.58);
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+/* Person label overlay */
+.team-person-label {
+  position: absolute;
+  z-index: 25;
+  color: #ffffff;
+  background-color: rgba(11, 11, 10, 0.78);
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+@media (min-width: 1280px) {
+  .team-person-label {
+    font-size: 12px;
+  }
+}
+
+.team-person-label[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.team-person-label:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.team-person-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+  padding-bottom: 1px;
+  transition: opacity 180ms ease;
+}
+
+.team-person-link:hover {
+  opacity: 0.82;
+}
+
+.team-person-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* Decorative craft overlays (crossfade 200ms) */
+.team-overlay {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.team-overlay[data-visible='true'] {
+  opacity: 1;
+}
+
+/* Design SVG stroke draw-in over 500ms */
+.team-design-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  transition: stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.team-overlay[data-visible='true'] .team-design-line {
+  stroke-dashoffset: 0;
+}
+
+/* Code overlay */
+.team-code-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.35);
+  white-space: pre;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  margin: 0;
+}
+
+/* Meta & bottom rows on desktop */
+.team-meta-chip {
+  background-color: rgba(248, 248, 247, 0.88);
+  color: var(--color-ink);
+  padding: 0.25rem 0.55rem;
+}
+
+[data-theme='dev'] .team-meta-chip {
+  background-color: rgba(11, 11, 10, 0.72);
+  color: #f8f8f7;
+}
+
+.team-meta-row,
+.team-bottom-row {
+  color: var(--color-ink);
+}
+
+[data-theme='dev'] .team-meta-row,
+[data-theme='dev'] .team-bottom-row {
+  color: #f8f8f7;
+}
+
+/* Keep "About the studio" button legible on photo in both themes */
+.team-about-btn {
+  background-color: rgba(248, 248, 247, 0.9);
+  color: #0b0b0a;
+  border-color: rgba(11, 11, 10, 0.3);
+}
+
+.team-about-btn:hover {
+  background-color: #0b0b0a;
+  color: #f8f8f7;
+  border-color: #0b0b0a;
+}
+
+[data-theme='dev'] .team-about-btn {
+  background-color: rgba(11, 11, 10, 0.72);
+  color: #f8f8f7;
+  border-color: rgba(248, 248, 247, 0.4);
+}
+
+[data-theme='dev'] .team-about-btn:hover {
+  background-color: #f8f8f7;
+  color: #0b0b0a;
+  border-color: #f8f8f7;
+}
+
+/* Reduced motion: show full real photo, static labels, no transitions */
+@media (prefers-reduced-motion: reduce) {
+  .team-halftone-layer {
+    display: none;
+  }
+
+  .team-photo-lens {
+    -webkit-mask-image: none;
+    mask-image: none;
+    --team-r: 9999px;
+    transition: none;
+  }
+
+  .team-photo-mask-sagar,
+  .team-photo-mask-suraj {
+    display: none;
+  }
+
+  .team-statement-line {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .team-person-label {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    pointer-events: auto !important;
+  }
+
+  .team-overlay,
+  .team-design-line {
+    transition: none !important;
+  }
+}

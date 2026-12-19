@@ -3,7 +3,7 @@ import { studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
-import { FounderCard } from '../components/FounderCard';
+import { TeamSection } from '../sections/TeamSection';
 import { CtaSection } from '../sections/CtaSection';
 
 export const AboutPage: React.FC = () => {
@@ -51,8 +51,10 @@ export const AboutPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="pt-28 sm:pt-36">
-      <div className="container-rash">
+    <div className="pt-[72px]">
+      <TeamSection aboveFold showAboutButton={false} />
+
+      <div className="container-rash pt-16 sm:pt-24">
         <span
           className="text-xs uppercase tracking-wider block mb-3"
           style={{ color: 'var(--fg-muted)' }}
@@ -98,15 +100,6 @@ export const AboutPage: React.FC = () => {
                   {val.body}
                 </p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Founders */}
-        <section className="pb-16 sm:pb-24">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-            {studioData.founders.map((founder, index) => (
-              <FounderCard key={founder.name} founder={founder} index={index} />
             ))}
           </div>
         </section>
