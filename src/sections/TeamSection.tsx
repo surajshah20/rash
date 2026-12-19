@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { ArrowUpRight } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { usePageTransition } from '../context/TransitionContext';
+import { useStudioClocks } from '../hooks/useStudioClocks';
 import './TeamSection.css';
 
 type PersonId = 'sagar' | 'suraj';
@@ -10,9 +11,7 @@ type LensState = 'idle' | 'normal' | 'face';
 interface TeamMemberMeta {
   id: PersonId;
   name: string;
-  role: string;
-  linkLabel: string;
-  href: string;
+  captionLine: string;
   box: { minX: number; maxX: number; minY: number; maxY: number };
 }
 
@@ -20,17 +19,13 @@ const TEAM_MEMBERS: TeamMemberMeta[] = [
   {
     id: 'sagar',
     name: 'Sagar Shah',
-    role: 'UI/UX designer',
-    linkLabel: 'ZenTrade',
-    href: '/work/zentrade',
+    captionLine: 'Design · Brand, interfaces, how it feels',
     box: { minX: 0.357, maxX: 0.596, minY: 0.088, maxY: 0.998 },
   },
   {
     id: 'suraj',
     name: 'Suraj Shah',
-    role: 'Full-stack developer',
-    linkLabel: 'Blushbook',
-    href: '/work/blushbook',
+    captionLine: 'Development · Websites and apps, how it works',
     box: { minX: 0.597, maxX: 0.821, minY: 0.113, maxY: 0.998 },
   },
 ];
@@ -38,10 +33,11 @@ const TEAM_MEMBERS: TeamMemberMeta[] = [
 const STATEMENT_COPY =
   'Two people. One designs, one builds. Every decision made together.';
 
-const SURAJ_CODE = `const order = await
-  db.orders.create(cart);
-await queue.add("print",
-  { id: order.id });`;
+const SURAJ_LINES = [
+  'Works on every phone and laptop',
+  'Fast, even on slow connections',
+  'Payments, forms and bookings connected',
+];
 
 const IMG_NATURAL_W = 2880;
 const IMG_NATURAL_H = 1234;
@@ -125,11 +121,13 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 }) => {
   const headingId = useId();
   const { navigateWithWipe } = usePageTransition();
+  const { ktmTime, blrTime, isoTimestamp } = useStudioClocks();
 
   const sectionRef = useRef<HTMLElement>(null);
   const statementRef = useRef<HTMLHeadingElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const lensRef = useRef<HTMLImageElement>(null);
+  const wallCopyRef = useRef<HTMLDivElement>(null);
 
   const masksRef = useRef<{ sagar: MaskData | null; suraj: MaskData | null }>({
     sagar: null,
@@ -150,7 +148,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
   const [entered, setEntered] = useState(aboveFold);
   const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
   );
   const [finePointer, setFinePointer] = useState(() =>
     typeof window !== 'undefined'
@@ -166,7 +164,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   const [hoverCaptionPerson, setHoverCaptionPerson] = useState<PersonId | null>(null);
   const [focusCaptionPerson, setFocusCaptionPerson] = useState<PersonId | null>(null);
   const [tapPerson, setTapPerson] = useState<PersonId | null>(null);
-  const [typedLength, setTypedLength] = useState(0);
   const [frameSize, setFrameSize] = useState({ width: 1360, height: 583 });
 
   const canUseLens = isDesktop && finePointer && !reducedMotion;
@@ -181,9 +178,9 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
   const words = useMemo(() => STATEMENT_COPY.split(/(\s+)/), []);
 
-  // Media queries
+  // Media queries (900px breakpoint for inside-photo left-wall text)
   useEffect(() => {
-    const mqDesktop = window.matchMedia('(min-width: 768px)');
+    const mqDesktop = window.matchMedia('(min-width: 900px)');
     const mqFine = window.matchMedia('(pointer: fine)');
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
@@ -302,7 +299,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       }
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / duration);
-      // 0..0.25 grow at Sagar, 0.25..0.75 glide to Suraj, 0.75..1.0 shrink at Suraj
       const glideT = Math.max(0, Math.min(1, (t - 0.22) / 0.56));
       const e = easeInOutCubic(glideT);
       const x = sagarX + (surajX - sagarX) * e;
@@ -350,7 +346,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
     return () => io.disconnect();
   }, [canUseLens, entered, startAutoSweep, stopRaf]);
 
-  // Word-by-word opacity scroll reveal (exact ManifestoSection pattern)
+  // Word-by-word opacity scroll reveal for statement above the photo
   useEffect(() => {
     const sectionEl = sectionRef.current;
     const textEl = statementRef.current;
@@ -384,24 +380,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
     return () => ctx.revert();
   }, [aboveFold]);
-
-  // Code typing effect for Suraj (40 chars/sec; fade out on leave instead of untyping)
-  useEffect(() => {
-    if (activePerson !== 'suraj' || reducedMotion) {
-      return;
-    }
-    setTypedLength(0);
-    const id = window.setInterval(() => {
-      setTypedLength((prev) => {
-        if (prev >= SURAJ_CODE.length) {
-          window.clearInterval(id);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, Math.round(1000 / 40));
-    return () => window.clearInterval(id);
-  }, [activePerson, reducedMotion]);
 
   // Single rAF loop for cursor lens lerp (0.12)
   const stepRaf = useCallback(() => {
@@ -460,6 +438,22 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
     [isDesktop]
   );
 
+  // Shrink lens to 0 when pointer is over the left-wall text block
+  const isOverWallCopy = useCallback(
+    (clientX: number, clientY: number): boolean => {
+      if (!isDesktop || !wallCopyRef.current) return false;
+      const r = wallCopyRef.current.getBoundingClientRect();
+      const pad = 20;
+      return (
+        clientX >= r.left - pad &&
+        clientX <= r.right + pad &&
+        clientY >= r.top - pad &&
+        clientY <= r.bottom + pad
+      );
+    },
+    [isDesktop]
+  );
+
   const handlePointerEnter = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (!canUseLens || e.pointerType !== 'mouse') return;
@@ -472,15 +466,20 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       currentRef.current = { x: localX, y: localY };
       targetRef.current = { x: localX, y: localY };
       pointerInsideRef.current = true;
-      const { person, isFace } = hitTestWithFace(e.clientX, e.clientY);
-      setHoverPhotoPerson(person);
-      setLensState(person && isFace ? 'face' : 'normal');
       if (lensRef.current) {
         lensRef.current.style.setProperty('--team-x', `${localX.toFixed(1)}px`);
         lensRef.current.style.setProperty('--team-y', `${localY.toFixed(1)}px`);
       }
+      if (isOverWallCopy(e.clientX, e.clientY)) {
+        setHoverPhotoPerson(null);
+        setLensState('idle');
+        return;
+      }
+      const { person, isFace } = hitTestWithFace(e.clientX, e.clientY);
+      setHoverPhotoPerson(person);
+      setLensState(person && isFace ? 'face' : 'normal');
     },
-    [canUseLens, cancelSweep, hitTestWithFace]
+    [canUseLens, cancelSweep, hitTestWithFace, isOverWallCopy]
   );
 
   const handlePointerMove = useCallback(
@@ -499,17 +498,24 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       }
 
       targetRef.current = { x: localX, y: localY };
+
+      if (isOverWallCopy(e.clientX, e.clientY)) {
+        setHoverPhotoPerson(null);
+        setLensState('idle');
+        ensureRaf();
+        return;
+      }
+
       const { person, isFace } = hitTestWithFace(e.clientX, e.clientY);
       setHoverPhotoPerson((prev) => (prev === person ? prev : person));
       setLensState(person && isFace ? 'face' : 'normal');
       ensureRaf();
     },
-    [canUseLens, cancelSweep, ensureRaf, hitTestWithFace]
+    [canUseLens, cancelSweep, ensureRaf, hitTestWithFace, isOverWallCopy]
   );
 
   const handlePointerLeave = useCallback(() => {
     pointerInsideRef.current = false;
-    // Shrink to 0 at the last known position (do not reset --team-x/--team-y)
     setLensState('idle');
     setHoverPhotoPerson(null);
     stopRaf();
@@ -539,38 +545,57 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   const sagarBox = getScreenBox(TEAM_MEMBERS[0]);
   const surajBox = getScreenBox(TEAM_MEMBERS[1]);
 
-  // Exact eye-line anchor positions (keep Sagar's label + 40px leader line >= 24px left of his grid)
-  const sagarLabelLeft = Math.max(16, sagarBox.left - 312);
-  const sagarLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.25);
+  // Sagar hover block: below left-wall copy, >= 24px left of his grid
+  const sagarLabelLeft = Math.max(24, sagarBox.left - 270);
+  const sagarLabelTop = Math.min(
+    frameSize.height - 92,
+    Math.max(frameSize.height * 0.7, imgRect.top + imgRect.height * 0.7)
+  );
+  const sagarPaperRect = {
+    left: Math.max(0, sagarLabelLeft - 18),
+    top: Math.max(0, sagarLabelTop - 16),
+    width: 244 + 36,
+    height: 46 + 32,
+  };
 
-  // Suraj label + 4-line code block kept strictly inside photo (right edge >= 32px from frame right)
-  const isWideFrame = frameSize.width >= 1340;
-  const surajBlockWidth = isWideFrame ? 320 : 284;
+  // Suraj hover block: strictly inside photo (>= 32px from right edge) at 1280/1440/1920
+  const surajBlockWidth = frameSize.width >= 1400 ? 316 : 292;
   const surajHeadRight = imgRect.left + 0.76 * imgRect.width;
   const surajLabelLeft = Math.min(
     frameSize.width - 32 - surajBlockWidth,
-    Math.max(surajHeadRight + 24, surajBox.left + surajBox.width * 0.68)
+    Math.max(surajHeadRight + 16, surajBox.left + surajBox.width * 0.66)
   );
-  const surajLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.25);
-
-  // Soft-feathered reveal rectangles behind label / code (32px padding, 24px corner radius)
-  const sagarClearRect = {
-    x: Math.max(0, sagarLabelLeft - 32),
-    y: Math.max(0, sagarLabelTop - 32),
-    w: 296 + 64,
-    h: 16 + 64,
-  };
-  const surajClearRect = {
-    x: Math.max(0, surajLabelLeft - 32),
-    y: Math.max(0, surajLabelTop - 32),
-    w: Math.min(frameSize.width, surajBlockWidth + 64),
-    h: 122 + 64,
+  const surajLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.22);
+  const surajPaperRect = {
+    left: Math.max(0, surajLabelLeft - 16),
+    top: Math.max(0, surajLabelTop - 20),
+    width: Math.min(frameSize.width - Math.max(0, surajLabelLeft - 16), surajBlockWidth + 32),
+    height: 138 + 36,
   };
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    navigateWithWipe(href);
-  };
+  const clockNode = (
+    <>
+      Kathmandu
+      {ktmTime && (
+        <>
+          {' · '}
+          <time dateTime={isoTimestamp}>{ktmTime}</time>
+          {' NPT'}
+        </>
+      )}
+      <span className="whitespace-pre" aria-hidden="true">
+        {'  /  '}
+      </span>
+      Bengaluru
+      {blrTime && (
+        <>
+          {' · '}
+          <time dateTime={isoTimestamp}>{blrTime}</time>
+          {' IST'}
+        </>
+      )}
+    </>
+  );
 
   const imgLoading = aboveFold ? 'eager' : 'lazy';
   const imgFetchPriority = aboveFold ? 'high' : 'low';
@@ -582,7 +607,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       className="team-v2-section py-20 sm:py-32"
     >
       <div className="container-rash">
-        {/* Intro row: matches ManifestoSection pattern */}
+        {/* Intro row above the photo (matches ManifestoSection pattern) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-10 sm:mb-14">
           <div className="lg:col-span-3">
             <span
@@ -617,7 +642,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           </div>
         </div>
 
-        {/* Photo block: resting state = halftone; cursor lens / mask reveal = clean photo */}
+        {/* Photo block */}
         <div
           ref={frameRef}
           data-entered={entered || reducedMotion ? 'true' : 'false'}
@@ -627,7 +652,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           onPointerLeave={handlePointerLeave}
           onClick={handleFrameClick}
         >
-          {/* Resting bottom layer: fine v3 halftone dots (fades in once 600ms) */}
+          {/* Layer 1: Fine v3 halftone dots */}
           <img
             src="/team/rash-team-halftone-1440.png"
             srcSet="/team/rash-team-halftone-1440.png 1440w, /team/rash-team-halftone-2880.png 2880w"
@@ -641,7 +666,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             className="team-v2-img team-v2-halftone"
           />
 
-          {/* Top lens layer: clean B&W photo revealed under cursor (desktop pointer: fine) */}
+          {/* Layer 2: Clean B&W photo lens (desktop pointer: fine) */}
           <img
             ref={lensRef}
             src="/team/rash-team-1440.jpg"
@@ -656,7 +681,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             className="team-v2-img team-v2-lens"
           />
 
-          {/* Whole-person mask reveal layers (caption hover/focus & touch tap) */}
+          {/* Layer 2b: Whole-person mask reveal layers */}
           <img
             src="/team/rash-team-1440.jpg"
             srcSet="/team/rash-team-1440.jpg 1440w, /team/rash-team-2880.jpg 2880w"
@@ -686,84 +711,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             className="team-v2-img team-v2-person-reveal"
           />
 
-          {/* Soft-feathered clean-photo reveal behind active text labels/code (no box) */}
-          {isDesktop && (
-            <>
-              <svg
-                aria-hidden="true"
-                className="team-v2-text-clear"
-                data-active={activePerson === 'sagar' ? 'true' : 'false'}
-                viewBox={`0 0 ${Math.max(1, frameSize.width)} ${Math.max(1, frameSize.height)}`}
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <filter id="team-feather-sagar" x="-20%" y="-40%" width="140%" height="180%">
-                    <feGaussianBlur stdDeviation="12" />
-                  </filter>
-                  <mask id="team-mask-sagar-clear">
-                    <rect width="100%" height="100%" fill="black" />
-                    <rect
-                      x={sagarClearRect.x}
-                      y={sagarClearRect.y}
-                      width={sagarClearRect.w}
-                      height={sagarClearRect.h}
-                      rx={24}
-                      ry={24}
-                      fill="white"
-                      filter="url(#team-feather-sagar)"
-                    />
-                  </mask>
-                </defs>
-                <image
-                  href="/team/rash-team-1440.jpg"
-                  x={imgRect.left}
-                  y={imgRect.top}
-                  width={imgRect.width}
-                  height={imgRect.height}
-                  preserveAspectRatio="none"
-                  mask="url(#team-mask-sagar-clear)"
-                />
-              </svg>
-
-              <svg
-                aria-hidden="true"
-                className="team-v2-text-clear"
-                data-active={activePerson === 'suraj' ? 'true' : 'false'}
-                viewBox={`0 0 ${Math.max(1, frameSize.width)} ${Math.max(1, frameSize.height)}`}
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <filter id="team-feather-suraj" x="-20%" y="-30%" width="140%" height="160%">
-                    <feGaussianBlur stdDeviation="12" />
-                  </filter>
-                  <mask id="team-mask-suraj-clear">
-                    <rect width="100%" height="100%" fill="black" />
-                    <rect
-                      x={surajClearRect.x}
-                      y={surajClearRect.y}
-                      width={surajClearRect.w}
-                      height={surajClearRect.h}
-                      rx={24}
-                      ry={24}
-                      fill="white"
-                      filter="url(#team-feather-suraj)"
-                    />
-                  </mask>
-                </defs>
-                <image
-                  href="/team/rash-team-1440.jpg"
-                  x={imgRect.left}
-                  y={imgRect.top}
-                  width={imgRect.width}
-                  height={imgRect.height}
-                  preserveAspectRatio="none"
-                  mask="url(#team-mask-suraj-clear)"
-                />
-              </svg>
-            </>
-          )}
-
-          {/* Sagar design overlay (6-col 1px grid at rgba(11,11,11,0.18) + two spacing markers 24 & 48) */}
+          {/* Layer 3: Sagar design grid overlay */}
           {isDesktop && (
             <div
               aria-hidden="true"
@@ -799,7 +747,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                   );
                 })}
 
-                {/* Marker 24 */}
                 <g className="team-v2-grid-line">
                   <line
                     x1={0}
@@ -836,7 +783,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                   </text>
                 </g>
 
-                {/* Marker 48 */}
                 <g className="team-v2-grid-line">
                   <line
                     x1={0}
@@ -876,49 +822,103 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             </div>
           )}
 
-          {/* Plain-text leader labels (#0B0B0B, 12px, 500, 40px line, no box) */}
+          {/* Layer 4: Feathered paper-erase shapes behind hover info blocks */}
           {isDesktop && (
             <>
               <div
                 aria-hidden="true"
                 data-visible={activePerson === 'sagar' ? 'true' : 'false'}
-                className="team-v2-leader-label"
+                className="team-v2-paper-erase"
                 style={{
-                  left: `${sagarLabelLeft}px`,
-                  top: `${sagarLabelTop}px`,
+                  left: `${sagarPaperRect.left}px`,
+                  top: `${sagarPaperRect.top}px`,
+                  width: `${sagarPaperRect.width}px`,
+                  height: `${sagarPaperRect.height}px`,
                 }}
-              >
-                <span>Sagar Shah — UI/UX designer</span>
-                <span className="team-v2-leader-line" />
-              </div>
-
+              />
               <div
                 aria-hidden="true"
                 data-visible={activePerson === 'suraj' ? 'true' : 'false'}
-                className="team-v2-leader-label"
+                className="team-v2-paper-erase"
                 style={{
-                  left: `${surajLabelLeft}px`,
-                  top: `${surajLabelTop}px`,
+                  left: `${surajPaperRect.left}px`,
+                  top: `${surajPaperRect.top}px`,
+                  width: `${surajPaperRect.width}px`,
+                  height: `${surajPaperRect.height}px`,
                 }}
-              >
-                <span className="team-v2-leader-line" />
-                <span>Suraj Shah — Full-stack developer</span>
-              </div>
-
-              {/* Code directly under Suraj's label, left-aligned with it (fades out on leave) */}
-              <div
-                aria-hidden="true"
-                data-visible={activePerson === 'suraj' ? 'true' : 'false'}
-                className="team-v2-overlay"
-                style={{
-                  left: `${surajLabelLeft + 50}px`,
-                  top: `${surajLabelTop + 26}px`,
-                  maxWidth: `${Math.max(180, frameSize.width - 32 - (surajLabelLeft + 50))}px`,
-                }}
-              >
-                <pre className="team-v2-code">{SURAJ_CODE.slice(0, typedLength)}</pre>
-              </div>
+              />
             </>
+          )}
+
+          {/* Left-wall editorial copy + live clocks (desktop, straight on halftone paper, no box) */}
+          {isDesktop && (
+            <div ref={wallCopyRef} className="team-v2-wall-copy">
+              <p className="team-v2-wall-heading">You talk to both of us.</p>
+              <p className="team-v2-wall-body">
+                No account managers, no handoffs — the people you meet are the people
+                who design and build it.
+              </p>
+              <p className="team-v2-wall-clock">{clockNode}</p>
+            </div>
+          )}
+
+          {/* Sagar hover block: label + plain line */}
+          {isDesktop && (
+            <div
+              aria-hidden="true"
+              data-visible={activePerson === 'sagar' ? 'true' : 'false'}
+              className="team-v2-info-block"
+              style={{
+                left: `${sagarLabelLeft}px`,
+                top: `${sagarLabelTop}px`,
+              }}
+            >
+              <div className="team-v2-info-label">
+                <span>Sagar Shah — Design</span>
+                <span className="team-v2-leader-line" />
+              </div>
+              <div className="team-v2-info-lines">How it looks, feels and reads.</div>
+            </div>
+          )}
+
+          {/* Suraj hover block: label + ticking plain-English lines + ● Live */}
+          {isDesktop && (
+            <div
+              aria-hidden="true"
+              data-visible={activePerson === 'suraj' ? 'true' : 'false'}
+              className="team-v2-info-block"
+              style={{
+                left: `${surajLabelLeft}px`,
+                top: `${surajLabelTop}px`,
+                width: `${surajBlockWidth}px`,
+              }}
+            >
+              <div className="team-v2-info-label">
+                <span>Suraj Shah — Development</span>
+              </div>
+              <div className="team-v2-info-lines">
+                {SURAJ_LINES.map((line, i) => (
+                  <div
+                    key={line}
+                    className="team-v2-tick-line"
+                    style={{ transitionDelay: activePerson === 'suraj' ? `${i * 120}ms` : '0ms' }}
+                  >
+                    <span aria-hidden="true">✓</span>
+                    <span>{line}</span>
+                  </div>
+                ))}
+                <div
+                  className="team-v2-tick-line team-v2-live-row"
+                  style={{
+                    transitionDelay:
+                      activePerson === 'suraj' ? `${SURAJ_LINES.length * 120}ms` : '0ms',
+                  }}
+                >
+                  <span className="team-v2-live-dot" aria-hidden="true" />
+                  <span>Live</span>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Mobile compact label when tapped */}
@@ -926,34 +926,53 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             <div
               aria-hidden="true"
               data-visible="true"
-              className="team-v2-leader-label"
+              className="team-v2-info-block"
               style={{
                 left: '16px',
                 bottom: '16px',
-                backgroundColor: 'rgba(248, 248, 247, 0.9)',
+                backgroundColor: 'rgba(236, 234, 230, 0.92)',
                 padding: '6px 10px',
               }}
             >
-              <span>
-                {activePerson === 'sagar'
-                  ? 'Sagar Shah — UI/UX designer'
-                  : 'Suraj Shah — Full-stack developer'}
-              </span>
+              <div className="team-v2-info-label">
+                <span>
+                  {activePerson === 'sagar'
+                    ? 'Sagar Shah — Design'
+                    : 'Suraj Shah — Development'}
+                </span>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Mobile hint line */}
-        {!reducedMotion && (
-          <p
-            className="md:hidden mt-3 text-xs"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            Tap a face
-          </p>
+        {/* Mobile (< 900px) left-wall copy moved below the photo, above captions */}
+        {!isDesktop && (
+          <div className="mt-6 pb-6 border-b" style={{ borderColor: 'var(--border)' }}>
+            {!reducedMotion && (
+              <p className="text-xs mb-4" style={{ color: 'var(--fg-muted)' }}>
+                Tap a face
+              </p>
+            )}
+            <p
+              className="font-display font-semibold text-lg tracking-tight mb-1.5"
+              style={{ color: 'var(--fg)' }}
+            >
+              You talk to both of us.
+            </p>
+            <p
+              className="text-sm leading-relaxed max-w-md"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              No account managers, no handoffs — the people you meet are the people who
+              design and build it.
+            </p>
+            <p className="text-xs mt-3" style={{ color: 'var(--fg-muted)' }}>
+              {clockNode}
+            </p>
+          </div>
         )}
 
-        {/* Plain caption row under photo (no boxes, matches hero bottom row style) */}
+        {/* Caption row under photo (no project links) */}
         <div className="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row sm:items-start gap-6 sm:gap-12">
             {TEAM_MEMBERS.map((member) => {
@@ -962,10 +981,15 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
               return (
                 <div
                   key={member.id}
+                  tabIndex={0}
                   data-active={isActive ? 'true' : 'false'}
                   data-dimmed={isDimmed ? 'true' : 'false'}
                   onMouseEnter={() => isDesktop && setHoverCaptionPerson(member.id)}
                   onMouseLeave={() => setHoverCaptionPerson(null)}
+                  onFocus={() => isDesktop && setFocusCaptionPerson(member.id)}
+                  onBlur={() =>
+                    setFocusCaptionPerson((prev) => (prev === member.id ? null : prev))
+                  }
                   className="team-v2-caption text-sm leading-relaxed"
                   style={{
                     color: isActive ? 'var(--fg)' : 'var(--fg-muted)',
@@ -974,25 +998,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                   <div className="team-v2-caption-name font-medium">
                     {member.name}
                   </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span>{member.role}</span>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={member.href}
-                      onClick={(e) => handleLinkClick(e, member.href)}
-                      onFocus={() => isDesktop && setFocusCaptionPerson(member.id)}
-                      onBlur={() =>
-                        setFocusCaptionPerson((prev) => (prev === member.id ? null : prev))
-                      }
-                      className="inline-flex items-center gap-0.5 underline underline-offset-4 transition-colors duration-200 hover:text-[var(--fg)]"
-                      style={{
-                        color: isActive ? 'var(--fg)' : 'var(--fg-muted)',
-                      }}
-                    >
-                      {member.linkLabel}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </div>
+                  <div>{member.captionLine}</div>
                 </div>
               );
             })}
@@ -1001,7 +1007,10 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           {showAboutButton && (
             <a
               href="/about"
-              onClick={(e) => handleLinkClick(e, '/about')}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateWithWipe('/about');
+              }}
               className="team-v2-about-btn inline-flex items-center gap-3 text-sm font-medium w-fit transition-opacity hover:opacity-80"
               style={{ color: 'var(--fg)' }}
             >

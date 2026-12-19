@@ -1,24 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
+import { useStudioClocks } from '../hooks/useStudioClocks';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 
 interface HeroSectionProps {
   ready: boolean;
-}
-
-function formatCityTime(date: Date, timeZone: string): string {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(date);
-  } catch {
-    return '';
-  }
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
@@ -26,26 +14,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const bottomRowRef = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState<Date>(() => new Date());
-
-  useEffect(() => {
-    let intervalId: number | undefined;
-    const msUntilNextMinute = 60000 - (Date.now() % 60000);
-    const timeoutId = window.setTimeout(() => {
-      setNow(new Date());
-      intervalId = window.setInterval(() => {
-        setNow(new Date());
-      }, 60000);
-    }, msUntilNextMinute);
-    return () => {
-      window.clearTimeout(timeoutId);
-      if (intervalId !== undefined) window.clearInterval(intervalId);
-    };
-  }, []);
-
-  const ktmTime = formatCityTime(now, 'Asia/Kathmandu');
-  const blrTime = formatCityTime(now, 'Asia/Kolkata');
-  const isoTimestamp = now.toISOString();
+  const { ktmTime, blrTime, isoTimestamp } = useStudioClocks();
 
   // Entrance swap with preloader + staggered bottom row fade-up
   useEffect(() => {

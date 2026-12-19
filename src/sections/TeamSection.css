@@ -4,6 +4,18 @@
   initial-value: 0px;
 }
 
+@keyframes team-live-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .team-v2-section {
   position: relative;
   z-index: 20;
@@ -16,11 +28,11 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background-color: #f4f3ee;
+  background-color: #eceae6;
   aspect-ratio: 4 / 3;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .team-v2-frame {
     aspect-ratio: 2880 / 1234;
   }
@@ -39,7 +51,7 @@
   pointer-events: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .team-v2-img {
     object-position: 60% center;
   }
@@ -47,6 +59,7 @@
 
 /* Halftone resting layer: fades in once (600ms) on entering viewport */
 .team-v2-halftone {
+  z-index: 1;
   opacity: 0;
   transition: opacity 600ms ease-out;
 }
@@ -60,20 +73,16 @@
   --team-r: 0px;
   z-index: 10;
   transition: --team-r 300ms ease-out;
-  -webkit-mask-image: radial-gradient(
-    circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
-    #000 0%,
-    #000 62%,
-    rgba(0, 0, 0, 0.6) 78%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
-    #000 0%,
-    #000 62%,
-    rgba(0, 0, 0, 0.6) 78%,
-    transparent 100%
-  );
+  -webkit-mask-image: radial-gradient(circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
+      #000 0%,
+      #000 62%,
+      rgba(0, 0, 0, 0.6) 78%,
+      transparent 100%);
+  mask-image: radial-gradient(circle var(--team-r) at var(--team-x, 50%) var(--team-y, 50%),
+      #000 0%,
+      #000 62%,
+      rgba(0, 0, 0, 0.6) 78%,
+      transparent 100%);
 }
 
 .team-v2-lens[data-lens-state='normal'] {
@@ -97,7 +106,7 @@
   mask-repeat: no-repeat;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .team-v2-person-reveal {
     -webkit-mask-position: 60% center;
     mask-position: 60% center;
@@ -118,27 +127,64 @@
   opacity: 1;
 }
 
-/* Soft-feathered clean-photo reveal behind active text labels/code (no box) */
-.team-v2-text-clear {
+/* Left-wall copy block (visible at rest on desktop, no box/background) */
+.team-v2-wall-copy {
   position: absolute;
-  inset: 0;
-  z-index: 12;
-  width: 100%;
-  height: 100%;
+  z-index: 20;
+  left: 11.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 24%;
+  pointer-events: none;
+}
+
+.team-v2-wall-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #0b0b0b;
+  margin: 0 0 10px 0;
+}
+
+.team-v2-wall-body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(11, 11, 11, 0.75);
+  margin: 0;
+}
+
+.team-v2-wall-clock {
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(11, 11, 11, 0.6);
+  margin: 14px 0 0 0;
+}
+
+/* Paper-colour feathered erase shape (#ECEAE6) behind hover labels/lines only */
+.team-v2-paper-erase {
+  position: absolute;
+  z-index: 14;
+  background-color: #eceae6;
+  border-radius: 28px;
+  filter: blur(18px);
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease;
 }
 
-.team-v2-text-clear[data-active='true'] {
+.team-v2-paper-erase[data-visible='true'] {
   opacity: 1;
   transition: opacity 200ms ease;
 }
 
-/* Decorative overlays (fade in 200ms, out 150ms) */
+/* Decorative grid overlay on Sagar */
 .team-v2-overlay {
   position: absolute;
-  z-index: 15;
+  z-index: 12;
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease;
@@ -149,7 +195,6 @@
   transition: opacity 200ms ease;
 }
 
-/* Sagar 6-column grid lines draw in over 400ms */
 .team-v2-grid-line {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
@@ -160,11 +205,21 @@
   stroke-dashoffset: 0;
 }
 
-/* Plain-text floating label with 1px leader line (#0B0B0B, 40px line, no box) */
-.team-v2-leader-label {
+/* Hover info blocks (plain text, #0B0B0B, no box) */
+.team-v2-info-block {
   position: absolute;
-  z-index: 18;
+  z-index: 22;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.team-v2-info-block[data-visible='true'] {
+  opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+.team-v2-info-label {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -174,14 +229,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #0b0b0b;
-  opacity: 0;
-  transition: opacity 150ms ease;
   white-space: nowrap;
-}
-
-.team-v2-leader-label[data-visible='true'] {
-  opacity: 1;
-  transition: opacity 200ms ease;
 }
 
 .team-v2-leader-line {
@@ -189,27 +237,60 @@
   width: 40px;
   height: 1px;
   background-color: #0b0b0b;
+  flex-shrink: 0;
 }
 
-/* Code block directly under Suraj's label */
-.team-v2-code {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+.team-v2-info-lines {
+  margin-top: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
   line-height: 1.6;
-  color: rgba(11, 11, 11, 0.75);
-  white-space: pre;
+  color: rgba(11, 11, 11, 0.8);
 }
 
-@media (min-width: 1380px) {
-  .team-v2-code {
-    font-size: 13px;
-  }
+/* Suraj ticking lines: fade in + rise 4px, 120ms apart */
+.team-v2-tick-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.team-v2-info-block[data-visible='true'] .team-v2-tick-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.team-v2-live-row {
+  margin-top: 4px;
+  color: #0b0b0b;
+  font-weight: 500;
+}
+
+.team-v2-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--color-deep-green);
+  flex-shrink: 0;
+}
+
+.team-v2-info-block[data-visible='true'] .team-v2-live-dot {
+  animation: team-live-pulse 600ms ease-out 420ms 1 both;
 }
 
 /* Caption item state transition */
 .team-v2-caption {
   transition: opacity 180ms ease, color 180ms ease;
+  cursor: pointer;
+}
+
+.team-v2-caption:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
 }
 
 .team-v2-caption-name {
@@ -242,6 +323,7 @@
   .team-v2-halftone {
     display: none !important;
   }
+
   .team-v2-lens {
     -webkit-mask-image: none !important;
     mask-image: none !important;
@@ -249,10 +331,11 @@
     transition: none !important;
     opacity: 1 !important;
   }
+
   .team-v2-person-reveal,
-  .team-v2-text-clear,
   .team-v2-overlay,
-  .team-v2-leader-label,
+  .team-v2-info-block,
+  .team-v2-paper-erase,
   .team-v2-grid-line {
     display: none !important;
   }
