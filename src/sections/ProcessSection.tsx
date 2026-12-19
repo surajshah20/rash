@@ -37,7 +37,7 @@ export const ProcessSection: React.FC<ProcessSectionProps> = ({ variant = 'home'
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 py-20 sm:py-28"
+      className="relative z-10 overflow-hidden py-20 sm:py-28"
       style={{ backgroundColor: '#0E3B2A', color: '#F4F3EE' }}
     >
       <div className="container-rash">
