@@ -12,6 +12,9 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   const location = useLocation();
 
   const [isHidden, setIsHidden] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 8 : false
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const lastScrollY = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
@@ -42,6 +45,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   useEffect(() => {
     const onScroll = () => {
       const currentY = window.scrollY;
+      setIsScrolled(currentY > 8);
       if (!prefersReducedMotion() && !mobileOpen) {
         if (currentY > 140 && currentY > lastScrollY.current + 6) {
           setIsHidden(true);
@@ -71,8 +75,8 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-50 border-b"
       style={{
-        backgroundColor: 'var(--nav-bg)',
-        borderColor: 'var(--border)',
+        backgroundColor: isScrolled ? 'var(--bg)' : 'transparent',
+        borderColor: isScrolled ? 'var(--border)' : 'transparent',
         opacity: ready ? 1 : 0,
         transform: !ready
           ? 'translateY(-12px)'
@@ -80,7 +84,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             ? 'translateY(-100%)'
             : 'translateY(0%)',
         transition:
-          'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+          'background-color 150ms ease, border-color 150ms ease, transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       <nav

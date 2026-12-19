@@ -38,11 +38,10 @@ const TEAM_MEMBERS: TeamMemberMeta[] = [
 const STATEMENT_COPY =
   'Two people. One designs, one builds. Every decision made together.';
 
-const SURAJ_CODE = `export async function placeOrder(cart: Cart) {
-  const order = await db.orders.create({ data: toOrder(cart) });
-  await queue.add("print", { orderId: order.id });
-  return { id: order.id, eta: estimateDelivery(cart) };
-}`;
+const SURAJ_CODE = `const order = await
+  db.orders.create(cart);
+await queue.add("print",
+  { id: order.id });`;
 
 const IMG_NATURAL_W = 2880;
 const IMG_NATURAL_H = 1234;
@@ -540,15 +539,33 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   const sagarBox = getScreenBox(TEAM_MEMBERS[0]);
   const surajBox = getScreenBox(TEAM_MEMBERS[1]);
 
-  // Exact eye-line anchor positions
-  const sagarLabelLeft = Math.max(24, sagarBox.left - 252);
+  // Exact eye-line anchor positions (keep Sagar's label + 40px leader line >= 24px left of his grid)
+  const sagarLabelLeft = Math.max(16, sagarBox.left - 312);
   const sagarLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.25);
 
+  // Suraj label + 4-line code block kept strictly inside photo (right edge >= 32px from frame right)
+  const isWideFrame = frameSize.width >= 1340;
+  const surajBlockWidth = isWideFrame ? 320 : 284;
+  const surajHeadRight = imgRect.left + 0.76 * imgRect.width;
   const surajLabelLeft = Math.min(
-    frameSize.width - 310,
-    surajBox.left + surajBox.width * 0.68
+    frameSize.width - 32 - surajBlockWidth,
+    Math.max(surajHeadRight + 24, surajBox.left + surajBox.width * 0.68)
   );
-  const surajLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.27);
+  const surajLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.25);
+
+  // Soft-feathered reveal rectangles behind label / code (32px padding, 24px corner radius)
+  const sagarClearRect = {
+    x: Math.max(0, sagarLabelLeft - 32),
+    y: Math.max(0, sagarLabelTop - 32),
+    w: 296 + 64,
+    h: 16 + 64,
+  };
+  const surajClearRect = {
+    x: Math.max(0, surajLabelLeft - 32),
+    y: Math.max(0, surajLabelTop - 32),
+    w: Math.min(frameSize.width, surajBlockWidth + 64),
+    h: 122 + 64,
+  };
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -669,6 +686,83 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             className="team-v2-img team-v2-person-reveal"
           />
 
+          {/* Soft-feathered clean-photo reveal behind active text labels/code (no box) */}
+          {isDesktop && (
+            <>
+              <svg
+                aria-hidden="true"
+                className="team-v2-text-clear"
+                data-active={activePerson === 'sagar' ? 'true' : 'false'}
+                viewBox={`0 0 ${Math.max(1, frameSize.width)} ${Math.max(1, frameSize.height)}`}
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <filter id="team-feather-sagar" x="-20%" y="-40%" width="140%" height="180%">
+                    <feGaussianBlur stdDeviation="12" />
+                  </filter>
+                  <mask id="team-mask-sagar-clear">
+                    <rect width="100%" height="100%" fill="black" />
+                    <rect
+                      x={sagarClearRect.x}
+                      y={sagarClearRect.y}
+                      width={sagarClearRect.w}
+                      height={sagarClearRect.h}
+                      rx={24}
+                      ry={24}
+                      fill="white"
+                      filter="url(#team-feather-sagar)"
+                    />
+                  </mask>
+                </defs>
+                <image
+                  href="/team/rash-team-1440.jpg"
+                  x={imgRect.left}
+                  y={imgRect.top}
+                  width={imgRect.width}
+                  height={imgRect.height}
+                  preserveAspectRatio="none"
+                  mask="url(#team-mask-sagar-clear)"
+                />
+              </svg>
+
+              <svg
+                aria-hidden="true"
+                className="team-v2-text-clear"
+                data-active={activePerson === 'suraj' ? 'true' : 'false'}
+                viewBox={`0 0 ${Math.max(1, frameSize.width)} ${Math.max(1, frameSize.height)}`}
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <filter id="team-feather-suraj" x="-20%" y="-30%" width="140%" height="160%">
+                    <feGaussianBlur stdDeviation="12" />
+                  </filter>
+                  <mask id="team-mask-suraj-clear">
+                    <rect width="100%" height="100%" fill="black" />
+                    <rect
+                      x={surajClearRect.x}
+                      y={surajClearRect.y}
+                      width={surajClearRect.w}
+                      height={surajClearRect.h}
+                      rx={24}
+                      ry={24}
+                      fill="white"
+                      filter="url(#team-feather-suraj)"
+                    />
+                  </mask>
+                </defs>
+                <image
+                  href="/team/rash-team-1440.jpg"
+                  x={imgRect.left}
+                  y={imgRect.top}
+                  width={imgRect.width}
+                  height={imgRect.height}
+                  preserveAspectRatio="none"
+                  mask="url(#team-mask-suraj-clear)"
+                />
+              </svg>
+            </>
+          )}
+
           {/* Sagar design overlay (6-col 1px grid at rgba(11,11,11,0.18) + two spacing markers 24 & 48) */}
           {isDesktop && (
             <div
@@ -709,31 +803,31 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 <g className="team-v2-grid-line">
                   <line
                     x1={0}
-                    y1={sagarBox.height * 0.24}
+                    y1={sagarBox.height * 0.34}
                     x2={24}
-                    y2={sagarBox.height * 0.24}
+                    y2={sagarBox.height * 0.34}
                     stroke="rgba(11,11,11,0.5)"
                     strokeWidth={1}
                   />
                   <line
                     x1={0}
-                    y1={sagarBox.height * 0.24 - 5}
+                    y1={sagarBox.height * 0.34 - 5}
                     x2={0}
-                    y2={sagarBox.height * 0.24 + 5}
+                    y2={sagarBox.height * 0.34 + 5}
                     stroke="rgba(11,11,11,0.5)"
                     strokeWidth={1}
                   />
                   <line
                     x1={24}
-                    y1={sagarBox.height * 0.24 - 5}
+                    y1={sagarBox.height * 0.34 - 5}
                     x2={24}
-                    y2={sagarBox.height * 0.24 + 5}
+                    y2={sagarBox.height * 0.34 + 5}
                     stroke="rgba(11,11,11,0.5)"
                     strokeWidth={1}
                   />
                   <text
                     x={30}
-                    y={sagarBox.height * 0.24 + 4}
+                    y={sagarBox.height * 0.34 + 4}
                     fill="rgba(11,11,11,0.5)"
                     fontSize="11"
                     fontFamily="JetBrains Mono, monospace"
@@ -819,7 +913,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 style={{
                   left: `${surajLabelLeft + 50}px`,
                   top: `${surajLabelTop + 26}px`,
-                  maxWidth: '340px',
+                  maxWidth: `${Math.max(180, frameSize.width - 32 - (surajLabelLeft + 50))}px`,
                 }}
               >
                 <pre className="team-v2-code">{SURAJ_CODE.slice(0, typedLength)}</pre>
