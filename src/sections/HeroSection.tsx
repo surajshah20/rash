@@ -8,14 +8,14 @@ interface HeroSectionProps {
   ready: boolean;
 }
 
-function getKathmanduTime(): string {
+function formatCityTime(date: Date, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kathmandu',
+      timeZone,
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-    }).format(new Date());
+    }).format(date);
   } catch {
     return '';
   }
@@ -26,14 +26,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const bottomRowRef = useRef<HTMLDivElement>(null);
-  const [ktmTime, setKtmTime] = useState<string>(getKathmanduTime);
+  const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setKtmTime(getKathmanduTime());
-    }, 30000);
-    return () => window.clearInterval(id);
+    let intervalId: number | undefined;
+    const msUntilNextMinute = 60000 - (Date.now() % 60000);
+    const timeoutId = window.setTimeout(() => {
+      setNow(new Date());
+      intervalId = window.setInterval(() => {
+        setNow(new Date());
+      }, 60000);
+    }, msUntilNextMinute);
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+    };
   }, []);
+
+  const ktmTime = formatCityTime(now, 'Asia/Kathmandu');
+  const blrTime = formatCityTime(now, 'Asia/Kolkata');
+  const isoTimestamp = now.toISOString();
 
   // Entrance swap with preloader + staggered bottom row fade-up
   useEffect(() => {
@@ -143,9 +155,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ ready }) => {
         >
           <div className="md:col-span-5">
             <p className="type-body font-medium" style={{ color: 'var(--fg)' }}>
-              Two-person design + development studio from Nepal.{' '}
-              <span className="font-normal whitespace-nowrap" style={{ color: 'var(--fg-muted)' }}>
-                Kathmandu{ktmTime ? ` · ${ktmTime} NPT` : ''}
+              Two-person design + development studio from Nepal.
+            </p>
+            <p
+              className="type-body font-normal flex flex-col sm:flex-row sm:items-baseline"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              <span className="whitespace-nowrap">
+                Kathmandu
+                {ktmTime && (
+                  <>
+                    {' · '}
+                    <time dateTime={isoTimestamp}>{ktmTime}</time>
+                    {' NPT'}
+                  </>
+                )}
+              </span>
+              <span className="hidden sm:inline whitespace-pre" aria-hidden="true">
+                {' / '}
+              </span>
+              <span className="whitespace-nowrap">
+                Bengaluru
+                {blrTime && (
+                  <>
+                    {' · '}
+                    <time dateTime={isoTimestamp}>{blrTime}</time>
+                    {' IST'}
+                  </>
+                )}
               </span>
             </p>
           </div>
