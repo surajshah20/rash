@@ -545,16 +545,13 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   const sagarBox = getScreenBox(TEAM_MEMBERS[0]);
   const surajBox = getScreenBox(TEAM_MEMBERS[1]);
 
-  // Sagar hover block: below left-wall copy, >= 24px left of his grid
-  const sagarLabelLeft = Math.max(24, sagarBox.left - 270);
-  const sagarLabelTop = Math.min(
-    frameSize.height - 92,
-    Math.max(frameSize.height * 0.7, imgRect.top + imgRect.height * 0.7)
-  );
+  // Sagar hover block: at eye line (top ~36%), right-aligned so leader line ends 24px before grid
+  const sagarRightOffset = Math.max(0, frameSize.width - (sagarBox.left - 24));
+  const sagarLabelTop = Math.max(40, imgRect.top + imgRect.height * 0.36);
   const sagarPaperRect = {
-    left: Math.max(0, sagarLabelLeft - 18),
+    right: Math.max(0, sagarRightOffset - 18),
     top: Math.max(0, sagarLabelTop - 16),
-    width: 244 + 36,
+    width: 256 + 36,
     height: 46 + 32,
   };
 
@@ -830,7 +827,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 data-visible={activePerson === 'sagar' ? 'true' : 'false'}
                 className="team-v2-paper-erase"
                 style={{
-                  left: `${sagarPaperRect.left}px`,
+                  right: `${sagarPaperRect.right}px`,
                   top: `${sagarPaperRect.top}px`,
                   width: `${sagarPaperRect.width}px`,
                   height: `${sagarPaperRect.height}px`,
@@ -850,34 +847,44 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             </>
           )}
 
-          {/* Left-wall editorial copy + live clocks (desktop, straight on halftone paper, no box) */}
+          {/* Left-wall editorial copy + live clocks (desktop, bottom-left, feathered paper patch stays 100%) */}
           {isDesktop && (
-            <div ref={wallCopyRef} className="team-v2-wall-copy">
-              <p className="team-v2-wall-heading">You talk to both of us.</p>
-              <p className="team-v2-wall-body">
-                No account managers, no handoffs — the people you meet are the people
-                who design and build it.
-              </p>
-              <p className="team-v2-wall-clock">{clockNode}</p>
+            <div className="team-v2-wall-wrap">
+              <div aria-hidden="true" className="team-v2-wall-paper" />
+              <div
+                ref={wallCopyRef}
+                data-dimmed={activePerson !== null ? 'true' : 'false'}
+                className="team-v2-wall-copy"
+              >
+                <p className="team-v2-wall-heading">You talk to both of us.</p>
+                <p className="team-v2-wall-body">
+                  No account managers, no handoffs — the people you meet are the people
+                  who design and build it.
+                </p>
+                <p className="team-v2-wall-clock">{clockNode}</p>
+              </div>
             </div>
           )}
 
-          {/* Sagar hover block: label + plain line */}
+          {/* Sagar hover block: eye-line right-aligned label + plain line */}
           {isDesktop && (
             <div
               aria-hidden="true"
               data-visible={activePerson === 'sagar' ? 'true' : 'false'}
               className="team-v2-info-block"
               style={{
-                left: `${sagarLabelLeft}px`,
+                right: `${sagarRightOffset}px`,
                 top: `${sagarLabelTop}px`,
+                textAlign: 'right',
               }}
             >
-              <div className="team-v2-info-label">
+              <div className="team-v2-info-label" style={{ justifyContent: 'flex-end' }}>
                 <span>Sagar Shah — Design</span>
                 <span className="team-v2-leader-line" />
               </div>
-              <div className="team-v2-info-lines">How it looks, feels and reads.</div>
+              <div className="team-v2-info-lines" style={{ paddingRight: '50px' }}>
+                How it looks, feels and reads.
+              </div>
             </div>
           )}
 
