@@ -86,11 +86,74 @@ export const SelectedWorkSection: React.FC = () => {
               className="motion-safe:min-[900px]:w-[82vw] motion-safe:min-[900px]:h-full motion-safe:min-[900px]:shrink-0"
             />
           ))}
+
+          {/* Desktop (>= 1024px): "All projects" as the last panel inside the horizontal track */}
+          <a
+            href="/work"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateWithWipe('/work');
+            }}
+            data-cursor="pointer"
+            data-work-endcap-desktop
+            aria-label="View all projects"
+            className="group hidden min-[1024px]:flex flex-col w-[33vw] h-full shrink-0 border-l border-t border-b transition-[border-color] duration-200 ease-out hover:!border-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-4"
+            style={{
+              backgroundColor: 'var(--bg)',
+              borderColor: 'var(--border)',
+              color: 'var(--fg)',
+              outlineColor: 'var(--focus-ring)',
+              fontFamily: "'Instrument Sans', sans-serif",
+            }}
+          >
+            {/* Top image area: quiet off-white / dark-mode surface with count tag */}
+            <div
+              className="flex-1 min-h-0 flex items-end p-[40px]"
+              style={{ backgroundColor: 'var(--bg-elevated)' }}
+            >
+              <span
+                className="font-medium text-[13px] uppercase tracking-[0.04em] leading-none"
+                style={{ color: 'var(--fg-muted)' }}
+              >
+                {totalCount} {totalCount === 1 ? 'PROJECT' : 'PROJECTS'} · MORE SOON
+              </span>
+            </div>
+
+            {/* Bottom info bar matching project cards' height & title style */}
+            <div
+              className="w-full min-h-[clamp(124px,15svh,158px)] shrink-0 px-[40px] pt-4 pb-5 flex items-end justify-between gap-4 border-t transition-[border-color] duration-200 ease-out group-hover:!border-[var(--fg)]"
+              style={{
+                backgroundColor: 'var(--bg)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <span
+                className="font-normal uppercase leading-[0.95] tracking-[-0.02em] text-[clamp(30px,2.9vw,48px)]"
+                style={{
+                  fontFamily: "'Instrument Sans', sans-serif",
+                  fontKerning: 'normal',
+                  textRendering: 'optimizeLegibility',
+                }}
+              >
+                All projects
+              </span>
+              <span
+                aria-hidden="true"
+                className="h-14 w-14 rounded-full flex items-center justify-center shrink-0 border transition-[transform,border-color] duration-200 ease-out group-hover:rotate-45 group-hover:!border-[var(--fg)]"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--fg)',
+                }}
+              >
+                <ArrowUpRight size={24} strokeWidth={1.75} />
+              </span>
+            </div>
+          </a>
         </div>
       </section>
 
-      {/* Quiet full-width "ALL PROJECTS" row matching card title style and info-bar height */}
-      <div className="px-[var(--gutter)] pb-6 pt-0 min-[900px]:px-0 min-[900px]:py-0">
+      {/* Mobile (< 1024px): unchanged full-width "ALL PROJECTS" row under stacked cards */}
+      <div className="min-[1024px]:hidden px-[var(--gutter)] pb-6 pt-0 min-[900px]:px-0 min-[900px]:py-0">
         <a
           href="/work"
           onClick={(e) => {
