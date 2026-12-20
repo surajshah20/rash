@@ -31,7 +31,7 @@ export const Footer: React.FC = () => {
                 {studioData.brand.email}
               </a>
               <p className="text-sm mt-2" style={{ color: 'var(--fg-muted)' }}>
-                {studioData.brand.location}
+                Kathmandu &amp; Bengaluru · working worldwide
               </p>
             </div>
           </div>

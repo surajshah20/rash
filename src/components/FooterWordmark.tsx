@@ -92,8 +92,7 @@ export const FooterWordmark: React.FC = () => {
       offCtx.fillText('RASH', width / 2, height * 0.54, width * 0.92);
 
       const img = offCtx.getImageData(0, 0, width, height).data;
-      const gap = width < 520 ? 7 : 11;
-      const cells: DotCell[] = [];
+      const isMobile = width <= 640;
 
       const sampleAlpha = (sx: number, sy: number) => {
         const px = Math.max(0, Math.min(width - 1, Math.round(sx)));
@@ -101,33 +100,95 @@ export const FooterWordmark: React.FC = () => {
         return img[(py * width + px) * 4 + 3] / 255;
       };
 
-      for (let y = gap * 0.5; y < height; y += gap) {
-        for (let x = gap * 0.5; x < width; x += gap) {
-          const centerA = sampleAlpha(x, y);
-          if (centerA > 0.35) {
-            // Sample neighbors to estimate stroke interior vs edge for halftone shading
-            const offset = gap * 0.75;
-            const avgNeighbor =
-              (sampleAlpha(x - offset, y) +
-                sampleAlpha(x + offset, y) +
-                sampleAlpha(x, y - offset) +
-                sampleAlpha(x, y + offset)) /
-              4;
+      const cells: DotCell[] = [];
 
-            // Subtle vertical shading gradient across the letterform
-            const yShade = 0.85 + 0.15 * Math.sin((y / height) * Math.PI);
-            const interiorFactor = 0.52 + 0.48 * avgNeighbor;
-            const maxR = width < 520 ? 2.45 : 3.75;
-            const baseRadius = maxR * interiorFactor * yShade;
+      if (isMobile) {
+        // Measure exact ink bounding box of RASH and the right-stem stroke width of H
+        let minX = width;
+        let maxX = 0;
+        let minY = height;
+        let maxY = 0;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            if (img[(y * width + x) * 4 + 3] > 128) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
 
-            cells.push({ x, y, baseRadius, isLetter: true });
-          } else {
+        // Measure vertical stem width of H at ~35% height from top (above crossbar)
+        const scanY = Math.round(minY + (maxY - minY) * 0.3);
+        let rightStemWidth = 0;
+        let xCursor = maxX;
+        while (xCursor > minX && img[(scanY * width + xCursor) * 4 + 3] <= 128) xCursor--;
+        while (xCursor > minX && img[(scanY * width + xCursor) * 4 + 3] > 128) {
+          rightStemWidth++;
+          xCursor--;
+        }
+
+        // Each vertical stroke spans exactly 3 dots on mobile
+        const strokeWidthPx = rightStemWidth > 4 ? rightStemWidth : Math.max(12, width * 0.04);
+        const gap = Math.max(3.5, strokeWidthPx / 3);
+        const letterR = gap * 0.42;
+        const bgR = Math.max(0.65, gap * 0.14);
+
+        // Snap grid to left edge of R and center each sample point inside its cell
+        const originX = minX + gap * 0.5;
+        const originY = minY + gap * 0.5;
+        const startX = originX - Math.floor(originX / gap) * gap;
+        const startY = originY - Math.floor(originY / gap) * gap;
+
+        for (let y = startY; y < height; y += gap) {
+          for (let x = startX; x < width; x += gap) {
+            // 3x3 sub-sample cell coverage (binary on/off at >= 50% coverage)
+            const sub = gap * 0.28;
+            let cov = 0;
+            for (let sy = -1; sy <= 1; sy++) {
+              for (let sx = -1; sx <= 1; sx++) {
+                cov += sampleAlpha(x + sx * sub, y + sy * sub);
+              }
+            }
+            const isLetter = cov / 9 >= 0.5;
             cells.push({
               x,
               y,
-              baseRadius: width < 520 ? 0.75 : 1.0,
-              isLetter: false,
+              baseRadius: isLetter ? letterR : bgR,
+              isLetter,
             });
+          }
+        }
+      } else {
+        const gap = 11;
+
+        for (let y = gap * 0.5; y < height; y += gap) {
+          for (let x = gap * 0.5; x < width; x += gap) {
+            const centerA = sampleAlpha(x, y);
+            if (centerA > 0.35) {
+              const offset = gap * 0.75;
+              const avgNeighbor =
+                (sampleAlpha(x - offset, y) +
+                  sampleAlpha(x + offset, y) +
+                  sampleAlpha(x, y - offset) +
+                  sampleAlpha(x, y + offset)) /
+                4;
+
+              const yShade = 0.85 + 0.15 * Math.sin((y / height) * Math.PI);
+              const interiorFactor = 0.52 + 0.48 * avgNeighbor;
+              const maxR = 3.75;
+              const baseRadius = maxR * interiorFactor * yShade;
+
+              cells.push({ x, y, baseRadius, isLetter: true });
+            } else {
+              cells.push({
+                x,
+                y,
+                baseRadius: 1.0,
+                isLetter: false,
+              });
+            }
           }
         }
       }

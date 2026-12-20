@@ -350,8 +350,8 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
         }}
       >
         {/* Top Meta Row */}
-        <div className="grid grid-cols-3 items-center w-full gap-2 sm:gap-4">
-          <div className="justify-self-start">
+        <div className="flex flex-col gap-2 sm:grid sm:grid-cols-3 sm:items-center w-full sm:gap-4">
+          <div className="sm:justify-self-start">
             <span
               className="inline-block font-medium text-[13px] sm:text-[16px] leading-none"
               style={{
@@ -363,11 +363,22 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
             </span>
           </div>
 
-          <span className="text-center font-medium text-[12px] sm:text-[16px] uppercase tracking-[0.02em] leading-none truncate">
+          {/* Mobile (<= 640px): wrapped tags row with zero truncation */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:hidden">
+            <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
+              {categoryLabel}
+            </span>
+            <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
+              {typeLabel}
+            </span>
+          </div>
+
+          {/* Desktop (> 640px): unchanged 3-column meta row */}
+          <span className="hidden sm:inline text-center font-medium text-[16px] uppercase tracking-[0.02em] leading-none truncate">
             {categoryLabel}
           </span>
 
-          <span className="text-right font-medium text-[12px] sm:text-[16px] uppercase tracking-[0.02em] leading-none truncate">
+          <span className="hidden sm:inline text-right font-medium text-[16px] uppercase tracking-[0.02em] leading-none truncate">
             {typeLabel}
           </span>
         </div>
