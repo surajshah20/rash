@@ -86,51 +86,51 @@ export const SelectedWorkSection: React.FC = () => {
               className="motion-safe:min-[900px]:w-[82vw] motion-safe:min-[900px]:h-full motion-safe:min-[900px]:shrink-0"
             />
           ))}
-
-          {/* End-cap (~40vw on desktop, full height, page ink/paper bg, 72px round arrow) */}
-          <button
-            type="button"
-            onClick={() => navigateWithWipe('/work')}
-            data-cursor="pointer"
-            data-work-endcap
-            aria-label="View all projects"
-            className="group w-full rounded-[24px] p-8 flex items-center justify-between gap-6 border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:min-[900px]:w-[40vw] motion-safe:min-[900px]:h-full motion-safe:min-[900px]:shrink-0 motion-safe:min-[900px]:rounded-none motion-safe:min-[900px]:flex-col motion-safe:min-[900px]:justify-between motion-safe:min-[900px]:items-start motion-safe:min-[900px]:p-12 motion-safe:min-[900px]:border-y-0 motion-safe:min-[900px]:border-r-0"
-            style={{
-              backgroundColor: 'var(--bg)',
-              borderColor: 'var(--border)',
-              color: 'var(--fg)',
-              outlineColor: 'var(--focus-ring)',
-            }}
-          >
-            <span
-              className="hidden min-[900px]:block font-mono-label text-xs uppercase tracking-wider"
-              style={{ color: 'var(--fg-muted)' }}
-            >
-              Archive
-            </span>
-
-            <div className="w-full flex items-center justify-between gap-6">
-              <span className="font-display font-bold tracking-tight leading-[0.95] text-[32px] sm:text-[clamp(40px,5vw,80px)]">
-                All projects
-              </span>
-              <span
-                aria-hidden="true"
-                className="relative h-14 w-14 min-[900px]:h-[72px] min-[900px]:w-[72px] rounded-full flex items-center justify-center shrink-0 overflow-hidden"
-                style={{ backgroundColor: 'var(--fg)', color: 'var(--bg)' }}
-              >
-                <ArrowUpRight
-                  size={26}
-                  className="motion-safe:transition-all motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-6 motion-safe:group-hover:-translate-y-6 motion-safe:group-hover:opacity-0"
-                />
-                <ArrowUpRight
-                  size={26}
-                  className="motion-reduce:hidden absolute -translate-x-6 translate-y-6 opacity-0 transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
-                />
-              </span>
-            </div>
-          </button>
         </div>
       </section>
+
+      {/* Quiet full-width "ALL PROJECTS" row matching card title style and info-bar height */}
+      <div className="px-[var(--gutter)] pb-6 pt-0 min-[900px]:px-0 min-[900px]:py-0">
+        <a
+          href="/work"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateWithWipe('/work');
+          }}
+          data-cursor="pointer"
+          data-work-endcap
+          aria-label="View all projects"
+          className="group w-full h-[88px] min-[900px]:h-[clamp(124px,15svh,158px)] px-5 sm:px-8 min-[900px]:px-[40px] rounded-[24px] motion-safe:min-[900px]:rounded-none flex items-center justify-between gap-6 border transition-[border-color] duration-200 ease-out hover:!border-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-4"
+          style={{
+            backgroundColor: 'var(--bg)',
+            borderColor: 'var(--border)',
+            color: 'var(--fg)',
+            outlineColor: 'var(--focus-ring)',
+            fontFamily: "'Instrument Sans', sans-serif",
+          }}
+        >
+          <span
+            className="font-normal uppercase leading-[0.95] tracking-[-0.02em] whitespace-nowrap text-[clamp(34px,8.5vw,52px)] sm:text-[clamp(40px,5.2vw,84px)]"
+            style={{
+              fontFamily: "'Instrument Sans', sans-serif",
+              fontKerning: 'normal',
+              textRendering: 'optimizeLegibility',
+            }}
+          >
+            All projects
+          </span>
+          <span
+            aria-hidden="true"
+            className="h-12 w-12 min-[900px]:h-14 min-[900px]:w-14 rounded-full flex items-center justify-center shrink-0 border transition-[transform,border-color] duration-200 ease-out group-hover:rotate-45 group-hover:!border-[var(--fg)]"
+            style={{
+              borderColor: 'var(--border-strong)',
+              color: 'var(--fg)',
+            }}
+          >
+            <ArrowUpRight size={24} strokeWidth={1.75} />
+          </span>
+        </a>
+      </div>
     </div>
   );
 };
