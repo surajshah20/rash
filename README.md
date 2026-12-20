@@ -1,4 +1,4 @@
-# RASH — Design + Development Studio (`rash.studio`)
+# RASH — Design + Development Studio (`rashstudio.in`)
 
 Production-quality studio website built with React, TypeScript, Vite, Tailwind CSS, GSAP + ScrollTrigger, and Lenis.
 

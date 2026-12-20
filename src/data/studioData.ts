@@ -1,6 +1,7 @@
 import { formatNpr } from '../lib/format';
 
-export const STUDIO_EMAIL = 'rashstudio.co@gmail.com';
+export const SITE_URL = 'https://rashstudio.in';
+export const STUDIO_EMAIL = 'hello@rashstudio.in';
 const BLUSHBOOK_REVENUE_NPR = 103188;
 const BLUSHBOOK_REVENUE_FORMATTED = formatNpr(BLUSHBOOK_REVENUE_NPR);
 
@@ -236,7 +237,7 @@ export interface FaqItem {
 export const studioData = {
   brand: {
     name: 'RASH',
-    domain: 'rash.studio',
+    domain: 'rashstudio.in',
     descriptor: 'Design + Development Studio',
     summary: "We're two people: one designs, one builds. Together we take your idea from first sketch to a live product.",
     tagline: 'Design it. Build it. Ship it.',
