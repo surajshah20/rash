@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { STUDIO_EMAIL, studioData } from '../data/studioData';
+import { RASH_LINKEDIN_URL, STUDIO_EMAIL, studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
 import { SplitText } from '../components/reactbits/SplitText';
 import { Magnet } from '../components/reactbits/Magnet';
@@ -246,6 +246,19 @@ export const ContactPage: React.FC = () => {
             >
               {STUDIO_EMAIL}
             </a>
+            <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>
+              or find us on{' '}
+              <a
+                href={RASH_LINKEDIN_URL}
+                target="_blank"
+                rel="noopener"
+                data-cursor="pointer"
+                className="underline underline-offset-4 hover:opacity-75 transition-opacity"
+                style={{ color: 'var(--fg)' }}
+              >
+                LinkedIn ↗
+              </a>
+            </p>
             <span className="text-sm" style={{ color: 'var(--fg-muted)' }}>
               {studioData.brand.location}
             </span>

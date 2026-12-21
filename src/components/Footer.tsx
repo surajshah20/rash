@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { usePageTransition } from '../context/TransitionContext';
-import { studioData } from '../data/studioData';
+import { RASH_LINKEDIN_URL, studioData } from '../data/studioData';
 import { scrollToTop } from '../lib/animations';
 import { FooterWordmark } from './FooterWordmark';
 
@@ -90,6 +90,25 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
           )}
+
+          <div className="lg:col-span-2">
+            <p className="text-xs uppercase tracking-wider mb-4" style={{ color: 'var(--fg-muted)' }}>
+              Elsewhere
+            </p>
+            <ul className="flex flex-col gap-2.5 text-sm font-medium">
+              <li>
+                <a
+                  href={RASH_LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener"
+                  data-cursor="pointer"
+                  className="hover:opacity-70"
+                >
+                  LinkedIn ↗
+                </a>
+              </li>
+            </ul>
+          </div>
 
           <div className="lg:col-span-2 flex lg:justify-end items-start">
             <button

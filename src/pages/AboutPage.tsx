@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { studioData } from '../data/studioData';
+import { SAGAR_LINKEDIN_URL, studioData } from '../data/studioData';
 import { useTheme } from '../context/ThemeContext';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { SplitText } from '../components/reactbits/SplitText';
@@ -70,6 +70,62 @@ export const AboutPage: React.FC = () => {
         <p className="mt-6 text-lg sm:text-2xl max-w-3xl leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
           {studioData.about.intro}
         </p>
+
+        {/* Direct team contacts */}
+        <div
+          className="mt-10 pt-8 border-t grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-base" style={{ color: 'var(--fg)' }}>
+              Sagar Shah
+            </span>
+            <div className="flex flex-wrap items-center gap-2" style={{ color: 'var(--fg-muted)' }}>
+              <a
+                href="mailto:sagar@rashstudio.in"
+                data-cursor="pointer"
+                className="hover:underline underline-offset-4"
+                style={{ color: 'var(--fg)' }}
+              >
+                sagar@rashstudio.in
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href={SAGAR_LINKEDIN_URL}
+                target="_blank"
+                rel="noopener"
+                data-cursor="pointer"
+                className="hover:underline underline-offset-4"
+                style={{ color: 'var(--fg)' }}
+              >
+                LinkedIn ↗
+              </a>
+            </div>
+            <a
+              href={SAGAR_LINKEDIN_URL}
+              target="_blank"
+              rel="noopener"
+              className="text-xs hover:underline underline-offset-4 w-fit"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              Shares design work with 10k+ people on LinkedIn.
+            </a>
+          </div>
+
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium text-base" style={{ color: 'var(--fg)' }}>
+              Suraj Shah
+            </span>
+            <a
+              href="mailto:suraj@rashstudio.in"
+              data-cursor="pointer"
+              className="hover:underline underline-offset-4 w-fit"
+              style={{ color: 'var(--fg)' }}
+            >
+              suraj@rashstudio.in
+            </a>
+          </div>
+        </div>
 
         {/* Values */}
         <section className="py-16 sm:py-24">

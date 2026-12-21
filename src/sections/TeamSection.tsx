@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/animations';
 import { usePageTransition } from '../context/TransitionContext';
 import { useStudioClocks } from '../hooks/useStudioClocks';
+import { SAGAR_LINKEDIN_URL } from '../data/studioData';
 import './TeamSection.css';
 
 type PersonId = 'sagar' | 'suraj';
@@ -1006,6 +1007,18 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                     {member.name}
                   </div>
                   <div>{member.captionLine}</div>
+                  {member.id === 'sagar' && (
+                    <a
+                      href={SAGAR_LINKEDIN_URL}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-1 inline-block text-xs hover:underline underline-offset-4 transition-colors"
+                      style={{ color: 'var(--fg-muted)' }}
+                    >
+                      LinkedIn ↗
+                    </a>
+                  )}
                 </div>
               );
             })}

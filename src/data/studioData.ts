@@ -2,6 +2,8 @@ import { formatNpr } from '../lib/format';
 
 export const SITE_URL = 'https://rashstudio.in';
 export const STUDIO_EMAIL = 'hello@rashstudio.in';
+export const RASH_LINKEDIN_URL = 'https://www.linkedin.com/company/rashstudio/';
+export const SAGAR_LINKEDIN_URL = 'https://www.linkedin.com/in/sagar-shah-389980319/';
 const BLUSHBOOK_REVENUE_NPR = 103188;
 const BLUSHBOOK_REVENUE_FORMATTED = formatNpr(BLUSHBOOK_REVENUE_NPR);
 
