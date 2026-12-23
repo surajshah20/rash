@@ -88,3 +88,22 @@
   font-size: var(--text-caption);
   line-height: 1.45;
 }
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-hero-img-resp {
+  object-position: var(--hero-pos-mobile, 50% 50%);
+}
+
+@media (min-width: 768px) {
+  .cs-hero-img-resp {
+    object-position: var(--hero-pos-desktop, 50% 50%);
+  }
+}

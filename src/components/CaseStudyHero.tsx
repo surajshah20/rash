@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '../lib/animations';
@@ -11,6 +11,8 @@ export interface CaseStudyHeroMetaItem {
 export interface CaseStudyHeroProps {
   title: string;
   titleColor?: string;
+  titleMaxWidth?: string;
+  mobileTitleTop?: boolean;
   imageSrc: string;
   imageSrcSet?: string;
   imageType?: string;
@@ -20,6 +22,10 @@ export interface CaseStudyHeroProps {
   imageWidth: number;
   imageHeight: number;
   objectPosition?: string;
+  mobileObjectPosition?: string;
+  desktopTitlePositionClass?: string;
+  desktopImageShiftX?: string;
+  desktopBgColor?: string;
   viewTransitionName?: string;
   bottomGradient?: boolean;
   eyebrow: string;
@@ -37,6 +43,8 @@ export interface CaseStudyHeroProps {
 export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
   title,
   titleColor = '#FFFFFF',
+  titleMaxWidth,
+  mobileTitleTop = false,
   imageSrc,
   imageSrcSet,
   imageType = 'image/webp',
@@ -46,6 +54,10 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
   imageWidth,
   imageHeight,
   objectPosition = '50% 50%',
+  mobileObjectPosition,
+  desktopTitlePositionClass,
+  desktopImageShiftX,
+  desktopBgColor,
   viewTransitionName,
   bottomGradient = false,
   eyebrow,
@@ -59,12 +71,12 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
   const clipRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const [backVisible, setBackVisible] = useState(true);
 
   const reduced = typeof window !== 'undefined' ? prefersReducedMotion() : false;
 
   const handleBackToWork = () => {
     navigate('/');
-    // Wait for Home route to mount, then scroll straight to #work
     let attempts = 0;
     const tryScroll = () => {
       const target = document.getElementById('work');
@@ -77,6 +89,42 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
     };
     window.setTimeout(tryScroll, 60);
   };
+
+  // Back button: visible at top (scrollY < 80), hide on scroll down (>8px), show on scroll up (>8px)
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const currentY = window.scrollY;
+      if (currentY < 80) {
+        setBackVisible(true);
+        lastY = currentY;
+        return;
+      }
+      const delta = currentY - lastY;
+      if (Math.abs(delta) < 8) return;
+      if (delta > 0) {
+        setBackVisible(false);
+      } else {
+        setBackVisible(true);
+      }
+      lastY = currentY;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     if (reduced) return;
@@ -102,7 +150,6 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            // Hide sticky layer completely once collapsed so no strip/half-title ever lingers
             if (self.progress >= 0.998) {
               sticky.style.visibility = 'hidden';
               sticky.style.opacity = '0';
@@ -148,15 +195,21 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
     };
   }, [reduced]);
 
+  const titlePosClasses = mobileTitleTop
+    ? `top-[72px] left-0 right-0 ${desktopTitlePositionClass ?? 'md:top-auto md:bottom-0'}`
+    : 'bottom-0 left-0 right-0';
+
+  const heroImgClass = mobileObjectPosition ? 'cs-hero-img-resp w-full h-full block object-cover' : 'w-full h-full block object-cover';
+
   return (
     <>
-      {/* Fixed top-left "← Back" pill (replaces top nav on all /work/* pages) */}
+      {/* Fixed top-left "← Back" pill (visible at top & on scroll up, hidden on scroll down) */}
       <button
         type="button"
         onClick={handleBackToWork}
         data-cursor="pointer"
         aria-label="Back to selected work"
-        className="fixed top-4 left-4 sm:top-6 sm:left-6 z-[60] inline-flex items-center gap-2 rounded-full text-[14px] sm:text-[15px] font-medium leading-none transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-3"
+        className="fixed top-4 left-4 sm:top-6 sm:left-6 z-[60] inline-flex items-center gap-2 rounded-full text-[14px] sm:text-[15px] font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-3"
         style={{
           padding: '10px 16px',
           backgroundColor: 'rgba(255, 255, 255, 0.85)',
@@ -165,6 +218,10 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
           border: '1px solid rgba(0, 0, 0, 0.08)',
           color: '#111111',
           outlineColor: '#111111',
+          transform: backVisible ? 'translateY(0)' : 'translateY(-120%)',
+          opacity: backVisible ? 1 : 0,
+          pointerEvents: backVisible ? 'auto' : 'none',
+          transition: 'transform 250ms ease, opacity 250ms ease',
         }}
       >
         <ArrowLeft size={15} strokeWidth={1.85} aria-hidden="true" />
@@ -194,42 +251,56 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
             ref={clipRef}
             className="absolute inset-0 w-full h-full overflow-hidden"
             style={{
+              backgroundColor: desktopBgColor ?? 'transparent',
               clipPath: 'inset(0% 0% 0% 0%)',
               willChange: reduced ? undefined : 'clip-path',
             }}
           >
-            <picture className="block w-full h-full">
-              {mobileImageSrc && (
-                <source
-                  media="(max-width: 767px)"
-                  srcSet={mobileImageSrc}
-                  type={mobileImageType}
+            <div
+              className="w-full h-full"
+              style={
+                desktopImageShiftX
+                  ? { transform: `translateX(${desktopImageShiftX})` }
+                  : undefined
+              }
+            >
+              <picture className="block w-full h-full">
+                {mobileImageSrc && (
+                  <source
+                    media="(max-width: 767px)"
+                    srcSet={mobileImageSrc}
+                    type={mobileImageType}
+                  />
+                )}
+                {imageSrcSet && (
+                  <source srcSet={imageSrcSet} sizes="100vw" type={imageType} />
+                )}
+                <img
+                  ref={imgRef}
+                  src={imageSrc}
+                  alt={imageAlt}
+                  width={imageWidth}
+                  height={imageHeight}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  className={heroImgClass}
+                  style={
+                    {
+                      objectPosition: mobileObjectPosition ? undefined : objectPosition,
+                      '--hero-pos-mobile': mobileObjectPosition ?? objectPosition,
+                      '--hero-pos-desktop': objectPosition,
+                      transform: reduced ? 'none' : 'scale(1.03)',
+                      transformOrigin: 'center center',
+                      willChange: reduced ? undefined : 'transform',
+                      viewTransitionName,
+                    } as React.CSSProperties
+                  }
                 />
-              )}
-              {imageSrcSet && (
-                <source srcSet={imageSrcSet} sizes="100vw" type={imageType} />
-              )}
-              <img
-                ref={imgRef}
-                src={imageSrc}
-                alt={imageAlt}
-                width={imageWidth}
-                height={imageHeight}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="w-full h-full block object-cover"
-                style={{
-                  objectPosition,
-                  transform: reduced ? 'none' : 'scale(1.03)',
-                  transformOrigin: 'center center',
-                  willChange: reduced ? undefined : 'transform',
-                  viewTransitionName,
-                }}
-              />
-            </picture>
+              </picture>
+            </div>
 
-            {/* Light bottom gradient ONLY when requested (Blushbook photo) */}
+            {/* Light bottom gradient ONLY on Blushbook photo */}
             {bottomGradient && (
               <div
                 aria-hidden="true"
@@ -242,10 +313,10 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
             )}
           </div>
 
-          {/* Bottom-left title — clamp(40px, 6vw, 104px), 48px desktop / 20px mobile padding */}
+          {/* Title — clamp(40px, 6vw, 104px), 48px desktop / 20px mobile padding */}
           <div
             ref={titleRef}
-            className="pointer-events-none absolute inset-x-0 bottom-0 p-[20px] md:p-[48px] z-10"
+            className={`pointer-events-none absolute ${titlePosClasses} p-[20px] md:p-[48px] z-10`}
             style={{ willChange: reduced ? undefined : 'transform' }}
           >
             <h1
@@ -253,6 +324,7 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
               style={{
                 fontSize: 'clamp(40px, 6vw, 104px)',
                 color: titleColor,
+                maxWidth: titleMaxWidth,
               }}
             >
               {title}
@@ -277,7 +349,6 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-            {/* Left: short project summary + action link */}
             <div className="lg:col-span-7 flex flex-col gap-5 max-w-[60ch]">
               {paragraphs.map((text, idx) => (
                 <p
@@ -322,7 +393,6 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
               )}
             </div>
 
-            {/* Right: 12px uppercase #6B6B6B labels, crisp black values */}
             <dl className="lg:col-span-5 grid grid-cols-2 gap-x-8 gap-y-6">
               {meta.map((item) => (
                 <div key={item.label}>

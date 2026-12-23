@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
@@ -1050,12 +1050,17 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
       {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
       <CaseStudyHero
         title={project.title}
-        titleColor="#111111"
+        titleColor="#2650BF"
+        titleMaxWidth="45vw"
+        mobileTitleTop
+        desktopTitlePositionClass="md:top-[36%] md:bottom-auto"
+        desktopBgColor="#EBF0FA"
         imageSrc={zt.hero.cover}
         imageAlt={zt.hero.coverAlt}
         imageWidth={zt.hero.coverWidth}
         imageHeight={zt.hero.coverHeight}
-        objectPosition="65% 38%"
+        objectPosition="10% 38%"
+        mobileObjectPosition="50% 42%"
         viewTransitionName="zentrade-cover"
         bottomGradient={false}
         eyebrow="UX Case Study · UI/UX Design"
@@ -2015,6 +2020,21 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
 }) => {
   const data = studioData.zumloCaseStudy;
   const pageRef = useRef<HTMLElement>(null);
+  const screensScrollRef = useRef<HTMLDivElement>(null);
+  const [screensProgress, setScreensProgress] = useState(0);
+
+  const handleScreensScroll = () => {
+    const el = screensScrollRef.current;
+    if (!el) return;
+    const max = Math.max(1, el.scrollWidth - el.clientWidth);
+    setScreensProgress(Math.min(1, Math.max(0, el.scrollLeft / max)));
+  };
+
+  const scrollScreensBy = (dir: -1 | 1) => {
+    const el = screensScrollRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 302, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -2058,7 +2078,7 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
       {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
       <CaseStudyHero
         title={data.hero.title}
-        titleColor="#111111"
+        titleColor="#04364A"
         imageSrc="/work/zumlo/hero/zumlo-hero-desktop-2880x1440.jpg"
         imageType="image/jpeg"
         mobileImageSrc="/work/zumlo/hero/zumlo-hero-mobile-1170x2080.jpg"
@@ -2180,23 +2200,55 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
         className="py-16 sm:py-24 border-b"
         style={{ borderColor: 'var(--border)' }}
       >
-        <div className="container-rash mb-8 sm:mb-10">
-          <span
-            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            {data.screens.eyebrow}
-          </span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-            {data.screens.heading}
-          </h2>
+        <div className="container-rash mb-8 sm:mb-10 flex items-end justify-between gap-6">
+          <div>
+            <span
+              className="font-mono-label text-[12px] uppercase tracking-[0.08em] block mb-3"
+              style={{ color: 'var(--fg-muted)' }}
+            >
+              {data.screens.eyebrow}
+            </span>
+            <h2
+              className="font-display font-bold tracking-tight leading-[1.12]"
+              style={{ fontSize: 'clamp(28px, 3.2vw, 48px)' }}
+            >
+              {data.screens.heading}
+            </h2>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollScreensBy(-1)}
+              aria-label="Scroll screens left"
+              className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollScreensBy(1)}
+              aria-label="Scroll screens right"
+              className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
+            >
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
 
         <div
-          className="overflow-x-auto pb-4 px-[var(--gutter)] snap-x snap-mandatory"
-          style={{ scrollbarWidth: 'thin' }}
+          ref={screensScrollRef}
+          onScroll={handleScreensScroll}
+          className="overflow-x-auto pb-2 snap-x snap-mandatory hide-scrollbar"
+          style={{
+            paddingInline: 'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
+            scrollPaddingInline:
+              'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
+          }}
         >
-          <div className="flex gap-6 sm:gap-8 w-max max-w-none pr-[var(--gutter)]">
+          <div className="flex gap-4 md:gap-8 w-max max-w-none">
             {data.screens.items.map((screen) => (
               <figure key={screen.src} className="w-[240px] sm:w-[270px] shrink-0 snap-start">
                 <div
@@ -2215,13 +2267,31 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
                   </div>
                 </div>
                 <figcaption
-                  className="mt-3 text-center font-mono-label text-xs uppercase tracking-wider"
+                  className="mt-3 text-center font-mono-label text-[12px] uppercase tracking-[0.08em]"
                   style={{ color: 'var(--fg-muted)' }}
                 >
                   {screen.label}
                 </figcaption>
               </figure>
             ))}
+          </div>
+        </div>
+
+        {/* Custom thin 2px progress line */}
+        <div className="container-rash mt-8">
+          <div
+            className="relative w-full h-[2px] rounded-full overflow-hidden"
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.08)' }}
+            aria-hidden="true"
+          >
+            <div
+              className="absolute top-0 left-0 h-full transition-transform duration-150 ease-out"
+              style={{
+                width: '32%',
+                backgroundColor: '#111111',
+                transform: `translateX(${(screensProgress * 68) / 0.32}%)`,
+              }}
+            />
           </div>
         </div>
       </section>
