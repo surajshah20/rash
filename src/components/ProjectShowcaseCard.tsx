@@ -282,25 +282,26 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
       }}
       aria-label={`Open ${project.title} case study`}
       {...panelAttr}
-      className={`group flex flex-col w-full ${radiusClass} overflow-hidden text-left border focus-visible:outline-2 focus-visible:outline-offset-4 ${className}`}
+      className={`group flex flex-col w-full ${radiusClass} overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-4 ${className}`}
       style={{
-        backgroundColor: theme.bg,
+        backgroundColor: 'transparent',
         color: theme.fg,
-        borderColor: 'var(--border-subtle)',
+        border: 'none',
+        boxShadow: 'none',
         outlineColor: 'var(--focus-ring)',
         ...style,
       }}
     >
-      {/* Continuous Image Area (card barColor background shows when media clip is inset) */}
+      {/* Continuous Image Area */}
       <div
         data-cursor="view"
         className="relative w-full aspect-[4/3] motion-safe:min-[900px]:aspect-auto motion-safe:min-[900px]:flex-1 motion-safe:min-[900px]:min-h-0 overflow-hidden shrink-0"
-        style={{ backgroundColor: theme.bg }}
+        style={{ backgroundColor: 'transparent', border: 'none', boxShadow: 'none' }}
       >
         {showIndexBadge && (
           <span
             aria-hidden="true"
-            className="hidden min-[900px]:inline-block absolute top-4 right-5 z-10 text-[12px] leading-none font-medium tracking-wider text-white bg-black/55 backdrop-blur-sm px-2.5 py-1.5 rounded-full pointer-events-none select-none"
+            className="hidden min-[900px]:inline-block absolute top-[20px] right-[20px] z-10 text-[12px] leading-none font-medium tracking-wider text-white bg-black/62 px-2.5 py-1.5 rounded-full pointer-events-none select-none"
             style={{ fontFamily: "'Instrument Sans', sans-serif" }}
           >
             {indexLabel}
