@@ -98,11 +98,7 @@ export const CtaSection: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateWithWipe('/contact')}
-              className="inline-flex items-center gap-3 rounded-full px-8 py-4 text-base sm:text-lg font-semibold transition-transform hover:-translate-y-0.5 active:scale-95 shrink-0"
-              style={{
-                backgroundColor: '#F4F3EE',
-                color: '#0B0B0A',
-              }}
+              className="inline-flex items-center gap-3 rounded-full px-8 py-4 text-base sm:text-lg font-semibold border border-[#FFFFFF] bg-[#FFFFFF] text-[#111111] transition-colors duration-200 hover:bg-[#111111] hover:text-[#FFFFFF] active:scale-95 shrink-0"
             >
               Let&apos;s talk
               <ArrowUpRight size={20} />

@@ -156,11 +156,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
           <button
             type="button"
             onClick={() => navigateWithWipe('/contact')}
-            className="rounded-full px-5 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
+            className="btn-cta-mono rounded-full px-5 py-2 text-sm font-semibold"
           >
             {studioData.nav.cta}
           </button>
@@ -212,11 +208,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
           <button
             type="button"
             onClick={() => navigateWithWipe('/contact')}
-            className="mt-2 rounded-full px-5 py-3 text-base font-semibold text-center"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-fg)',
-            }}
+            className="btn-cta-mono mt-2 rounded-full px-5 py-3 text-base font-semibold text-center"
           >
             {studioData.nav.cta}
           </button>

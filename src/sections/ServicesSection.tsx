@@ -65,7 +65,7 @@ export const ServicesSection: React.FC = () => {
                       className="border-b px-4 sm:px-6 py-8 sm:py-12 transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       style={{
                         borderColor: 'rgba(248, 248, 247, 0.16)',
-                        backgroundColor: isRowActive ? '#0E3B2A' : 'transparent',
+                        backgroundColor: isRowActive ? '#222222' : 'transparent',
                         color: '#F8F8F7',
                       }}
                     >

@@ -1,12 +1,12 @@
 :root {
-  /* Core Palette: Pure White + Ink + Deep Green Accent */
+  /* Core Palette: Pure White + Monochrome Ink */
   --color-paper: #FFFFFF;
   --color-paper-soft: #F4F3EE;
-  --color-ink: #0B0B0A;
-  --color-deep-green: #0E3B2A;
-  --color-deep-green-soft: #175B41;
-  --color-deep-green-tint: color-mix(in srgb, var(--color-deep-green) 28%, var(--color-paper) 72%);
-  --accent-glow: var(--color-deep-green-tint);
+  --color-ink: #111111;
+  --color-deep-green: #111111;
+  --color-deep-green-soft: #2A2A2A;
+  --color-deep-green-tint: rgba(17, 17, 17, 0.14);
+  --accent-glow: rgba(17, 17, 17, 0.12);
 
   /* Radii */
   --radius-pill: 999px;
@@ -42,9 +42,9 @@
   --border-subtle: rgba(0, 0, 0, 0.06);
   --border-strong: rgba(11, 11, 10, 0.28);
   --nav-bg: #FFFFFF;
-  --accent: var(--color-deep-green);
+  --accent: #111111;
   --accent-fg: #FFFFFF;
-  --focus-ring: var(--color-deep-green);
+  --focus-ring: #111111;
 }
 
 [data-theme='dev'] {
@@ -60,9 +60,9 @@
   --border-subtle: rgba(244, 243, 238, 0.1);
   --border-strong: rgba(244, 243, 238, 0.3);
   --nav-bg: rgba(11, 11, 10, 0.92);
-  --accent: var(--color-deep-green-soft);
-  --accent-fg: var(--color-paper-soft);
-  --focus-ring: var(--color-deep-green-tint);
+  --accent: #FFFFFF;
+  --accent-fg: #111111;
+  --focus-ring: #FFFFFF;
 }
 
 html {

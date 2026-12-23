@@ -146,7 +146,7 @@ const ExtrudedHalftoneR: React.FC<{
     () => ({
       uDotColor: { value: new THREE.Color(isDevMode ? '#F4F3EE' : '#0B0B0A') },
       uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#FFFFFF') },
-      uAccentColor: { value: new THREE.Color(isDevMode ? '#8FD4B4' : '#0E3B2A') },
+      uAccentColor: { value: new THREE.Color(isDevMode ? '#FFFFFF' : '#111111') },
       uResolution: { value: new THREE.Vector2(500, 500) },
     }),
     []
@@ -191,7 +191,7 @@ const ExtrudedHalftoneR: React.FC<{
       {/* Single small lime accent dot fully inside the card */}
       <mesh position={[0.74, 0.88, 0.28]}>
         <sphereGeometry args={[0.075, 20, 20]} />
-        <meshBasicMaterial color={isDevMode ? '#8FD4B4' : '#0E3B2A'} />
+        <meshBasicMaterial color={isDevMode ? '#FFFFFF' : '#111111'} />
       </mesh>
     </group>
   );
@@ -208,7 +208,7 @@ const PortraitHalftonePlane: React.FC<{
       uTexture: { value: texture },
       uDotColor: { value: new THREE.Color(isDevMode ? '#F4F3EE' : '#0B0B0A') },
       uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#FFFFFF') },
-      uAccentColor: { value: new THREE.Color(isDevMode ? '#8FD4B4' : '#0E3B2A') },
+      uAccentColor: { value: new THREE.Color(isDevMode ? '#FFFFFF' : '#111111') },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uTime: { value: 0 },
     }),

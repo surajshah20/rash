@@ -107,3 +107,17 @@
     object-position: var(--hero-pos-desktop, 50% 50%);
   }
 }
+
+/* Monochrome "Let's talk" CTA button (inverts on hover, 200ms) */
+.btn-cta-mono {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border: 1px solid var(--accent);
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.btn-cta-mono:hover {
+  background-color: var(--accent-fg);
+  color: var(--accent);
+  border-color: var(--accent);
+}

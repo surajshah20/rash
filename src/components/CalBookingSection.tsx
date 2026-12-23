@@ -29,17 +29,17 @@ interface CalBookingPanelProps {
 
 const CAL_CSS_VARS_PER_THEME = {
   light: {
-    'cal-brand': '#0E3B2A',
-    'cal-brand-emphasis': '#175B41',
-    'cal-brand-text': '#F8F8F7',
+    'cal-brand': '#111111',
+    'cal-brand-emphasis': '#2A2A2A',
+    'cal-brand-text': '#FFFFFF',
     'cal-bg': '#FFFFFF',
-    'cal-bg-emphasis': '#F8F8F7',
-    'cal-border-subtle': 'rgba(11, 11, 10, 0.10)',
+    'cal-bg-emphasis': '#F5F5F5',
+    'cal-border-subtle': 'rgba(17, 17, 17, 0.10)',
   },
   dark: {
-    'cal-brand': '#175B41',
-    'cal-brand-emphasis': '#0E3B2A',
-    'cal-brand-text': '#F8F8F7',
+    'cal-brand': '#FFFFFF',
+    'cal-brand-emphasis': '#E5E5E5',
+    'cal-brand-text': '#111111',
     'cal-bg': '#171715',
     'cal-bg-emphasis': '#1F1F1C',
     'cal-border-subtle': 'rgba(244, 243, 238, 0.12)',
