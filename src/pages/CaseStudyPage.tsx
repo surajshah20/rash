@@ -336,7 +336,7 @@ const BlushbookCaseStudy: React.FC = () => {
               >
                 {data.storefront.hero.step}
               </span>
-              <p className="text-sm sm:text-base font-medium max-w-[65ch]" style={{ color: palette.ink }}>
+              <p className="text-sm sm:text-base font-medium max-w-[65ch]" style={{ color: 'var(--section-subtitle)' }}>
                 {data.storefront.hero.caption}
               </p>
             </figcaption>
@@ -366,7 +366,7 @@ const BlushbookCaseStudy: React.FC = () => {
                   >
                     {item.step}
                   </span>
-                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: palette.ink }}>
+                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: 'var(--section-subtitle)' }}>
                     {item.caption}
                   </p>
                 </figcaption>
@@ -398,7 +398,7 @@ const BlushbookCaseStudy: React.FC = () => {
                   >
                     {item.step}
                   </span>
-                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: palette.ink }}>
+                  <p className="text-sm sm:text-base font-medium max-w-[60ch]" style={{ color: 'var(--section-subtitle)' }}>
                     {item.caption}
                   </p>
                 </figcaption>
@@ -500,7 +500,7 @@ const BlushbookCaseStudy: React.FC = () => {
                   onClick={() => setShowFullWalkthrough((prev) => !prev)}
                   data-cursor="pointer"
                   className="text-sm font-semibold underline underline-offset-4 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FB5093]"
-                  style={{ color: palette.ink }}
+                  style={{ color: 'var(--fg)' }}
                 >
                   {showFullWalkthrough
                     ? 'Back to silent AI Mode loop'
@@ -564,7 +564,7 @@ const BlushbookCaseStudy: React.FC = () => {
                   >
                     Step {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <p className="text-base sm:text-lg font-medium leading-snug" style={{ color: palette.ink }}>
+                  <p className="text-base sm:text-lg font-medium leading-snug" style={{ color: 'var(--section-subtitle)' }}>
                     {screen.caption}
                   </p>
                 </figcaption>
