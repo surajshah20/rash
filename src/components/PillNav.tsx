@@ -15,18 +15,15 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
   const [isScrolled, setIsScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 8 : false
   );
-  const [overHero, setOverHero] = useState(() =>
-    typeof document !== 'undefined'
-      ? document.documentElement.getAttribute('data-nav-over-hero') === 'true'
-      : false
-  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const lastScrollY = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
 
+  const isCaseStudy = location.pathname.startsWith('/work/');
+
   useEffect(() => {
     const el = headerRef.current;
-    if (!el) return;
+    if (!el || isCaseStudy) return;
     const syncNavHeight = () => {
       const h = Math.round(el.getBoundingClientRect().height);
       if (h > 0) {
@@ -41,19 +38,14 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
       ro.disconnect();
       window.removeEventListener('resize', syncNavHeight);
     };
-  }, []);
+  }, [isCaseStudy]);
 
   useEffect(() => {
     setMobileOpen(false);
-    const syncHeroState = () => {
-      setOverHero(document.documentElement.getAttribute('data-nav-over-hero') === 'true');
-    };
-    syncHeroState();
-    window.addEventListener('rash:nav-hero-change', syncHeroState);
-    return () => window.removeEventListener('rash:nav-hero-change', syncHeroState);
   }, [location.pathname]);
 
   useEffect(() => {
+    if (isCaseStudy) return;
     const onScroll = () => {
       const currentY = window.scrollY;
       setIsScrolled(currentY > 8);
@@ -71,7 +63,9 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [mobileOpen]);
+  }, [mobileOpen, isCaseStudy]);
+
+  if (isCaseStudy) return null;
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -81,20 +75,14 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
     });
   };
 
-  const isHeroTransparent = overHero && !mobileOpen;
-
   return (
     <header
       ref={headerRef}
       className="fixed top-0 left-0 right-0 z-50 border-b"
       style={{
-        backgroundColor: isHeroTransparent ? 'transparent' : isScrolled ? 'var(--bg)' : 'transparent',
-        borderColor: isHeroTransparent
-          ? 'transparent'
-          : isScrolled
-            ? 'var(--border-subtle)'
-            : 'transparent',
-        color: isHeroTransparent ? '#FFFFFF' : 'var(--fg)',
+        backgroundColor: isScrolled ? 'var(--bg)' : 'transparent',
+        borderColor: isScrolled ? 'var(--border-subtle)' : 'transparent',
+        color: 'var(--fg)',
         opacity: ready ? 1 : 0,
         transform: !ready
           ? 'translateY(-12px)'
@@ -102,7 +90,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             ? 'translateY(-100%)'
             : 'translateY(0%)',
         transition:
-          'background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+          'background-color 150ms ease, border-color 150ms ease, transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
     >
       <nav
@@ -119,11 +107,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
           className="inline-flex items-center hover:opacity-75 transition-opacity"
         >
           <img
-            src={
-              isHeroTransparent || isDevMode
-                ? '/brand/RASH-mark-paper.svg'
-                : '/brand/RASH-mark-ink.svg'
-            }
+            src={isDevMode ? '/brand/RASH-mark-paper.svg' : '/brand/RASH-mark-ink.svg'}
             alt="RASH"
             width={693}
             height={780}
@@ -145,8 +129,8 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
                   onClick={() => navigateWithWipe(link.to)}
                   className="text-sm font-medium transition-opacity hover:opacity-100"
                   style={{
-                    color: isHeroTransparent ? '#FFFFFF' : 'var(--fg)',
-                    opacity: active ? 1 : isHeroTransparent ? 0.88 : 0.72,
+                    color: 'var(--fg)',
+                    opacity: active ? 1 : 0.72,
                     textDecoration: active ? 'underline' : 'none',
                     textUnderlineOffset: '6px',
                   }}
@@ -157,22 +141,14 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             })}
           </div>
 
-          <div
-            className="h-4 w-px"
-            style={{
-              backgroundColor: isHeroTransparent ? 'rgba(255,255,255,0.4)' : 'var(--border)',
-            }}
-          />
+          <div className="h-4 w-px" style={{ backgroundColor: 'var(--border)' }} />
 
           <button
             type="button"
             onClick={handleToggle}
             aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
             className="inline-flex items-center justify-center h-9 w-9 rounded-full border transition-colors hover:bg-[var(--border)]"
-            style={{
-              borderColor: isHeroTransparent ? 'rgba(255,255,255,0.45)' : 'var(--border)',
-              color: isHeroTransparent ? '#FFFFFF' : 'var(--fg)',
-            }}
+            style={{ borderColor: 'var(--border)' }}
           >
             {isDevMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -197,10 +173,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             onClick={handleToggle}
             aria-label={isDevMode ? 'Switch to light theme' : 'Switch to dark theme'}
             className="inline-flex items-center justify-center h-9 w-9 rounded-full border"
-            style={{
-              borderColor: isHeroTransparent ? 'rgba(255,255,255,0.45)' : 'var(--border)',
-              color: isHeroTransparent ? '#FFFFFF' : 'var(--fg)',
-            }}
+            style={{ borderColor: 'var(--border)' }}
           >
             {isDevMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -210,10 +183,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             className="p-2 rounded-md border"
-            style={{
-              borderColor: isHeroTransparent ? 'rgba(255,255,255,0.45)' : 'var(--border)',
-              color: isHeroTransparent ? '#FFFFFF' : 'var(--fg)',
-            }}
+            style={{ borderColor: 'var(--border)' }}
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>

@@ -170,13 +170,14 @@ const BlushbookCaseStudy: React.FC = () => {
       {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
       <CaseStudyHero
         title={data.hero.title}
+        titleColor="#FFFFFF"
         imageSrc="/work/blushbook/blush-cover-draft.png"
         imageSrcSet="/work/blushbook/cover-1280.webp 1280w, /work/blushbook/cover-1920.webp 1920w, /work/blushbook/cover-2880.webp 2880w"
         imageType="image/webp"
         imageAlt={data.hero.imageAlt}
         imageWidth={2880}
         imageHeight={1370}
-        objectPosition="50% 45%"
+        objectPosition="50% 48%"
         viewTransitionName="blushbook-cover"
         bottomGradient
         eyebrow="Photo Books · E-commerce · Web App"
@@ -1049,13 +1050,14 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
       {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
       <CaseStudyHero
         title={project.title}
+        titleColor="#111111"
         imageSrc={zt.hero.cover}
         imageAlt={zt.hero.coverAlt}
         imageWidth={zt.hero.coverWidth}
         imageHeight={zt.hero.coverHeight}
-        objectPosition="50% 38%"
+        objectPosition="65% 38%"
         viewTransitionName="zentrade-cover"
-        bottomGradient
+        bottomGradient={false}
         eyebrow="UX Case Study · UI/UX Design"
         paragraphs={zt.overview.paragraphs.slice(0, 2)}
         meta={zt.hero.facts.map((fact) => ({ label: fact.label, value: fact.value }))}
@@ -2056,15 +2058,17 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
       {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
       <CaseStudyHero
         title={data.hero.title}
-        imageSrc={data.hero.cover}
-        imageSrcSet={`${data.hero.cover1440} 1440w, ${data.hero.cover} 2880w`}
-        imageType="image/png"
+        titleColor="#111111"
+        imageSrc="/work/zumlo/hero/zumlo-hero-desktop-2880x1440.jpg"
+        imageType="image/jpeg"
+        mobileImageSrc="/work/zumlo/hero/zumlo-hero-mobile-1170x2080.jpg"
+        mobileImageType="image/jpeg"
         imageAlt={data.hero.coverAlt}
-        imageWidth={2880}
-        imageHeight={1370}
-        objectPosition="50% 42%"
+        imageWidth={2000}
+        imageHeight={1000}
+        objectPosition="center center"
         viewTransitionName={`${project.slug}-cover`}
-        bottomGradient
+        bottomGradient={false}
         eyebrow="Mobile App · UI/UX · Wellness"
         paragraphs={[data.hero.subline, data.idea.body]}
         meta={[
@@ -2076,19 +2080,22 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
       {/* 2. THE IDEA */}
       <section
         data-zumlo-reveal
-        className="container-rash py-16 sm:py-24 border-b grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
+        className="container-rash py-16 lg:py-24 border-b grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
         style={{ borderColor: 'var(--border)' }}
       >
         <div className="lg:col-span-4">
           <span
-            className="font-mono-label text-xs uppercase tracking-wider block"
+            className="font-mono-label text-[12px] uppercase tracking-[0.08em] block"
             style={{ color: 'var(--fg-muted)' }}
           >
             {data.idea.eyebrow}
           </span>
         </div>
         <div className="lg:col-span-8">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] mb-5">
+          <h2
+            className="font-display font-bold tracking-tight leading-[1.12] mb-5"
+            style={{ fontSize: 'clamp(28px, 3.2vw, 48px)' }}
+          >
             {data.idea.heading}
           </h2>
           <p

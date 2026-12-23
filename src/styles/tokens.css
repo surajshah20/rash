@@ -35,8 +35,8 @@
   --bg-card: #FFFFFF;
   --bg-invert: var(--color-ink);
   --fg: var(--color-ink);
-  --fg-muted: rgba(11, 11, 10, 0.72);
-  --fg-subtle: rgba(11, 11, 10, 0.64);
+  --fg-muted: #6B6B6B;
+  --fg-subtle: #6B6B6B;
   --fg-on-invert: var(--color-paper-soft);
   --border: rgba(11, 11, 10, 0.14);
   --border-subtle: rgba(0, 0, 0, 0.06);
