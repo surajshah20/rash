@@ -45,6 +45,10 @@
   --accent: #111111;
   --accent-fg: #FFFFFF;
   --focus-ring: #111111;
+  --dark-label: rgba(255, 255, 255, 0.55);
+  --dark-subtitle: rgba(255, 255, 255, 0.7);
+  --section-label: rgba(50, 45, 42, 0.72);
+  --section-subtitle: rgba(50, 45, 42, 0.78);
 }
 
 [data-theme='dev'] {
@@ -63,6 +67,8 @@
   --accent: #FFFFFF;
   --accent-fg: #111111;
   --focus-ring: #FFFFFF;
+  --section-label: var(--dark-label);
+  --section-subtitle: var(--dark-subtitle);
 }
 
 html {

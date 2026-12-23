@@ -256,32 +256,32 @@ const BlushbookCaseStudy: React.FC = () => {
               style={{ borderColor: 'rgba(50, 45, 42, 0.14)' }}
             >
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--section-label)' }}>
                   Role
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.role}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--section-label)' }}>
                   Timeline
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.timeline}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--section-label)' }}>
                   Platform
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.platform}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--section-label)' }}>
                   Project
                 </dt>
                 <dd className="font-semibold text-base">{data.intro.meta.project}</dd>
               </div>
               {(data.intro.meta.designBy || data.intro.meta.devBy) && (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'rgba(50, 45, 42, 0.72)' }}>
+                  <dt className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--section-label)' }}>
                     Credits
                   </dt>
                   <dd className="font-semibold text-base">
@@ -309,7 +309,7 @@ const BlushbookCaseStudy: React.FC = () => {
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
               {data.storefront.heading}
             </h2>
-            <p className="mt-3 text-base sm:text-lg max-w-[65ch]" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+            <p className="mt-3 text-base sm:text-lg max-w-[65ch]" style={{ color: 'var(--section-subtitle)' }}>
               {data.storefront.subtitle}
             </p>
           </div>
@@ -332,7 +332,7 @@ const BlushbookCaseStudy: React.FC = () => {
             <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
               <span
                 className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
-                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                style={{ color: 'var(--section-label)' }}
               >
                 {data.storefront.hero.step}
               </span>
@@ -362,7 +362,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
                   <span
                     className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
-                    style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                    style={{ color: 'var(--section-label)' }}
                   >
                     {item.step}
                   </span>
@@ -394,7 +394,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 <figcaption className="mt-3.5 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3">
                   <span
                     className="font-mono-label text-[11px] uppercase tracking-wider shrink-0"
-                    style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                    style={{ color: 'var(--section-label)' }}
                   >
                     {item.step}
                   </span>
@@ -560,7 +560,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 <figcaption className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-3 text-left">
                   <span
                     className="text-[13px] font-semibold uppercase tracking-wider shrink-0"
-                    style={{ color: 'rgba(50, 45, 42, 0.76)' }}
+                    style={{ color: 'var(--section-label)' }}
                   >
                     Step {String(idx + 1).padStart(2, '0')}
                   </span>
@@ -610,7 +610,7 @@ const BlushbookCaseStudy: React.FC = () => {
             <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight">
               {data.realBooks.heading}
             </h2>
-            <p className="mt-3 text-lg sm:text-xl" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+            <p className="mt-3 text-lg sm:text-xl" style={{ color: 'var(--section-subtitle)' }}>
               {data.realBooks.caption}
             </p>
             <p className="mt-2 text-sm" style={{ color: 'rgba(50, 45, 42, 0.68)' }}>
@@ -685,7 +685,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 )}
                 <figcaption
                   className="mt-2.5 text-sm font-medium leading-snug"
-                  style={{ color: 'rgba(50, 45, 42, 0.78)' }}
+                  style={{ color: 'var(--section-subtitle)' }}
                 >
                   {tile.caption}
                 </figcaption>
@@ -830,7 +830,7 @@ const BlushbookCaseStudy: React.FC = () => {
               />
               <span
                 className="font-mono-label text-[11px] uppercase tracking-wider"
-                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                style={{ color: 'var(--section-label)' }}
               >
                 {data.brand.socialBadge.caption}
               </span>
