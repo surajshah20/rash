@@ -76,7 +76,7 @@ export const PillNav: React.FC<{ ready?: boolean }> = ({ ready = true }) => {
       className="fixed top-0 left-0 right-0 z-50 border-b"
       style={{
         backgroundColor: isScrolled ? 'var(--bg)' : 'transparent',
-        borderColor: isScrolled ? 'var(--border)' : 'transparent',
+        borderColor: isScrolled ? 'var(--border-subtle)' : 'transparent',
         opacity: ready ? 1 : 0,
         transform: !ready
           ? 'translateY(-12px)'

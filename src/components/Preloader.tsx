@@ -464,7 +464,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   if (!shouldShow) return null;
 
   const fg = isDevMode ? '#F4F3EE' : '#0B0B0A';
-  const bg = isDevMode ? '#0B0B0A' : '#F8F8F7';
+  const bg = isDevMode ? '#0B0B0A' : '#FFFFFF';
   const counterFg = isDevMode ? '#F4F3EE' : '#0B0B0A';
 
   return (

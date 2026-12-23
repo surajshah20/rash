@@ -30,7 +30,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background-color: #eceae6;
+  background-color: #ffffff;
   aspect-ratio: 4 / 3;
 }
 
@@ -142,7 +142,7 @@
 .team-v2-wall-paper {
   position: absolute;
   inset: -32px;
-  background-color: #eceae6;
+  background-color: #ffffff;
   -webkit-mask-image: radial-gradient(closest-side, #000 75%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 75%, transparent 100%);
   pointer-events: none;
@@ -186,11 +186,11 @@
   margin: 14px 0 0 0;
 }
 
-/* Paper-colour feathered erase shape (#ECEAE6) behind hover labels/lines only */
+/* Paper-colour feathered erase shape (#FFFFFF) behind hover labels/lines only */
 .team-v2-paper-erase {
   position: absolute;
   z-index: 14;
-  background-color: #eceae6;
+  background-color: #ffffff;
   border-radius: 28px;
   filter: blur(18px);
   pointer-events: none;

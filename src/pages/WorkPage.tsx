@@ -176,7 +176,10 @@ export const WorkPage: React.FC = () => {
               className="group block rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
             >
               {/* Full container width 2880:1370 image */}
-              <div className="w-full aspect-[2880/1370] rounded-[20px] overflow-hidden">
+              <div
+                className="w-full aspect-[2880/1370] rounded-[20px] overflow-hidden border"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
                 <img
                   src={imgSrc}
                   alt={imgAlt}

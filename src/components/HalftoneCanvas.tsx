@@ -145,7 +145,7 @@ const ExtrudedHalftoneR: React.FC<{
   const uniforms = useMemo(
     () => ({
       uDotColor: { value: new THREE.Color(isDevMode ? '#F4F3EE' : '#0B0B0A') },
-      uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#F8F8F7') },
+      uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#FFFFFF') },
       uAccentColor: { value: new THREE.Color(isDevMode ? '#8FD4B4' : '#0E3B2A') },
       uResolution: { value: new THREE.Vector2(500, 500) },
     }),
@@ -154,7 +154,7 @@ const ExtrudedHalftoneR: React.FC<{
 
   useEffect(() => {
     uniforms.uDotColor.value.set(isDevMode ? '#F4F3EE' : '#0B0B0A');
-    uniforms.uBgColor.value.set(isDevMode ? '#0B0B0A' : '#F8F8F7');
+    uniforms.uBgColor.value.set(isDevMode ? '#0B0B0A' : '#FFFFFF');
   }, [isDevMode, uniforms]);
 
   useEffect(() => {
@@ -207,7 +207,7 @@ const PortraitHalftonePlane: React.FC<{
     () => ({
       uTexture: { value: texture },
       uDotColor: { value: new THREE.Color(isDevMode ? '#F4F3EE' : '#0B0B0A') },
-      uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#F8F8F7') },
+      uBgColor: { value: new THREE.Color(isDevMode ? '#0B0B0A' : '#FFFFFF') },
       uAccentColor: { value: new THREE.Color(isDevMode ? '#8FD4B4' : '#0E3B2A') },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uTime: { value: 0 },
@@ -217,7 +217,7 @@ const PortraitHalftonePlane: React.FC<{
 
   useEffect(() => {
     uniforms.uDotColor.value.set(isDevMode ? '#F4F3EE' : '#0B0B0A');
-    uniforms.uBgColor.value.set(isDevMode ? '#0B0B0A' : '#F8F8F7');
+    uniforms.uBgColor.value.set(isDevMode ? '#0B0B0A' : '#FFFFFF');
   }, [isDevMode, uniforms]);
 
   useFrame((state, delta) => {

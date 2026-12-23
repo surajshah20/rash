@@ -282,10 +282,11 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
       }}
       aria-label={`Open ${project.title} case study`}
       {...panelAttr}
-      className={`group flex flex-col w-full ${radiusClass} overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-4 ${className}`}
+      className={`group flex flex-col w-full ${radiusClass} overflow-hidden text-left border focus-visible:outline-2 focus-visible:outline-offset-4 ${className}`}
       style={{
         backgroundColor: theme.bg,
         color: theme.fg,
+        borderColor: 'var(--border-subtle)',
         outlineColor: 'var(--focus-ring)',
         ...style,
       }}

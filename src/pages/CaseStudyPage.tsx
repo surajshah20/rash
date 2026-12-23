@@ -165,8 +165,8 @@ const BlushbookCaseStudy: React.FC = () => {
   }, [reduced, totalBuilderSteps]);
 
   return (
-    <article ref={pageRef} style={{ backgroundColor: palette.cream, color: palette.ink }}>
-      {/* 1. HERO: Split layout on cream */}
+    <article ref={pageRef} style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}>
+      {/* 1. HERO: Split layout on page background */}
       <section className="pt-28 sm:pt-36 pb-16 sm:pb-24">
         <div className="container-rash">
           <button
@@ -174,7 +174,7 @@ const BlushbookCaseStudy: React.FC = () => {
             onClick={() => navigateWithWipe('/work')}
             data-cursor="pointer"
             className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-wider mb-10 transition-opacity hover:opacity-70"
-            style={{ borderColor: 'rgba(50, 45, 42, 0.25)', color: palette.ink }}
+            style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
           >
             <ArrowLeft size={14} />
             Back to Work
@@ -188,9 +188,9 @@ const BlushbookCaseStudy: React.FC = () => {
                     key={tag}
                     className="rounded-full border px-3.5 py-1 text-[13px] font-medium"
                     style={{
-                      backgroundColor: palette.cream,
-                      borderColor: 'rgba(50, 45, 42, 0.28)',
-                      color: palette.ink,
+                      backgroundColor: 'var(--bg)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--fg)',
                     }}
                   >
                     {tag}
@@ -204,7 +204,7 @@ const BlushbookCaseStudy: React.FC = () => {
 
               <p
                 className="mt-6 text-lg sm:text-2xl leading-relaxed max-w-2xl"
-                style={{ color: 'rgba(50, 45, 42, 0.78)' }}
+                style={{ color: 'var(--fg-muted)' }}
               >
                 {data.hero.sub}
               </p>
@@ -459,14 +459,14 @@ const BlushbookCaseStudy: React.FC = () => {
       {/* 5. THE BUILDER: Intro (Choose Mode + AI Video), Pinned Carousel, Full Editor */}
       <section
         className="pt-20 sm:pt-28 pb-10 border-t"
-        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.12)' }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)', borderColor: 'var(--border-subtle)' }}
       >
         <div className="container-rash">
           <div data-reveal className="mb-10 max-w-2xl">
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
               {data.builder.heading}
             </h2>
-            <p className="mt-2 text-base sm:text-lg max-w-[65ch]" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+            <p className="mt-2 text-base sm:text-lg max-w-[65ch]" style={{ color: 'var(--fg-muted)' }}>
               {data.builder.intro}
             </p>
           </div>
@@ -564,19 +564,19 @@ const BlushbookCaseStudy: React.FC = () => {
         <section
           ref={builderSectionRef}
           className="py-12 md:pt-16 md:pb-8 md:h-[100svh] md:flex md:flex-col md:justify-between overflow-hidden"
-          style={{ backgroundColor: palette.cream, color: palette.ink }}
+          style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
         >
           <div className="container-rash mb-6 md:mb-0 shrink-0">
             <div className="flex items-end justify-between gap-4">
               <span
                 className="font-mono-label text-xs uppercase tracking-wider"
-                style={{ color: 'rgba(50, 45, 42, 0.72)' }}
+                style={{ color: 'var(--fg-muted)' }}
               >
                 AI Mode step by step
               </span>
               <div
                 className="hidden md:block font-display text-lg font-semibold tabular-nums tracking-tight"
-                style={{ color: palette.ink }}
+                style={{ color: 'var(--fg)' }}
                 aria-live="polite"
               >
                 {String(builderStep).padStart(2, '0')} / {String(totalBuilderSteps).padStart(2, '0')}
@@ -624,7 +624,7 @@ const BlushbookCaseStudy: React.FC = () => {
 
       <section
         className="pb-20 sm:pb-28 pt-8"
-        style={{ backgroundColor: palette.cream, color: palette.ink }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
       >
         <div className="container-rash">
           <figure data-reveal>
@@ -953,7 +953,7 @@ const BlushbookCaseStudy: React.FC = () => {
       </section>
 
       {/* 8. BEHIND THE SCENES: Admin dashboard in a browser frame */}
-      <section className="py-20 sm:py-28" style={{ backgroundColor: palette.cream, color: palette.ink }}>
+      <section className="py-20 sm:py-28" style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}>
         <div className="container-rash">
           <div data-reveal className="w-full">
             <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-tight mb-8">
@@ -961,12 +961,12 @@ const BlushbookCaseStudy: React.FC = () => {
             </h2>
 
             <div
-              className="rounded-[24px] border overflow-hidden shadow-2xl bg-white"
-              style={{ borderColor: 'rgba(50, 45, 42, 0.16)' }}
+              className="rounded-[24px] border overflow-hidden shadow-sm bg-white"
+              style={{ borderColor: 'var(--border-subtle)' }}
             >
               <div
                 className="flex items-center gap-1.5 px-4 py-3 border-b"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.1)', backgroundColor: '#FAF7F3' }}
+                style={{ borderColor: 'rgba(0, 0, 0, 0.06)', backgroundColor: '#FAFAFA' }}
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-black/20" />
                 <span className="h-2.5 w-2.5 rounded-full bg-black/20" />
@@ -982,7 +982,7 @@ const BlushbookCaseStudy: React.FC = () => {
               />
             </div>
 
-            <p className="mt-5 text-base sm:text-lg font-medium text-center" style={{ color: 'rgba(50, 45, 42, 0.78)' }}>
+            <p className="mt-5 text-base sm:text-lg font-medium text-center" style={{ color: 'var(--fg-muted)' }}>
               {data.admin.caption}
             </p>
           </div>
@@ -992,7 +992,7 @@ const BlushbookCaseStudy: React.FC = () => {
       {/* 10. WHAT WE LEARNED */}
       <section
         className="py-20 sm:py-28 border-t"
-        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.12)' }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)', borderColor: 'var(--border-subtle)' }}
       >
         <div className="container-rash">
           <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -1006,7 +1006,7 @@ const BlushbookCaseStudy: React.FC = () => {
                 <p
                   key={idx}
                   className="text-base sm:text-lg leading-relaxed"
-                  style={{ color: 'rgba(50, 45, 42, 0.82)' }}
+                  style={{ color: 'var(--fg-muted)' }}
                 >
                   {para}
                 </p>
@@ -1044,18 +1044,10 @@ const BlushbookCaseStudy: React.FC = () => {
       {/* 10. NEXT PROJECT */}
       <section
         className="py-12 sm:py-16 border-t"
-        style={{ backgroundColor: palette.cream, color: palette.ink, borderColor: 'rgba(50, 45, 42, 0.14)' }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)', borderColor: 'var(--border-subtle)' }}
       >
         <div className="container-rash">
-          <NextProjectBlock
-            currentSlug="blushbook"
-            cardBg="#FFFFFF"
-            cardBorder="rgba(50, 45, 42, 0.18)"
-            textColor={palette.ink}
-            mutedColor="rgba(50, 45, 42, 0.72)"
-            arrowBg={palette.ink}
-            arrowFg={palette.cream}
-          />
+          <NextProjectBlock currentSlug="blushbook" />
         </div>
       </section>
     </article>
@@ -1170,8 +1162,8 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
         </header>
 
         <div
-          className="w-full max-w-[1140px] mx-auto aspect-[2880/1370] rounded-[24px] overflow-hidden"
-          style={{ backgroundColor: '#EAEEF8' }}
+          className="w-full max-w-[1140px] mx-auto aspect-[2880/1370] rounded-[24px] overflow-hidden border"
+          style={{ backgroundColor: '#EAEEF8', borderColor: 'var(--border-subtle)' }}
         >
           <img
             src={zt.hero.cover}
@@ -2167,21 +2159,21 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
 
   return (
     <article ref={pageRef} className="pb-20">
-      {/* 1. HERO — cream band (#EDE7DE) with full-bleed cover */}
+      {/* 1. HERO — pure page bg with #EDE7DE tint strictly inside the rounded hero card */}
       <header
         className="pt-28 sm:pt-32 pb-10 sm:pb-14"
-        style={{ backgroundColor: '#EDE7DE', color: '#0B0B0A' }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
       >
         <div className="container-rash">
           <button
             type="button"
             onClick={() => navigateWithWipe('/work')}
             data-cursor="pointer"
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-label text-xs uppercase tracking-wider mb-6 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-label text-xs uppercase tracking-wider mb-6 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-4"
             style={{
-              borderColor: 'rgba(11, 11, 10, 0.25)',
-              color: '#0B0B0A',
-              outlineColor: '#0B0B0A',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--fg)',
+              outlineColor: 'var(--focus-ring)',
             }}
           >
             <ArrowLeft size={14} />
@@ -2190,7 +2182,7 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
 
           <span
             className="font-mono-label text-xs uppercase tracking-wider block mb-3"
-            style={{ color: 'rgba(11, 11, 10, 0.62)' }}
+            style={{ color: 'var(--fg-muted)' }}
           >
             {project.year} &middot; Client Case Study &middot; Mobile App
           </span>
@@ -2201,24 +2193,24 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
 
           <p
             className="mt-4 text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-[60ch]"
-            style={{ color: 'rgba(11, 11, 10, 0.78)' }}
+            style={{ color: 'var(--fg-muted)' }}
           >
             {data.hero.subline}
           </p>
 
           <dl
             className="mt-6 pt-5 border-t flex flex-wrap gap-x-8 gap-y-3"
-            style={{ borderColor: 'rgba(11, 11, 10, 0.14)' }}
+            style={{ borderColor: 'var(--border)' }}
           >
             {data.hero.meta.map((item) => (
               <div key={item.label} className="flex items-baseline gap-2">
                 <dt
                   className="font-mono-label text-xs uppercase tracking-wider"
-                  style={{ color: 'rgba(11, 11, 10, 0.56)' }}
+                  style={{ color: 'var(--fg-muted)' }}
                 >
                   {item.label}
                 </dt>
-                <dd className="text-sm sm:text-base font-medium" style={{ color: '#0B0B0A' }}>
+                <dd className="text-sm sm:text-base font-medium" style={{ color: 'var(--fg)' }}>
                   {item.value}
                 </dd>
               </div>
@@ -2226,10 +2218,13 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
           </dl>
         </div>
 
-        {/* Full-bleed hero image */}
-        <div className="mt-8 sm:mt-10 w-full overflow-hidden" style={{ backgroundColor: '#EDE7DE' }}>
+        {/* Rounded hero card keeping #EDE7DE tint strictly inside */}
+        <div className="mt-8 sm:mt-10 w-full overflow-hidden">
           <div className="max-w-[1440px] mx-auto px-0 sm:px-[var(--gutter)]">
-            <div className="w-full aspect-[2880/1370] sm:rounded-[24px] overflow-hidden">
+            <div
+              className="w-full aspect-[2880/1370] sm:rounded-[24px] overflow-hidden border"
+              style={{ backgroundColor: '#EDE7DE', borderColor: 'var(--border-subtle)' }}
+            >
               <picture className="block w-full h-full">
                 <source
                   srcSet={`${data.hero.cover1440} 1440w, ${data.hero.cover} 2880w`}
@@ -2312,8 +2307,11 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
 
               <figure>
                 <div
-                  className="w-full rounded-[20px] sm:rounded-[28px] overflow-hidden"
-                  style={{ aspectRatio: `${item.width} / ${item.height}` }}
+                  className="w-full rounded-[20px] sm:rounded-[28px] overflow-hidden border"
+                  style={{
+                    aspectRatio: `${item.width} / ${item.height}`,
+                    borderColor: isDarkBand ? 'rgba(255, 255, 255, 0.12)' : 'var(--border-subtle)',
+                  }}
                 >
                   <picture className="block w-full h-full">
                     <source
