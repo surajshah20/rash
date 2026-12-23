@@ -13,7 +13,7 @@ export const ServicesPage: React.FC = () => {
           <SplitText
             text="Design and code, built together."
             as="h1"
-            className="type-display font-bold max-w-5xl"
+            className="font-display text-[clamp(48px,6.5vw,112px)] font-semibold leading-[1.08] tracking-tight max-w-5xl"
             triggerOnScroll={false}
           />
           <p className="mt-6 text-lg sm:text-xl leading-relaxed max-w-[65ch]" style={{ color: 'var(--fg)' }}>
