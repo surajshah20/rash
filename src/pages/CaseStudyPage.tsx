@@ -2121,6 +2121,401 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
   );
 };
 
+const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }> = ({
+  project,
+}) => {
+  const { navigateWithWipe } = usePageTransition();
+  const data = studioData.zumloCaseStudy;
+  const pageRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Zumlo 2.0 — RASH Studio';
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const reveals = page.querySelectorAll<HTMLElement>('[data-zumlo-reveal]');
+      reveals.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, pageRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <article ref={pageRef} className="pb-20">
+      {/* 1. HERO — cream band (#EDE7DE) with full-bleed cover */}
+      <header
+        className="pt-28 sm:pt-32 pb-10 sm:pb-14"
+        style={{ backgroundColor: '#EDE7DE', color: '#0B0B0A' }}
+      >
+        <div className="container-rash">
+          <button
+            type="button"
+            onClick={() => navigateWithWipe('/work')}
+            data-cursor="pointer"
+            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-label text-xs uppercase tracking-wider mb-6 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-4"
+            style={{
+              borderColor: 'rgba(11, 11, 10, 0.25)',
+              color: '#0B0B0A',
+              outlineColor: '#0B0B0A',
+            }}
+          >
+            <ArrowLeft size={14} />
+            Back to Work
+          </button>
+
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'rgba(11, 11, 10, 0.62)' }}
+          >
+            {project.year} &middot; Client Case Study &middot; Mobile App
+          </span>
+
+          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]">
+            {data.hero.title}
+          </h1>
+
+          <p
+            className="mt-4 text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-[60ch]"
+            style={{ color: 'rgba(11, 11, 10, 0.78)' }}
+          >
+            {data.hero.subline}
+          </p>
+
+          <dl
+            className="mt-6 pt-5 border-t flex flex-wrap gap-x-8 gap-y-3"
+            style={{ borderColor: 'rgba(11, 11, 10, 0.14)' }}
+          >
+            {data.hero.meta.map((item) => (
+              <div key={item.label} className="flex items-baseline gap-2">
+                <dt
+                  className="font-mono-label text-xs uppercase tracking-wider"
+                  style={{ color: 'rgba(11, 11, 10, 0.56)' }}
+                >
+                  {item.label}
+                </dt>
+                <dd className="text-sm sm:text-base font-medium" style={{ color: '#0B0B0A' }}>
+                  {item.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        {/* Full-bleed hero image */}
+        <div className="mt-8 sm:mt-10 w-full overflow-hidden" style={{ backgroundColor: '#EDE7DE' }}>
+          <div className="max-w-[1440px] mx-auto px-0 sm:px-[var(--gutter)]">
+            <div className="w-full aspect-[2880/1370] sm:rounded-[24px] overflow-hidden">
+              <picture className="block w-full h-full">
+                <source
+                  srcSet={`${data.hero.cover1440} 1440w, ${data.hero.cover} 2880w`}
+                  sizes="(max-width: 1440px) 100vw, 1440px"
+                  type="image/png"
+                />
+                <img
+                  src={data.hero.cover}
+                  alt={data.hero.coverAlt}
+                  width={2880}
+                  height={1370}
+                  loading="eager"
+                  fetchPriority="high"
+                  style={{ viewTransitionName: `${project.slug}-cover` }}
+                  className="w-full h-full object-cover object-center"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 2. THE IDEA */}
+      <section
+        data-zumlo-reveal
+        className="container-rash py-16 sm:py-24 border-b grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <div className="lg:col-span-4">
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {data.idea.eyebrow}
+          </span>
+        </div>
+        <div className="lg:col-span-8">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.08] mb-5">
+            {data.idea.heading}
+          </h2>
+          <p
+            className="text-lg sm:text-xl leading-relaxed max-w-[60ch]"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {data.idea.body}
+          </p>
+        </div>
+      </section>
+
+      {/* 3–6. COMPOSITE FEATURE SECTIONS */}
+      {data.composites.map((item) => {
+        const isDarkBand = Boolean(item.bandBg);
+        const textColor = item.bandText ?? 'var(--fg)';
+        const mutedColor = isDarkBand ? 'rgba(255, 255, 255, 0.72)' : 'var(--fg-muted)';
+        const borderColor = isDarkBand ? 'rgba(255, 255, 255, 0.14)' : 'var(--border)';
+
+        return (
+          <section
+            key={item.eyebrow}
+            data-zumlo-reveal
+            className="py-16 sm:py-24 border-b"
+            style={{
+              backgroundColor: item.bandBg ?? 'transparent',
+              color: textColor,
+              borderColor,
+            }}
+          >
+            <div className="container-rash">
+              <div className="max-w-3xl mb-8 sm:mb-10">
+                <span
+                  className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+                  style={{ color: mutedColor }}
+                >
+                  {item.eyebrow}
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.06]">
+                  {item.heading}
+                </h2>
+              </div>
+
+              <figure>
+                <div
+                  className="w-full rounded-[20px] sm:rounded-[28px] overflow-hidden"
+                  style={{ aspectRatio: `${item.width} / ${item.height}` }}
+                >
+                  <picture className="block w-full h-full">
+                    <source
+                      srcSet={`${item.src1440} 1440w, ${item.src} 2880w`}
+                      sizes="(max-width: 1440px) 100vw, 1344px"
+                      type="image/png"
+                    />
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </picture>
+                </div>
+                <figcaption
+                  className="mt-4 text-sm sm:text-base max-w-[65ch]"
+                  style={{ color: mutedColor }}
+                >
+                  {item.caption}
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* 7. SCREENS — Horizontal scroll of 5 phone screens in CSS 44px frames */}
+      <section
+        data-zumlo-reveal
+        className="py-16 sm:py-24 border-b"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <div className="container-rash mb-8 sm:mb-10">
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {data.screens.eyebrow}
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+            {data.screens.heading}
+          </h2>
+        </div>
+
+        <div
+          className="overflow-x-auto pb-4 px-[var(--gutter)] snap-x snap-mandatory"
+          style={{ scrollbarWidth: 'thin' }}
+        >
+          <div className="flex gap-6 sm:gap-8 w-max max-w-none pr-[var(--gutter)]">
+            {data.screens.items.map((screen) => (
+              <figure key={screen.src} className="w-[240px] sm:w-[270px] shrink-0 snap-start">
+                <div
+                  className="rounded-[44px] p-2 border bg-[#0B0B0A] shadow-sm overflow-hidden"
+                  style={{ borderColor: 'var(--border-strong)' }}
+                >
+                  <div className="rounded-[36px] overflow-hidden bg-[#0B0B0A]">
+                    <img
+                      src={screen.src}
+                      alt={screen.alt}
+                      width={screen.width}
+                      height={screen.height}
+                      loading="lazy"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                </div>
+                <figcaption
+                  className="mt-3 text-center font-mono-label text-xs uppercase tracking-wider"
+                  style={{ color: 'var(--fg-muted)' }}
+                >
+                  {screen.label}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. COLOUR SYSTEM */}
+      <section
+        data-zumlo-reveal
+        className="container-rash py-16 sm:py-24 border-b"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <div className="max-w-3xl mb-10">
+          <span
+            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            {data.colourSystem.eyebrow}
+          </span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+            {data.colourSystem.heading}
+          </h2>
+        </div>
+
+        <div
+          className="w-full rounded-[20px] sm:rounded-[28px] overflow-hidden border mb-10"
+          style={{ borderColor: 'var(--border)', aspectRatio: '2880 / 1440' }}
+        >
+          <picture className="block w-full h-full">
+            <source
+              srcSet={`${data.colourSystem.paletteImage1440} 1440w, ${data.colourSystem.paletteImage} 2880w`}
+              sizes="(max-width: 1440px) 100vw, 1344px"
+              type="image/png"
+            />
+            <img
+              src={data.colourSystem.paletteImage}
+              alt={data.colourSystem.paletteAlt}
+              width={2880}
+              height={1440}
+              loading="lazy"
+              className="w-full h-full object-cover object-center"
+            />
+          </picture>
+        </div>
+
+        <div className="mb-8">
+          <h3
+            className="font-mono-label text-xs uppercase tracking-wider mb-4"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Primary palette
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {data.colourSystem.primary.map((swatch) => (
+              <div
+                key={swatch.hex}
+                className="rounded-[16px] overflow-hidden border"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div
+                  className="h-24 w-full"
+                  style={{ backgroundColor: swatch.hex }}
+                  aria-hidden="true"
+                />
+                <div className="p-3" style={{ backgroundColor: 'var(--bg-card)' }}>
+                  <p className="text-sm font-semibold leading-tight">{swatch.name}</p>
+                  <p
+                    className="font-mono-label text-xs mt-1 uppercase"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {swatch.hex}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3
+            className="font-mono-label text-xs uppercase tracking-wider mb-4"
+            style={{ color: 'var(--fg-muted)' }}
+          >
+            Accents
+          </h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {data.colourSystem.accents.map((swatch) => (
+              <div
+                key={swatch.hex}
+                className="rounded-[16px] overflow-hidden border"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div
+                  className="h-16 w-full"
+                  style={{ backgroundColor: swatch.hex }}
+                  aria-hidden="true"
+                />
+                <div className="p-3" style={{ backgroundColor: 'var(--bg-card)' }}>
+                  <p className="text-sm font-semibold leading-tight">{swatch.name}</p>
+                  <p
+                    className="font-mono-label text-xs mt-1 uppercase"
+                    style={{ color: 'var(--fg-muted)' }}
+                  >
+                    {swatch.hex}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. PRIVACY NOTE & NEXT PROJECT */}
+      <div className="container-rash pt-12 sm:pt-16">
+        <p
+          className="font-mono-label text-xs uppercase tracking-wider mb-10 sm:mb-12"
+          style={{ color: 'var(--fg-muted)' }}
+        >
+          {data.privacyNote}
+        </p>
+
+        <NextProjectBlock currentSlug={project.slug} />
+      </div>
+    </article>
+  );
+};
+
 export const CaseStudyPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { navigateWithWipe } = usePageTransition();
@@ -2135,6 +2530,9 @@ export const CaseStudyPage: React.FC = () => {
   }
   if (project.slug === 'zentrade') {
     return <ZenTradeCaseStudy project={project} />;
+  }
+  if (project.slug === 'zumlo') {
+    return <ZumloCaseStudy project={project} />;
   }
 
   return (

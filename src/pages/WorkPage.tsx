@@ -10,6 +10,9 @@ function getProjectType(project: ProjectItem): string {
 
 function getMonoMetaLine(project: ProjectItem): string {
   const year = project.year;
+  if (project.slug === 'zumlo' && project.tags) {
+    return [year, ...project.tags.map((t) => t.toUpperCase())].join(' · ');
+  }
   const typeLabel = getProjectType(project).toUpperCase();
   const primaryCat =
     project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';

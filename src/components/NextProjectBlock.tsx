@@ -61,7 +61,14 @@ export const NextProjectBlock: React.FC<NextProjectBlockProps> = ({
           {(nextProject.workCover || nextProject.cover || nextProject.coverFallback) && (
             <div
               className="hidden sm:block w-[160px] aspect-[2880/1370] rounded-[14px] overflow-hidden shrink-0"
-              style={{ backgroundColor: nextProject.slug === 'zentrade' ? '#EAEEF8' : '#F9F2EA' }}
+              style={{
+                backgroundColor:
+                  nextProject.slug === 'zentrade'
+                    ? '#EAEEF8'
+                    : nextProject.slug === 'zumlo'
+                    ? '#EDE7DE'
+                    : '#F9F2EA',
+              }}
             >
               <picture className="block w-full h-full">
                 {!nextProject.workCover &&

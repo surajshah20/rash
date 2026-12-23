@@ -33,6 +33,15 @@ const ROUTES = [
     imageAlt: 'ZenTrade trading app interface',
   },
   {
+    route: 'work/zumlo',
+    title: 'Zumlo 2.0 — RASH Studio',
+    ogTitle: 'Zumlo 2.0 — RASH Studio',
+    description:
+      'Mood, stress and daily activity in one calm wellness app. UI/UX by RASH Studio.',
+    image: `${BASE_URL}/work/zumlo/cards/zumlo-card-2880x1370.jpg`,
+    imageAlt: 'Zumlo 2.0 mood tracker and wellness app screens',
+  },
+  {
     route: 'services',
     title: 'Services · RASH Studio',
     ogTitle: 'Services · RASH Studio',

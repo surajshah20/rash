@@ -137,6 +137,55 @@ export interface ZenTradeCaseStudyData {
   };
 }
 
+export interface ZumloCaseStudyData {
+  hero: {
+    title: string;
+    subline: string;
+    cover: string;
+    cover1440: string;
+    coverAlt: string;
+    meta: { label: string; value: string }[];
+  };
+  idea: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+  };
+  composites: {
+    eyebrow: string;
+    heading: string;
+    caption: string;
+    src: string;
+    src1440: string;
+    width: number;
+    height: number;
+    alt: string;
+    bandBg?: string;
+    bandText?: string;
+  }[];
+  screens: {
+    eyebrow: string;
+    heading: string;
+    items: {
+      src: string;
+      alt: string;
+      label: string;
+      width: number;
+      height: number;
+    }[];
+  };
+  colourSystem: {
+    eyebrow: string;
+    heading: string;
+    paletteImage: string;
+    paletteImage1440: string;
+    paletteAlt: string;
+    primary: { name: string; hex: string; lightText?: boolean }[];
+    accents: { name: string; hex: string; lightText?: boolean }[];
+  };
+  privacyNote: string;
+}
+
 export interface FounderLink {
   label: string;
   url: string;
@@ -357,6 +406,47 @@ export const studioData = {
           label: 'Overview',
           heading: 'ZenTrade is a trading app concept.',
           body: 'ZenTrade is a trading app concept. The home screen puts the market first (indices, a live-style chart, and a quick trade prompt). The portfolio screen shows holdings, total return and daily change at a glance.',
+        },
+      ],
+    },
+    {
+      slug: 'zumlo',
+      id: '03',
+      title: 'Zumlo 2.0',
+      year: '2025',
+      isConcept: false,
+      type: 'Client',
+      layout: 'wide',
+      categories: ['Mobile App', 'UI/UX', 'Wellness'],
+      tags: ['Mobile App', 'UI/UX', 'Wellness'],
+      summary: 'A calmer way to check in with yourself — mood, stress and daily activity in one app.',
+      outcome: 'Read the case study',
+      client: '',
+      role: 'UI/UX Design',
+      timeline: '',
+      cover: '/work/zumlo/cards/zumlo-card-2880x1370.jpg',
+      coverFallback: '/work/zumlo/cards/zumlo-card-2880x1370.jpg',
+      coverAlt: 'Zumlo 2.0 mood tracker and daily wellness app screens on warm cream background',
+      coverPosition: 'center center',
+      coverWidth: 2880,
+      coverHeight: 1370,
+      homeCover: '/work/zumlo/cards/zumlo-card-2880x1370.jpg',
+      homeCoverWidth: 2880,
+      homeCoverHeight: 1370,
+      workCover: '/work/zumlo/cards/zumlo-card-2880x1370.jpg',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      workCoverAlt: 'Zumlo 2.0 mood tracker and daily wellness app screens on warm cream background',
+      workOutcome: 'Mood, stress and daily activity in one calm wellness app',
+      barColor: '#043A4E',
+      barText: '#FFFFFF',
+      images: [],
+      deliverables: ['Product design', 'Design system'],
+      blocks: [
+        {
+          label: 'The idea',
+          heading: 'A calmer way to check in with yourself.',
+          body: 'The app turns an emotional check-in into a few playful taps: pick a mood, slide your stress, move on with your day.',
         },
       ],
     },
@@ -1224,4 +1314,131 @@ export const studioData = {
     timelines: ['ASAP', '1–3 months', 'Flexible'],
     budgets: ['Under $2k', '$2k–$5k', '$5k–$10k', '$10k+', 'Not sure yet'],
   },
+  zumloCaseStudy: {
+    hero: {
+      title: 'Zumlo 2.0',
+      subline: 'A calmer way to check in with yourself — mood, stress and daily activity in one app.',
+      cover: '/work/zumlo/hero/zumlo-cover-2880x1370.png',
+      cover1440: '/work/zumlo/hero/zumlo-cover-1440x685.png',
+      coverAlt: 'Zumlo 2.0 hero showcasing mood tracker onboarding and dark dashboard screens on warm cream',
+      meta: [
+        { label: 'Role', value: 'UI/UX Design' },
+        { label: 'Platform', value: 'iOS & Android' },
+        { label: 'Scope', value: 'Product design, design system' },
+      ],
+    },
+    idea: {
+      eyebrow: 'The idea',
+      heading: 'A few playful taps instead of a heavy form.',
+      body: 'The app turns an emotional check-in into a few playful taps: pick a mood, slide your stress, move on with your day.',
+    },
+    composites: [
+      {
+        eyebrow: 'First impression',
+        heading: 'Friendly from the first screen',
+        caption: 'Character-led onboarding sets a friendly tone before the first question.',
+        src: '/work/zumlo/composites/mood-tracker-flow.png',
+        src1440: '/work/zumlo/composites/mood-tracker-flow-1440w.png',
+        width: 2880,
+        height: 1800,
+        alt: 'Zumlo character-led mood tracker onboarding splash next to the dark mood dashboard',
+      },
+      {
+        eyebrow: 'Check-ins that feel light',
+        heading: 'Expressive stress check-in',
+        caption: 'The stress slider reacts with a face and a colour gradient, so input feels like play, not a form.',
+        src: '/work/zumlo/composites/stress-check-in-states.png',
+        src1440: '/work/zumlo/composites/stress-check-in-states-1440w.png',
+        width: 2880,
+        height: 1800,
+        alt: 'Zumlo mood dashboard shown side by side with two stress slider states',
+      },
+      {
+        eyebrow: 'Daily activity',
+        heading: 'One card open at a time',
+        caption: 'Calories, steps and workouts collapse into cards — one open at a time.',
+        src: '/work/zumlo/composites/daily-activity.png',
+        src1440: '/work/zumlo/composites/daily-activity-1440w.png',
+        width: 2880,
+        height: 1800,
+        alt: 'Zumlo daily activity screens with expandable walking steps and calorie intake cards on deep navy',
+        bandBg: '#043A4E',
+        bandText: '#FFFFFF',
+      },
+      {
+        eyebrow: 'Beyond the app',
+        heading: 'Meditation on the lock screen',
+        caption: 'Lock-screen widget for guided meditation, in light and dark.',
+        src: '/work/zumlo/composites/lockscreen-widget-light-dark.png',
+        src1440: '/work/zumlo/composites/lockscreen-widget-light-dark-1440w.png',
+        width: 2880,
+        height: 1728,
+        alt: 'Zumlo guided meditation iOS lock-screen widget in light and dark appearances',
+      },
+    ],
+    screens: {
+      eyebrow: 'Screens',
+      heading: 'Key app screens',
+      items: [
+        {
+          src: '/work/zumlo/screens/mood-tracker-splash.png',
+          alt: 'Zumlo mood tracker onboarding splash screen with illustrated characters',
+          label: 'Mood tracker onboarding',
+          width: 1125,
+          height: 2436,
+        },
+        {
+          src: '/work/zumlo/screens/mood-dashboard.png',
+          alt: 'Zumlo mood dashboard with calm stress slider state in dark mode',
+          label: 'Mood dashboard',
+          width: 1125,
+          height: 2436,
+        },
+        {
+          src: '/work/zumlo/screens/mood-dashboard-stress-mid.png',
+          alt: 'Zumlo mood dashboard with stress slider moved to the middle state',
+          label: 'Stress slider — mid state',
+          width: 1125,
+          height: 2436,
+        },
+        {
+          src: '/work/zumlo/screens/daily-calories.png',
+          alt: 'Zumlo daily walking screen with step counter arc expanded',
+          label: 'Daily walking & steps',
+          width: 1125,
+          height: 2436,
+        },
+        {
+          src: '/work/zumlo/screens/daily-steps.png',
+          alt: 'Zumlo daily calories screen with calorie intake card expanded',
+          label: 'Daily calories',
+          width: 1125,
+          height: 2436,
+        },
+      ],
+    },
+    colourSystem: {
+      eyebrow: 'Colour system',
+      heading: 'Calm, playful palette',
+      paletteImage: '/work/zumlo/brand/zumlo-palette.png',
+      paletteImage1440: '/work/zumlo/brand/zumlo-palette-1440w.png',
+      paletteAlt: 'Zumlo 2.0 colour palette featuring mint, plum, teal, orange, deep navy, and mist',
+      primary: [
+        { name: 'Mint', hex: '#CBE2D1', lightText: false },
+        { name: 'Plum', hex: '#6D597A', lightText: true },
+        { name: 'Teal', hex: '#4EA692', lightText: true },
+        { name: 'Orange', hex: '#FF9D48', lightText: false },
+        { name: 'Deep Navy', hex: '#043A4E', lightText: true },
+        { name: 'Mist', hex: '#D9D9D9', lightText: false },
+      ],
+      accents: [
+        { name: 'Sun', hex: '#FFCD02', lightText: false },
+        { name: 'Flame', hex: '#FD7D1A', lightText: false },
+        { name: 'Night', hex: '#312650', lightText: true },
+        { name: 'Violet', hex: '#77529E', lightText: true },
+        { name: 'Page cream', hex: '#EDE7DE', lightText: false },
+      ],
+    },
+    privacyNote: "Client details withheld at the client's request.",
+  } as ZumloCaseStudyData,
 };

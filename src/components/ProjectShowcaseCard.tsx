@@ -21,6 +21,10 @@ const SHOWCASE_THEMES: Record<string, ShowcaseTheme> = {
     bg: '#1A1208',
     fg: '#FFFFFF',
   },
+  zumlo: {
+    bg: '#043A4E',
+    fg: '#FFFFFF',
+  },
 };
 
 export function getShowcaseTheme(project: ProjectItem): ShowcaseTheme {
@@ -34,12 +38,14 @@ export function getShowcaseTheme(project: ProjectItem): ShowcaseTheme {
 function getCategoryCentre(project: ProjectItem): string {
   if (project.slug === 'blushbook') return 'PHOTOBOOKS';
   if (project.slug === 'zentrade') return 'TRADING APP';
+  if (project.slug === 'zumlo') return 'MOBILE APP · UI/UX';
   const primaryCat =
     project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';
   return primaryCat;
 }
 
 function getTypeRight(project: ProjectItem): string {
+  if (project.slug === 'zumlo') return 'WELLNESS';
   return (project.type ?? (project.isConcept ? 'Concept' : 'Client')).toUpperCase();
 }
 
@@ -365,12 +371,25 @@ export const ProjectShowcaseCard: React.FC<ProjectShowcaseCardProps> = ({
 
           {/* Mobile (<= 640px): wrapped tags row with zero truncation */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:hidden">
-            <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
-              {categoryLabel}
-            </span>
-            <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
-              {typeLabel}
-            </span>
+            {project.slug === 'zumlo' && project.tags ? (
+              project.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug"
+                >
+                  {tag}
+                </span>
+              ))
+            ) : (
+              <>
+                <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
+                  {categoryLabel}
+                </span>
+                <span className="font-medium text-[13px] uppercase tracking-[0.02em] leading-snug">
+                  {typeLabel}
+                </span>
+              </>
+            )}
           </div>
 
           {/* Desktop (> 640px): unchanged 3-column meta row */}
