@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { usePageTransition } from '../context/TransitionContext';
 import { studioData } from '../data/studioData';
@@ -8,6 +8,7 @@ import { gsap, prefersReducedMotion } from '../lib/animations';
 import { Magnet } from '../components/reactbits/Magnet';
 import { ProjectArtwork } from '../components/ProjectArtwork';
 import { NextProjectBlock } from '../components/NextProjectBlock';
+import { CaseStudyHero } from '../components/CaseStudyHero';
 
 const BlushbookCaseStudy: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
@@ -166,87 +167,37 @@ const BlushbookCaseStudy: React.FC = () => {
 
   return (
     <article ref={pageRef} style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}>
-      {/* 1. HERO: Split layout on page background */}
-      <section className="pt-28 sm:pt-36 pb-16 sm:pb-24">
-        <div className="container-rash">
-          <button
-            type="button"
-            onClick={() => navigateWithWipe('/work')}
-            data-cursor="pointer"
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium uppercase tracking-wider mb-10 transition-opacity hover:opacity-70"
-            style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
-          >
-            <ArrowLeft size={14} />
-            Back to Work
-          </button>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 flex flex-col items-start">
-              <div className="flex flex-wrap gap-2 mb-5">
-                {data.hero.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border px-3.5 py-1 text-[13px] font-medium"
-                    style={{
-                      backgroundColor: 'var(--bg)',
-                      borderColor: 'var(--border)',
-                      color: 'var(--fg)',
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <h1 className="font-display text-6xl sm:text-8xl lg:text-[7.5rem] font-bold tracking-tight leading-[0.94]">
-                {data.hero.title}
-              </h1>
-
-              <p
-                className="mt-6 text-lg sm:text-2xl leading-relaxed max-w-2xl"
-                style={{ color: 'var(--fg-muted)' }}
-              >
-                {data.hero.sub}
-              </p>
-
-              <a
-                href={data.hero.liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="pointer"
-                className="mt-8 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-                style={{ backgroundColor: palette.blushPink, color: '#FFFFFF' }}
-              >
-                Visit getblushbook.com
-                <ExternalLink size={15} />
-              </a>
-            </div>
-
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div
-                className="w-full max-w-[520px] aspect-[2880/1370] rounded-[24px] overflow-hidden shadow-xl border"
-                style={{ borderColor: 'rgba(50, 45, 42, 0.12)' }}
-              >
-                <picture className="block w-full h-full">
-                  <source
-                    srcSet="/work/blushbook/cover-1280.webp 1280w, /work/blushbook/cover-1920.webp 1920w, /work/blushbook/cover-2880.webp 2880w"
-                    sizes="(min-width: 1024px) 520px, 94vw"
-                    type="image/webp"
-                  />
-                  <img
-                    src="/work/blushbook/blush-cover-draft.png"
-                    alt={data.hero.imageAlt}
-                    width={2880}
-                    height={1370}
-                    style={{ viewTransitionName: 'blushbook-cover', objectPosition: '50% 50%' }}
-                    className="w-full h-full block object-cover"
-                  />
-                </picture>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
+      <CaseStudyHero
+        title={data.hero.title}
+        imageSrc="/work/blushbook/blush-cover-draft.png"
+        imageSrcSet="/work/blushbook/cover-1280.webp 1280w, /work/blushbook/cover-1920.webp 1920w, /work/blushbook/cover-2880.webp 2880w"
+        imageType="image/webp"
+        imageAlt={data.hero.imageAlt}
+        imageWidth={2880}
+        imageHeight={1370}
+        objectPosition="50% 45%"
+        viewTransitionName="blushbook-cover"
+        bottomGradient
+        eyebrow="Photo Books · E-commerce · Web App"
+        paragraphs={[
+          data.hero.sub,
+          'Customers pick a template, design their book right in the browser without design skills, and receive printed keepsake books delivered across Nepal.',
+        ]}
+        meta={[
+          { label: 'Role', value: data.intro.meta.role },
+          { label: 'Platform', value: data.intro.meta.platform },
+          { label: 'Timeline', value: data.intro.meta.timeline },
+          { label: 'Type', value: data.intro.meta.project },
+        ]}
+        action={{
+          label: 'Visit getblushbook.com',
+          href: data.hero.liveUrl,
+          variant: 'filled',
+          fillColor: palette.blushPink,
+          icon: 'external',
+        }}
+      />
 
       {/* 2. OUTCOME FIRST: Full-width on blush pink (no animated counters) */}
       <section
@@ -1057,7 +1008,6 @@ const BlushbookCaseStudy: React.FC = () => {
 const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }> = ({
   project,
 }) => {
-  const { navigateWithCrossfade } = usePageTransition();
   const zt = studioData.zentradeCaseStudy;
   const pageRef = useRef<HTMLElement>(null);
   const [screenMode, setScreenMode] = useState<'dark' | 'light'>('dark');
@@ -1095,88 +1045,33 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
   const isLightScreens = screenMode === 'light';
 
   return (
-    <article ref={pageRef} className="pt-20 sm:pt-24 pb-20">
+    <article ref={pageRef} className="pb-20" style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}>
+      {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
+      <CaseStudyHero
+        title={project.title}
+        imageSrc={zt.hero.cover}
+        imageAlt={zt.hero.coverAlt}
+        imageWidth={zt.hero.coverWidth}
+        imageHeight={zt.hero.coverHeight}
+        objectPosition="50% 38%"
+        viewTransitionName="zentrade-cover"
+        bottomGradient
+        eyebrow="UX Case Study · UI/UX Design"
+        paragraphs={zt.overview.paragraphs.slice(0, 2)}
+        meta={zt.hero.facts.map((fact) => ({ label: fact.label, value: fact.value }))}
+        action={
+          behanceUrl
+            ? {
+                label: 'View on Behance',
+                href: behanceUrl,
+                variant: 'outline',
+                icon: 'arrow',
+              }
+            : undefined
+        }
+      />
+
       <div className="container-rash">
-        <button
-          type="button"
-          onClick={() => navigateWithCrossfade('/work')}
-          data-cursor="pointer"
-          className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs uppercase mb-4 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
-          style={{ borderColor: 'var(--border-strong)' }}
-        >
-          <ArrowLeft size={14} aria-hidden="true" />
-          Back to Work
-        </button>
-
-        {/* 1. HERO */}
-        <header className="mb-5 sm:mb-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <p
-                className="font-mono-label text-xs uppercase tracking-[0.12em] mb-2"
-                style={{ color: 'var(--fg-muted)' }}
-              >
-                {zt.hero.meta}
-              </p>
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight leading-[0.94]">
-                {zt.hero.title}
-              </h1>
-              <p className="mt-2 text-sm sm:text-base font-medium" style={{ color: 'var(--fg-muted)' }}>
-                {zt.hero.credit}
-              </p>
-            </div>
-
-            {behanceUrl && (
-              <div className="shrink-0">
-                <a
-                  href={behanceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="pointer"
-                  className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
-                  style={{ borderColor: 'var(--border-strong)', color: 'var(--fg)' }}
-                >
-                  View on Behance
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </div>
-            )}
-          </div>
-
-          <dl
-            className="mt-4 pt-3 border-t flex flex-wrap gap-x-6 gap-y-2 text-xs sm:text-sm"
-            style={{ borderColor: 'var(--border)' }}
-          >
-            {zt.hero.facts.map((fact) => (
-              <div key={fact.label} className="flex items-baseline gap-2">
-                <dt
-                  className="font-mono-label text-[11px] uppercase tracking-wider"
-                  style={{ color: 'var(--fg-muted)' }}
-                >
-                  {fact.label}
-                </dt>
-                <dd className="font-medium">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </header>
-
-        <div
-          className="w-full max-w-[1140px] mx-auto aspect-[2880/1370] rounded-[24px] overflow-hidden border"
-          style={{ backgroundColor: '#EAEEF8', borderColor: 'var(--border-subtle)' }}
-        >
-          <img
-            src={zt.hero.cover}
-            alt={zt.hero.coverAlt}
-            width={zt.hero.coverWidth}
-            height={zt.hero.coverHeight}
-            loading="eager"
-            decoding="async"
-            style={{ viewTransitionName: 'zentrade-cover' }}
-            className="w-full h-full block object-cover object-center"
-          />
-        </div>
-
         {/* 2. OVERVIEW */}
         <section
           data-zt-reveal
@@ -2116,7 +2011,6 @@ const ZenTradeCaseStudy: React.FC<{ project: (typeof studioData.projects)[number
 const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }> = ({
   project,
 }) => {
-  const { navigateWithWipe } = usePageTransition();
   const data = studioData.zumloCaseStudy;
   const pageRef = useRef<HTMLElement>(null);
 
@@ -2158,94 +2052,26 @@ const ZumloCaseStudy: React.FC<{ project: (typeof studioData.projects)[number] }
   }, []);
 
   return (
-    <article ref={pageRef} className="pb-20">
-      {/* 1. HERO — pure page bg with #EDE7DE tint strictly inside the rounded hero card */}
-      <header
-        className="pt-28 sm:pt-32 pb-10 sm:pb-14"
-        style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}
-      >
-        <div className="container-rash">
-          <button
-            type="button"
-            onClick={() => navigateWithWipe('/work')}
-            data-cursor="pointer"
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono-label text-xs uppercase tracking-wider mb-6 transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-4"
-            style={{
-              borderColor: 'var(--border-strong)',
-              color: 'var(--fg)',
-              outlineColor: 'var(--focus-ring)',
-            }}
-          >
-            <ArrowLeft size={14} />
-            Back to Work
-          </button>
-
-          <span
-            className="font-mono-label text-xs uppercase tracking-wider block mb-3"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            {project.year} &middot; Client Case Study &middot; Mobile App
-          </span>
-
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight leading-[0.95]">
-            {data.hero.title}
-          </h1>
-
-          <p
-            className="mt-4 text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-[60ch]"
-            style={{ color: 'var(--fg-muted)' }}
-          >
-            {data.hero.subline}
-          </p>
-
-          <dl
-            className="mt-6 pt-5 border-t flex flex-wrap gap-x-8 gap-y-3"
-            style={{ borderColor: 'var(--border)' }}
-          >
-            {data.hero.meta.map((item) => (
-              <div key={item.label} className="flex items-baseline gap-2">
-                <dt
-                  className="font-mono-label text-xs uppercase tracking-wider"
-                  style={{ color: 'var(--fg-muted)' }}
-                >
-                  {item.label}
-                </dt>
-                <dd className="text-sm sm:text-base font-medium" style={{ color: 'var(--fg)' }}>
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Rounded hero card keeping #EDE7DE tint strictly inside */}
-        <div className="mt-8 sm:mt-10 w-full overflow-hidden">
-          <div className="max-w-[1440px] mx-auto px-0 sm:px-[var(--gutter)]">
-            <div
-              className="w-full aspect-[2880/1370] sm:rounded-[24px] overflow-hidden border"
-              style={{ backgroundColor: '#EDE7DE', borderColor: 'var(--border-subtle)' }}
-            >
-              <picture className="block w-full h-full">
-                <source
-                  srcSet={`${data.hero.cover1440} 1440w, ${data.hero.cover} 2880w`}
-                  sizes="(max-width: 1440px) 100vw, 1440px"
-                  type="image/png"
-                />
-                <img
-                  src={data.hero.cover}
-                  alt={data.hero.coverAlt}
-                  width={2880}
-                  height={1370}
-                  loading="eager"
-                  fetchPriority="high"
-                  style={{ viewTransitionName: `${project.slug}-cover` }}
-                  className="w-full h-full object-cover object-center"
-                />
-              </picture>
-            </div>
-          </div>
-        </div>
-      </header>
+    <article ref={pageRef} className="pb-20" style={{ backgroundColor: 'var(--bg)', color: 'var(--fg)' }}>
+      {/* 1. FULL-BLEED COLLAPSE HERO + CALM INTRO */}
+      <CaseStudyHero
+        title={data.hero.title}
+        imageSrc={data.hero.cover}
+        imageSrcSet={`${data.hero.cover1440} 1440w, ${data.hero.cover} 2880w`}
+        imageType="image/png"
+        imageAlt={data.hero.coverAlt}
+        imageWidth={2880}
+        imageHeight={1370}
+        objectPosition="50% 42%"
+        viewTransitionName={`${project.slug}-cover`}
+        bottomGradient
+        eyebrow="Mobile App · UI/UX · Wellness"
+        paragraphs={[data.hero.subline, data.idea.body]}
+        meta={[
+          ...data.hero.meta,
+          { label: 'Year', value: project.year },
+        ]}
+      />
 
       {/* 2. THE IDEA */}
       <section
