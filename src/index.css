@@ -121,3 +121,25 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+
+/* Services row hover: desktop fine-pointer only, never stuck on touch */
+.service-row-dark {
+  background-color: transparent;
+  transition: background-color 200ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-row-dark:hover {
+    background-color: #222222;
+  }
+}
+
+.service-row-dark:focus-visible {
+  background-color: #222222;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-row-dark {
+    transition: none;
+  }
+}
