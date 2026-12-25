@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ukalo treks in Nepal</title>
+<meta name="claude:search" content="Concept booking site for Ukalo, treks in Nepal chosen by altitude. Slide up a height ruler and a survey map of the real terrain fills with colour to that level. Compare four treks as climb profiles, read each day beside the map, then make a demo booking with a personal trek pass. Blue ink, lime and snow white. A self-initiated concept by Rash Studio.">
+<meta name="description" content="Treks in Nepal chosen by altitude and paced for the thin air. A self-initiated concept project by Rash Studio.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f8f9">
+  <script type="module" crossorigin src="./assets/index-YM87vPbO.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DjOO375Z.css">
+</head>
+<body>
+<a class="skip" href="#climbs">Skip to the treks</a>
+<header class="top"><a href="#top" class="logo" aria-label="Ukalo, top of page"><span aria-hidden="true"><i>U</i><i>k</i><i>a</i><i>l</i><i>o</i></span></a><nav aria-label="Main"><a href="#climbs">Compare</a><a href="#days">Day by day</a><a href="#stay">Lodges</a><a href="#book">Book</a></nav></header>
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-text">
+      <h1 id="h1">How high do you want to go?</h1>
+      <p class="lede">Four treks in Nepal, chosen by height and paced for the thin air.</p>
+      <div class="pick" aria-live="polite"><p class="big"><span id="alt">2,600</span> m</p><p id="pick-line"></p></div>
+      <a class="btn" href="#days" id="pick-go">See the days</a>
+      <p class="fine">Concept project by Rash Studio</p>
+    </div>
+    <div class="hero-map"><div class="map" id="hero-map"></div>
+      <div class="staff"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="level" min="1000" max="5600" step="10" value="2600" aria-label="Height you want to reach, in metres"><span class="flag" id="flag" aria-hidden="true"></span></div>
+    </div>
+  </section>
+
+  <figure class="lead" id="lead"><img id="lead-img" alt=""><figcaption class="sign"><span id="lead-cap"></span></figcaption></figure>
+
+  <section class="climbs" id="climbs" aria-labelledby="climbs-h">
+    <div class="climbs-head"><h2 id="climbs-h">Four climbs, one scale</h2>
+      <form class="filters" onsubmit="return false"><p><label for="have">Days you have</label><output id="have-o" for="have">13</output><input type="range" id="have" min="5" max="14" value="13"></p>
+      <p><label for="month">When</label><select id="month"></select></p></form></div>
+    <div class="chart" id="chart"></div>
+    <div class="rows" id="rows" role="group" aria-label="Choose a trek"></div>
+  </section>
+
+  <section class="days" id="days" aria-labelledby="days-h">
+    <div class="days-map"><div class="map" id="day-map"></div><figure class="day-photo" id="day-photo" aria-hidden="true"></figure></div>
+    <div class="days-list"><div class="days-head"><h2 id="days-h"></h2><p id="days-line"></p><dl id="days-facts"></dl></div>
+      <p class="rule" id="rule"></p>
+      <ol id="list"></ol>
+      <p class="rule">General guidance, not medical advice. Anyone who feels ill at height should stop climbing, and go down if it gets worse. Read the <a href="https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html">CDC guidance on altitude</a>.</p></div>
+  </section>
+
+  <section class="stay" id="stay" aria-labelledby="stay-h">
+    <div class="stay-head"><h2 id="stay-h">Rooms get simpler as you climb</h2>
+      <div><p id="stay-line"></p><fieldset class="pick2"><legend>Lodges</legend><label><input type="radio" name="room" value="0"><span>Standard</span></label><label><input type="radio" name="room" value="1"><span>Comfort</span></label></fieldset></div></div>
+    <ol class="rooms" id="rooms"></ol>
+    <p class="note">Drawn from what trekking guides report. Rooms vary, private bathrooms fill up, and pipes can freeze higher up. Hot showers, charging and Wi-Fi often cost extra.</p>
+    <div class="inside"><figure><img src="./photos/lodge-low.webp" srcset="./photos/lodge-low-s.webp 900w, ./photos/lodge-low.webp 1500w" sizes="(max-width: 860px) 92vw, 46vw" width="1500" height="1000" loading="lazy" alt="Wood-panelled guesthouse room with a stove, shelves of tins and drinks, and a tidy kitchen counter"><figcaption><b>2,840 m</b> Guesthouse in Lukla, Everest trek</figcaption></figure><figure><img src="./photos/lodge-high.webp" srcset="./photos/lodge-high-s.webp 900w, ./photos/lodge-high.webp 1500w" sizes="(max-width: 860px) 92vw, 46vw" width="1500" height="1000" loading="lazy" alt="Bare lodge dining room with a metal drum stove, long tables and two people eating by the window"><figcaption><b>5,164 m</b> Lodge in Gorak Shep, Everest trek</figcaption></figure></div>
+    <div class="guide"><div><h2>One guide, the&nbsp;whole&nbsp;way</h2><p class="g-line">Every trek includes a guide. Choose who else walks with you.</p>
+      <fieldset class="pick2"><legend>Your group</legend><label><input type="radio" name="priv" value="0"><span>Shared, up to 8</span></label><label><input type="radio" name="priv" value="1"><span>Private</span></label></fieldset>
+      <p class="f" id="lang-f"><label for="lang">Guide’s language</label><select id="lang" aria-describedby="lang-n"></select><span class="note" id="lang-n"></span></p></div>
+      <dl class="job"><div><dt>Morning</dt><dd>Asks how you slept, and about headaches and appetite, before anyone packs.</dd></div><div><dt>On the trail</dt><dd>Walks at the pace of the slowest person. Knows the way and the weather.</dd></div><div><dt>At the lodge</dt><dd>Sorts out rooms and dinner, then talks through tomorrow.</dd></div><div class="ill"><dt>If you feel ill</dt><dd>Stops the climb. Takes you down if it gets worse, at any hour.</dd></div></dl></div>
+  </section>
+
+  <section class="book" id="book" aria-labelledby="book-h">
+    <form id="form" novalidate><h2 id="book-h">Book your climb</h2>
+      <p class="f"><label for="b-trek">Trek</label><select id="b-trek"></select></p>
+      <p class="f"><label for="b-date">First day</label><input type="date" id="b-date" required aria-describedby="b-season"><span class="note" id="b-season"></span></p>
+      <div class="f"><span id="b-n-l">Trekkers</span><div class="step" role="group" aria-labelledby="b-n-l"><button type="button" id="less" aria-label="One fewer trekker">−</button><output id="b-n" aria-live="polite">2</output><button type="button" id="more" aria-label="One more trekker">+</button></div></div>
+      <div class="chosen"><p id="b-chosen"></p><a href="#stay">Change lodges or guide</a></div>
+      <div class="two"><p class="f"><label for="b-before">Hotel before</label><select id="b-before"></select></p><p class="f"><label for="b-after">Hotel after</label><select id="b-after"></select></p></div>
+      <div class="checks"><p class="check"><input type="checkbox" id="b-porter"><label for="b-porter">A porter for every two people</label></p><p class="check"><input type="checkbox" id="b-pickup"><label for="b-pickup">Airport pickup</label></p><p class="check"><input type="checkbox" id="b-kit"><label for="b-kit">Hire a sleeping bag and down jacket</label></p></div>
+      <p class="f"><label for="b-name">Name on the pass</label><input type="text" id="b-name" maxlength="26" autocomplete="name" required aria-describedby="b-err"><span class="note err" id="b-err" role="alert"></span></p>
+      <dl class="sum" id="sum"></dl>
+      <button class="btn" type="submit" id="b-go">Make my trek pass</button>
+      <p class="note">This is a demo. Nothing is booked, sent or charged, and prices are examples.</p></form>
+    <div class="pass-side"><div class="pass" id="pass" aria-live="polite"></div></div>
+  </section>
+</main>
+<footer><p class="logo big-logo" aria-hidden="true"><span><i>U</i><i>k</i><i>a</i><i>l</i><i>o</i></span></p>
+  <div><p><span lang="ne">उकालो</span> <b>ukālo</b>, Nepali for uphill.</p><p>Ukalo is a self-initiated concept project by Rash Studio. It is not a trekking agency and takes no bookings. Check permits, prices and conditions with a licensed operator and the Nepal Tourism Board before you travel.</p>
+  <details id="credits"><summary>Photo credits</summary><p>Photos from Wikimedia Commons, cropped and toned by us. Our versions of the share-alike photos are offered under the same licences. The photographers have no connection to this project.</p><ul id="credit-list"></ul></details>
+  <p>Terrain: Mapzen terrain tiles. SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Routes are traced over the terrain between stops, and some stops in the Annapurna gorge are placed approximately. Not for navigation.</p><p><a href="https://rashstudio.in">rashstudio.in</a></p></div></footer>
+<noscript><p>This page needs JavaScript to draw its maps.</p></noscript>
+</body>
+</html>

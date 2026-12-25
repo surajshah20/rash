@@ -11,7 +11,7 @@ export const SelectedWorkSection: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const featuredProjects = useMemo(
-    () => studioData.projects.filter((p) => p.featured !== false),
+    () => studioData.projects.filter((p) => p.featured !== false && p.showOnHome !== false),
     []
   );
   const totalCount = featuredProjects.length;

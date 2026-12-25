@@ -51,6 +51,15 @@ const ROUTES = [
     imageAlt: 'A glowing sheet of handmade paper with the word jal as a watermark',
   },
   {
+    route: 'work/ukalo',
+    title: 'Ukalo · RASH Studio',
+    ogTitle: 'Ukalo · RASH Studio',
+    description:
+      'Treks in Nepal, chosen by altitude. A self-initiated concept by RASH Studio: naming, identity, trail signs and a website with a live map of the real terrain.',
+    image: `${BASE_URL}/og-ukalo.jpg`,
+    imageAlt: 'Trail signs with large height numerals on a striped post, between a contour map and a photograph of Everest',
+  },
+  {
     route: 'work/zumlo',
     title: 'Zumlo 2.0 — RASH Studio',
     ogTitle: 'Zumlo 2.0 — RASH Studio',

@@ -15,6 +15,7 @@ function getMonoMetaLine(project: ProjectItem): string {
   }
   if (project.slug === 'manzil') return '2026 · CONCEPT · BRAND + PRODUCT + WEB';
   if (project.slug === 'jal') return '2026 · CONCEPT · BRAND + WEBGL';
+  if (project.slug === 'ukalo') return '2026 · CONCEPT · BRAND + WEBGL';
   const typeLabel = getProjectType(project).toUpperCase();
   const primaryCat =
     project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';

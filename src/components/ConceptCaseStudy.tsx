@@ -109,7 +109,9 @@ interface ConceptCaseStudyProps {
 export const ConceptCaseStudy: React.FC<ConceptCaseStudyProps> = ({ data }) => {
   const pageRef = useRef<HTMLElement>(null);
   const phonesScrollRef = useRef<HTMLDivElement>(null);
+  const phonesTrackRef = useRef<HTMLDivElement>(null);
   const [phonesProgress, setPhonesProgress] = useState(0);
+  const [phonesOverflow, setPhonesOverflow] = useState(false);
 
   useEffect(() => {
     const prevTitle = document.title;
@@ -147,6 +149,33 @@ export const ConceptCaseStudy: React.FC<ConceptCaseStudyProps> = ({ data }) => {
 
     return () => ctx.revert();
   }, [data.slug]);
+
+  useEffect(() => {
+    const scroller = phonesScrollRef.current;
+    const track = phonesTrackRef.current;
+    if (!scroller || !track) return;
+
+    const checkOverflow = () => {
+      const gutterPx =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gutter')) || 24;
+      const available = scroller.clientWidth - gutterPx * 2;
+      const isOverflowing = track.scrollWidth > available + 1;
+      setPhonesOverflow(isOverflowing);
+      if (!isOverflowing) {
+        setPhonesProgress(0);
+      }
+    };
+
+    checkOverflow();
+    const ro = new ResizeObserver(checkOverflow);
+    ro.observe(scroller);
+    ro.observe(track);
+    window.addEventListener('resize', checkOverflow);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', checkOverflow);
+    };
+  }, [data.slug, data.phones.images.length]);
 
   const handlePhonesScroll = () => {
     const el = phonesScrollRef.current;
@@ -357,40 +386,51 @@ export const ConceptCaseStudy: React.FC<ConceptCaseStudyProps> = ({ data }) => {
             </h2>
           </div>
 
-          <div className="hidden md:flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollPhonesBy(-1)}
-              aria-label="Scroll phone screens left"
-              className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollPhonesBy(1)}
-              aria-label="Scroll phone screens right"
-              className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
-            >
-              <ArrowRight size={16} />
-            </button>
-          </div>
+          {phonesOverflow && (
+            <div className="hidden md:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollPhonesBy(-1)}
+                aria-label="Scroll phone screens left"
+                className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
+              >
+                <ArrowLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollPhonesBy(1)}
+                aria-label="Scroll phone screens right"
+                className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors hover:bg-[var(--border)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ borderColor: 'var(--border)', color: 'var(--fg)' }}
+              >
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          )}
         </div>
 
         <div
           ref={phonesScrollRef}
           onScroll={handlePhonesScroll}
           className="overflow-x-auto pb-2 snap-x snap-mandatory hide-scrollbar"
-          style={{
-            paddingInline:
-              'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
-            scrollPaddingInline:
-              'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
-          }}
+          style={
+            phonesOverflow
+              ? {
+                  paddingInline:
+                    'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
+                  scrollPaddingInline:
+                    'max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)))',
+                }
+              : {
+                  paddingInline: 'var(--gutter)',
+                }
+          }
         >
-          <div className="flex gap-4 md:gap-8 w-max max-w-none">
+          <div
+            ref={phonesTrackRef}
+            className={`flex gap-4 md:gap-8 w-max max-w-none ${phonesOverflow ? '' : 'mx-auto'}`}
+          >
             {data.phones.images.map((phone) => (
               <figure key={phone.src} className="w-[240px] sm:w-[270px] shrink-0 snap-start">
                 <div
@@ -419,23 +459,25 @@ export const ConceptCaseStudy: React.FC<ConceptCaseStudyProps> = ({ data }) => {
           </div>
         </div>
 
-        {/* Custom thin 2px progress line */}
-        <div className="container-rash mt-8">
-          <div
-            className="relative w-full h-[2px] rounded-full overflow-hidden"
-            style={{ backgroundColor: 'var(--border)' }}
-            aria-hidden="true"
-          >
+        {/* Custom thin 2px progress line (shown only when row overflows) */}
+        {phonesOverflow && (
+          <div className="container-rash mt-8">
             <div
-              className="absolute top-0 left-0 h-full transition-transform duration-150 ease-out"
-              style={{
-                width: '32%',
-                backgroundColor: 'var(--fg)',
-                transform: `translateX(${(phonesProgress * 68) / 0.32}%)`,
-              }}
-            />
+              className="relative w-full h-[2px] rounded-full overflow-hidden"
+              style={{ backgroundColor: 'var(--border)' }}
+              aria-hidden="true"
+            >
+              <div
+                className="absolute top-0 left-0 h-full transition-transform duration-150 ease-out"
+                style={{
+                  width: '32%',
+                  backgroundColor: 'var(--fg)',
+                  transform: `translateX(${(phonesProgress * 68) / 0.32}%)`,
+                }}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* 4. Colour palette */}
@@ -483,14 +525,44 @@ export const ConceptCaseStudy: React.FC<ConceptCaseStudyProps> = ({ data }) => {
         </div>
       </section>
 
-      {/* 5. Disclaimer & Next project */}
+      {/* 5. Disclaimer, optional credits & Next project */}
       <div className="container-rash pt-12 sm:pt-16">
-        <p
-          className="font-mono-label text-[12px] uppercase tracking-[0.08em] mb-10 sm:mb-12"
+        <div
+          className="font-mono-label text-[12px] uppercase tracking-[0.08em] leading-relaxed mb-10 sm:mb-12"
           style={{ color: 'var(--fg-muted)' }}
         >
-          {data.disclaimer}
-        </p>
+          <p>{data.disclaimer}</p>
+          {data.credits && data.credits.length > 0 && (
+            <ul className="mt-4 flex flex-col gap-1.5 list-none p-0 m-0">
+              {data.credits.map((credit) => (
+                <li key={credit.source} className="break-words">
+                  <a
+                    href={credit.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{ color: 'var(--fg)' }}
+                  >
+                    {credit.work}
+                  </a>
+                  {' — '}
+                  <span>{credit.by}</span>
+                  {' ('}
+                  <a
+                    href={credit.licenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{ color: 'var(--fg)' }}
+                  >
+                    {credit.licence}
+                  </a>
+                  {')'}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         <NextProjectBlock currentSlug={data.slug} />
       </div>

@@ -71,6 +71,8 @@ export const NextProjectBlock: React.FC<NextProjectBlockProps> = ({
                     ? '#1D5A49'
                     : nextProject.slug === 'jal'
                     ? '#0C0B0A'
+                    : nextProject.slug === 'ukalo'
+                    ? '#13296F'
                     : '#F9F2EA',
               }}
             >

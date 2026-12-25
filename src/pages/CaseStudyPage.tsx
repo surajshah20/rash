@@ -2436,7 +2436,7 @@ export const CaseStudyPage: React.FC = () => {
   if (project.slug === 'zumlo') {
     return <ZumloCaseStudy project={project} />;
   }
-  if (project.slug === 'manzil' || project.slug === 'jal') {
+  if (project.slug === 'manzil' || project.slug === 'jal' || project.slug === 'ukalo') {
     return <ConceptCaseStudy data={studioData.conceptCaseStudies[project.slug]} />;
   }
 

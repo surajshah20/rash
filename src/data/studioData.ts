@@ -263,6 +263,13 @@ export interface ConceptCaseStudyData {
   };
   palette: [string, string][];
   disclaimer: string;
+  credits?: {
+    work: string;
+    by: string;
+    source: string;
+    licence: string;
+    licenceUrl: string;
+  }[];
   seo: {
     title: string;
     description: string;
@@ -298,6 +305,7 @@ export interface ProjectItem {
   type?: 'Own product' | 'Concept' | 'UX case study' | 'Client';
   layout?: 'portrait' | 'wide';
   featured?: boolean;
+  showOnHome?: boolean;
   categories: string[];
   tags?: string[];
   summary: string;
@@ -613,6 +621,49 @@ export const studioData = {
           label: 'THE IDEA',
           heading: 'The logo is an absence',
           body: 'In Nepali, jal is water and jāl is a net. Paper is what stays behind when water runs through a net.',
+        },
+      ],
+    },
+    {
+      slug: 'ukalo',
+      id: '06',
+      title: 'Ukalo',
+      year: '2026',
+      isConcept: true,
+      type: 'Concept',
+      layout: 'wide',
+      showOnHome: false,
+      categories: ['Brand', 'Interactive', 'WebGL'],
+      tags: ['BRAND + INTERACTIVE', 'SELF-INITIATED CONCEPT'],
+      summary: 'A trek booking site that starts with altitude.',
+      liveUrl: '/concepts/ukalo/',
+      outcome: 'Read the case study',
+      client: '',
+      role: 'Naming, identity, mapping, trail signs, website',
+      timeline: '',
+      cover: '/work/ukalo/cover-2880x1370.jpg',
+      coverSrcSet:
+        '/work/ukalo/cover-1280.webp 1280w, /work/ukalo/cover-1920.webp 1920w, /work/ukalo/cover-2880.webp 2880w',
+      coverFallback: '/work/ukalo/cover-2880x1370.jpg',
+      coverAlt:
+        'Trail signs with large height numerals on a striped post, between a contour map and a photograph of Everest',
+      coverPosition: '50% 50%',
+      coverWidth: 2880,
+      coverHeight: 1370,
+      workCover: '/work/ukalo/cover-2880x1370.jpg',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      workCoverAlt:
+        'Trail signs with large height numerals on a striped post, between a contour map and a photograph of Everest',
+      workOutcome: 'A trek booking site that starts with how high you want to go',
+      barColor: '#13296F',
+      barText: '#F5F8F9',
+      deliverables: ['Naming', 'Identity', 'Mapping', 'Trail signs', 'Website'],
+      blocks: [
+        {
+          label: 'THE IDEA',
+          heading: 'Height decides the trip',
+          body: 'Trek sites tend to sell the photograph. But how high you sleep decides how many days you need, which months work and how your body copes. So the first question here is a height.',
         },
       ],
     },
@@ -2053,5 +2104,263 @@ export const studioData = {
         ogImage: '/og-jal.jpg',
       },
     },
-  } as Record<'manzil' | 'jal', ConceptCaseStudyData>,
+    ukalo: {
+      slug: 'ukalo',
+      title: 'Ukalo',
+      year: '2026',
+      liveUrl: '/concepts/ukalo/',
+      homeCard: {
+        year: '2026',
+        middle: 'BRAND + INTERACTIVE',
+        right: 'SELF-INITIATED CONCEPT',
+        title: 'UKALO',
+        barBackground: '#13296F',
+        barText: '#F5F8F9',
+      },
+      workCard: {
+        meta: '2026 · CONCEPT · BRAND + WEBGL',
+        line: 'A trek booking site that starts with how high you want to go',
+      },
+      cover: {
+        alt: 'Trail signs with large height numerals on a striped post, between a contour map and a photograph of Everest',
+        width: 2880,
+        height: 1370,
+        src: '/work/ukalo/cover-2880x1370.jpg',
+        srcset:
+          '/work/ukalo/cover-1280.webp 1280w, /work/ukalo/cover-1920.webp 1920w, /work/ukalo/cover-2880.webp 2880w',
+      },
+      hero: {
+        desktop: {
+          src: '/work/ukalo/hero.webp',
+          alt: 'Trail signs on a striped post where a lime field meets a photograph of Everest',
+          width: 2880,
+          height: 1620,
+          srcset: '/work/ukalo/hero-1440.webp 1440w, /work/ukalo/hero.webp 2880w',
+        },
+        mobile: {
+          media: '(max-width: 767px), (orientation: portrait)',
+          src: '/work/ukalo/hero-mobile.webp',
+          width: 1170,
+          height: 2400,
+        },
+        titleColor: '#13296F',
+        backgroundFallback: '#D3E35A',
+      },
+      tagline: 'IDENTITY · MAPPING · WEBGL',
+      intro: 'A trek booking site that starts with altitude.',
+      description:
+        'We made the name, the identity, a live map of the real Himalaya, and four itineraries checked against altitude guidance.',
+      facts: [
+        { label: 'Type', value: 'Self-initiated concept' },
+        { label: 'Scope', value: 'Naming, identity, mapping, trail signs, website' },
+        { label: 'Built with', value: 'Hand-written WebGL, open elevation data' },
+        { label: 'Year', value: '2026' },
+      ],
+      sections: [
+        {
+          label: 'THE IDEA',
+          title: 'Height decides the trip',
+          body: [
+            'Trek sites tend to sell the photograph. But how high you sleep decides how many days you need, which months work and how your body copes. So the first question here is a height.',
+            'Pull the ruler up and colour floods the valleys to that level. When it reaches a trek’s high point, that trek is yours to plan.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/screen-home.webp',
+              alt: 'Website: a height ruler at 5,364 metres beside a map of the Khumbu valley, coloured lime up to that height',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/ukalo/screen-home-1440.webp 1440w, /work/ukalo/screen-home.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'PHOTOGRAPHY',
+          title: 'Then you see the place',
+          body: [
+            'The map asks the question and a photograph answers it. Choose a trek and the opening picture changes to that mountain. As you read the itinerary, the day’s photo changes with you.',
+            'Each picture shows the place it names. Days with no good photograph go without one. One colour treatment holds 33 photographs by 21 people together.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/screen-photo.webp',
+              alt: 'Website: a walker on a boulder facing Annapurna South, with a sign naming the view',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/ukalo/screen-photo-1440.webp 1440w, /work/ukalo/screen-photo.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'MAPPING',
+          title: 'The terrain is real',
+          body: [
+            'The map holds measured elevation for four regions and draws contours, shading and colour live, so any height can be the waterline. Trails are traced over the terrain between stops, and some stops are placed approximately.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/map.webp',
+              alt: 'Map of the Langtang valley, lime below 4,980 metres and pale above, with the trail in red',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/ukalo/map-1440.webp 1440w, /work/ukalo/map.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'PACING',
+          title: 'Paced by a rule, not a brochure',
+          body: [
+            'Medical guidance suggests sleeping no more than 500 m higher each night above 3,000 m, with a rest day for every 1,000 m gained. We planned all four treks inside those limits, and an automatic check fails if an edit breaks them.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/screen-day.webp',
+              alt: 'Website: day by day itinerary beside a map and a photo of Ama Dablam that follow it',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/ukalo/screen-day-1440.webp 1440w, /work/ukalo/screen-day.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'LODGES',
+          title: 'Rooms get simpler as you climb',
+          body: [
+            'Instead of a hotel list, every night on the trek is a small floor plan hung at its own height. Choose Comfort and private bathrooms appear in lime, but only in villages where trekking guides report them.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/screen-stay.webp',
+              alt: 'Website: nine lodge room plans rising from 2,610 to 5,164 metres, the highest three without a private bathroom',
+              width: 2880,
+              height: 1710,
+              srcset:
+                '/work/ukalo/screen-stay-1440.webp 1440w, /work/ukalo/screen-stay.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'IDENTITY',
+          title: 'Paint on a rock',
+          body: [
+            'The red and white stripe comes from painted trail marks. It is the ruler’s pointer, the edge of the trek pass and the signpost.',
+            'Everything else is a survey map’s economy: one blue ink, one lime for ground you can reach, red for where you are.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/signs.webp',
+              alt: 'Concept trail signs with heights in large numerals, and a folded Khumbu trail map',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/ukalo/signs-1440.webp 1440w, /work/ukalo/signs.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'BOOKING',
+          title: 'A pass with the climb on it',
+          body: [
+            'Lodges, guide, porter, hotel nights and gear add up in one place. The result is a trek pass that carries the profile of your own climb. It is a demo, and nothing is booked or charged.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/ukalo/screen-book.webp',
+              alt: 'Website: the booking form and a trek pass with a red and white striped edge',
+              width: 2880,
+              height: 2800,
+              srcset:
+                '/work/ukalo/screen-book-1440.webp 1440w, /work/ukalo/screen-book.webp 2880w',
+            },
+          ],
+        },
+      ],
+      phones: {
+        title: 'On a phone',
+        images: [
+          {
+            src: '/work/ukalo/phone-hero.webp',
+            alt: 'Phone: choosing a height',
+            caption: 'Choose a height',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/ukalo/phone-day.webp',
+            alt: 'Phone: day four of the Everest trek, with its photo',
+            caption: 'Day by day',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/ukalo/phone-stay.webp',
+            alt: 'Phone: lodge rooms by height',
+            caption: 'Lodges',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/ukalo/phone-book.webp',
+            alt: 'Phone: the trek pass',
+            caption: 'Trek pass',
+            width: 1170,
+            height: 2532,
+          },
+        ],
+      },
+      palette: [
+        ['Snow', '#F5F8F9'],
+        ['Ink blue', '#13296F'],
+        ['Valley lime', '#D3E35A'],
+        ['Trail red', '#D42713'],
+        ['High ground', '#C9D2EC'],
+      ],
+      disclaimer:
+        'Self-initiated concept by RASH Studio. Ukalo is not a trekking agency and takes no bookings. Terrain: Mapzen terrain tiles; SRTM and GMTED2010 courtesy of the U.S. Geological Survey. Photos via Wikimedia Commons, cropped and toned: Everest and Khumbu Glacier by Vyacheslav Argenberg (CC BY 4.0), Tengboche Monastery gate by Faj2323 (CC BY-SA 4.0), Annapurna Base Camp by Arto Marttinen (CC0).',
+      credits: [
+        {
+          work: 'Everest, Nuptse, Khumbu Glacier, Nepal, Himalayas',
+          by: 'Vyacheslav Argenberg',
+          source:
+            'https://commons.wikimedia.org/wiki/File:Everest,_Nuptse,_Khumbu_Glacier,_Nepal,_Himalayas.jpg',
+          licence: 'CC BY 4.0',
+          licenceUrl: 'https://creativecommons.org/licenses/by/4.0',
+        },
+        {
+          work: 'Annapurna Base Camp, Ghandruk, Nepal (Unsplash)',
+          by: 'Arto Marttinen wandervisions',
+          source:
+            'https://commons.wikimedia.org/wiki/File:Annapurna_Base_Camp,_Ghandruk,_Nepal_(Unsplash).jpg',
+          licence: 'CC0',
+          licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/deed.en',
+        },
+        {
+          work: 'Entrance to Tengboche Monastery',
+          by: 'Faj2323',
+          source:
+            'https://commons.wikimedia.org/wiki/File:Entrance_to_Tengboche_Monastery.jpg',
+          licence: 'CC BY-SA 4.0',
+          licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+        },
+      ],
+      seo: {
+        title: 'Ukalo · RASH Studio',
+        description:
+          'Treks in Nepal, chosen by altitude. A self-initiated concept by RASH Studio: naming, identity, trail signs and a website with a live map of the real terrain.',
+        ogImage: '/og-ukalo.jpg',
+      },
+    },
+  } as Record<'manzil' | 'jal' | 'ukalo', ConceptCaseStudyData>,
 };
