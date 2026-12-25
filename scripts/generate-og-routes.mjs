@@ -33,6 +33,24 @@ const ROUTES = [
     imageAlt: 'ZenTrade trading app interface',
   },
   {
+    route: 'work/manzil',
+    title: 'Manzil · RASH Studio',
+    ogTitle: 'Manzil · RASH Studio',
+    description:
+      'A stacking lunch carrier designed as a small building. A self-initiated concept by RASH Studio: product, identity, packaging, 3D imagery and website.',
+    image: `${BASE_URL}/og-manzil.jpg`,
+    imageAlt: 'A street of stacked enamel lunch carriers in different heights and colours against a pale blue wall',
+  },
+  {
+    route: 'work/jal',
+    title: 'Jal · RASH Studio',
+    ogTitle: 'Jal · RASH Studio',
+    description:
+      'A lokta paper mill whose identity is a watermark. A self-initiated concept by RASH Studio: naming, lettering, 3D imagery and a hand-written WebGL website.',
+    image: `${BASE_URL}/og-jal.jpg`,
+    imageAlt: 'A glowing sheet of handmade paper with the word jal as a watermark',
+  },
+  {
     route: 'work/zumlo',
     title: 'Zumlo 2.0 — RASH Studio',
     ogTitle: 'Zumlo 2.0 — RASH Studio',

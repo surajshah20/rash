@@ -25,6 +25,14 @@ const SHOWCASE_THEMES: Record<string, ShowcaseTheme> = {
     bg: '#043A4E',
     fg: '#FFFFFF',
   },
+  manzil: {
+    bg: '#1D5A49',
+    fg: '#F3E6CF',
+  },
+  jal: {
+    bg: '#0C0B0A',
+    fg: '#ECE7DC',
+  },
 };
 
 export function getShowcaseTheme(project: ProjectItem): ShowcaseTheme {
@@ -39,6 +47,8 @@ function getCategoryCentre(project: ProjectItem): string {
   if (project.slug === 'blushbook') return 'PHOTOBOOKS';
   if (project.slug === 'zentrade') return 'TRADING APP';
   if (project.slug === 'zumlo') return 'MOBILE APP · UI/UX';
+  if (project.slug === 'manzil') return 'PRODUCT + BRAND';
+  if (project.slug === 'jal') return 'BRAND + INTERACTIVE';
   const primaryCat =
     project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';
   return primaryCat;
@@ -46,6 +56,7 @@ function getCategoryCentre(project: ProjectItem): string {
 
 function getTypeRight(project: ProjectItem): string {
   if (project.slug === 'zumlo') return 'WELLNESS';
+  if (project.slug === 'manzil' || project.slug === 'jal') return 'SELF-INITIATED CONCEPT';
   return (project.type ?? (project.isConcept ? 'Concept' : 'Client')).toUpperCase();
 }
 

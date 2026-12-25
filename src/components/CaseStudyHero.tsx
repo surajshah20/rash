@@ -18,6 +18,7 @@ export interface CaseStudyHeroProps {
   imageType?: string;
   mobileImageSrc?: string;
   mobileImageType?: string;
+  mobileImageMedia?: string;
   imageAlt: string;
   imageWidth: number;
   imageHeight: number;
@@ -50,6 +51,7 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
   imageType = 'image/webp',
   mobileImageSrc,
   mobileImageType = 'image/jpeg',
+  mobileImageMedia = '(max-width: 767px)',
   imageAlt,
   imageWidth,
   imageHeight,
@@ -267,7 +269,7 @@ export const CaseStudyHero: React.FC<CaseStudyHeroProps> = ({
               <picture className="block w-full h-full">
                 {mobileImageSrc && (
                   <source
-                    media="(max-width: 767px)"
+                    media={mobileImageMedia}
                     srcSet={mobileImageSrc}
                     type={mobileImageType}
                   />

@@ -9,6 +9,7 @@ import { Magnet } from '../components/reactbits/Magnet';
 import { ProjectArtwork } from '../components/ProjectArtwork';
 import { NextProjectBlock } from '../components/NextProjectBlock';
 import { CaseStudyHero } from '../components/CaseStudyHero';
+import { ConceptCaseStudy } from '../components/ConceptCaseStudy';
 
 const BlushbookCaseStudy: React.FC = () => {
   const { navigateWithWipe } = usePageTransition();
@@ -2434,6 +2435,9 @@ export const CaseStudyPage: React.FC = () => {
   }
   if (project.slug === 'zumlo') {
     return <ZumloCaseStudy project={project} />;
+  }
+  if (project.slug === 'manzil' || project.slug === 'jal') {
+    return <ConceptCaseStudy data={studioData.conceptCaseStudies[project.slug]} />;
   }
 
   return (

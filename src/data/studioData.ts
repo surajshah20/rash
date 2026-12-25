@@ -186,6 +186,90 @@ export interface ZumloCaseStudyData {
   privacyNote: string;
 }
 
+export interface ConceptSectionImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  srcset?: string;
+  caption?: string;
+}
+
+export interface ConceptSection {
+  label: string;
+  title: string;
+  body: string[];
+  layout: 'full' | 'pair' | 'stack' | 'compare';
+  compareHint?: string;
+  imageBackground?: string;
+  images: ConceptSectionImage[];
+}
+
+export interface ConceptCaseStudyData {
+  slug: string;
+  title: string;
+  year: string;
+  liveUrl: string;
+  homeCard: {
+    year: string;
+    middle: string;
+    right: string;
+    title: string;
+    barBackground: string;
+    barText: string;
+  };
+  workCard: {
+    meta: string;
+    line: string;
+  };
+  cover: {
+    alt: string;
+    width: number;
+    height: number;
+    src: string;
+    srcset: string;
+  };
+  hero: {
+    desktop: {
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+      srcset: string;
+    };
+    mobile: {
+      src: string;
+      width: number;
+      height: number;
+      media: string;
+    };
+    titleColor: string;
+    backgroundFallback: string;
+  };
+  tagline: string;
+  intro: string;
+  description: string;
+  facts: { label: string; value: string }[];
+  sections: ConceptSection[];
+  phones: {
+    title: string;
+    images: {
+      src: string;
+      alt: string;
+      caption: string;
+      width: number;
+      height: number;
+    }[];
+  };
+  palette: [string, string][];
+  disclaimer: string;
+  seo: {
+    title: string;
+    description: string;
+    ogImage: string;
+  };
+}
+
 export interface FounderLink {
   label: string;
   url: string;
@@ -450,6 +534,88 @@ export const studioData = {
         },
       ],
     },
+    {
+      slug: 'manzil',
+      id: '04',
+      title: 'Manzil',
+      year: '2026',
+      isConcept: true,
+      type: 'Concept',
+      layout: 'wide',
+      categories: ['Product', 'Brand', 'Web'],
+      tags: ['PRODUCT + BRAND', 'SELF-INITIATED CONCEPT'],
+      summary: 'A lunch carrier, designed as a small building.',
+      liveUrl: '/concepts/manzil/',
+      outcome: 'Read the case study',
+      client: '',
+      role: 'Product concept, identity, packaging, 3D imagery, website',
+      timeline: '',
+      cover: '/work/manzil/cover-2880x1370.jpg',
+      coverSrcSet:
+        '/work/manzil/cover-1280.webp 1280w, /work/manzil/cover-1920.webp 1920w, /work/manzil/cover-2880.webp 2880w',
+      coverFallback: '/work/manzil/cover-2880x1370.jpg',
+      coverAlt:
+        'A street of stacked enamel lunch carriers in different heights and colours against a pale blue wall',
+      coverPosition: '50% 50%',
+      coverWidth: 2880,
+      coverHeight: 1370,
+      workCover: '/work/manzil/cover-2880x1370.jpg',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      workCoverAlt:
+        'A street of stacked enamel lunch carriers in different heights and colours against a pale blue wall',
+      workOutcome: 'A lunch carrier designed as a small building',
+      barColor: '#1D5A49',
+      barText: '#F3E6CF',
+      deliverables: ['Product concept', 'Identity', 'Packaging', '3D imagery', 'Website'],
+      blocks: [
+        {
+          label: 'THE IDEA',
+          heading: 'One word gave us the whole brand',
+          body: 'Manzil means a storey of a building. It also means a destination. A tiffin is both: floors of food, carried somewhere.',
+        },
+      ],
+    },
+    {
+      slug: 'jal',
+      id: '05',
+      title: 'Jal',
+      year: '2026',
+      isConcept: true,
+      type: 'Concept',
+      layout: 'wide',
+      categories: ['Brand', 'Interactive', 'WebGL'],
+      tags: ['BRAND + INTERACTIVE', 'SELF-INITIATED CONCEPT'],
+      summary: "A paper mill that signs its work where you can’t see it.",
+      liveUrl: '/concepts/jal/',
+      outcome: 'Read the case study',
+      client: '',
+      role: 'Naming, identity, lettering, 3D imagery, website',
+      timeline: '',
+      cover: '/work/jal/cover-2880x1370.jpg',
+      coverSrcSet:
+        '/work/jal/cover-1280.webp 1280w, /work/jal/cover-1920.webp 1920w, /work/jal/cover-2880.webp 2880w',
+      coverFallback: '/work/jal/cover-2880x1370.jpg',
+      coverAlt: 'A glowing sheet of handmade paper with the word jal as a watermark',
+      coverPosition: '50% 50%',
+      coverWidth: 2880,
+      coverHeight: 1370,
+      workCover: '/work/jal/cover-2880x1370.jpg',
+      workCoverWidth: 2880,
+      workCoverHeight: 1370,
+      workCoverAlt: 'A glowing sheet of handmade paper with the word jal as a watermark',
+      workOutcome: 'A paper mill whose logo only shows when you hold it to the light',
+      barColor: '#0C0B0A',
+      barText: '#ECE7DC',
+      deliverables: ['Naming', 'Identity', 'Lettering', '3D imagery', 'Website'],
+      blocks: [
+        {
+          label: 'THE IDEA',
+          heading: 'The logo is an absence',
+          body: 'In Nepali, jal is water and jāl is a net. Paper is what stays behind when water runs through a net.',
+        },
+      ],
+    },
   ] as ProjectItem[],
   servicesMeta: {
     heading: 'What we design & ship.',
@@ -462,8 +628,12 @@ export const studioData = {
       title: 'Logo & Brand Identity',
       description: 'Marks, colour, type, and visual systems built to hold up in print and on screen.',
       showOnSite: true,
-      proofProjects: ['blushbook'],
-      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
+      proofProjects: ['blushbook', 'manzil', 'jal'],
+      proof: [
+        { label: 'Blushbook', href: '/work/blushbook' },
+        { label: 'Manzil', href: '/work/manzil' },
+        { label: 'Jal', href: '/work/jal' },
+      ],
       icon: 'sparkles',
     },
     {
@@ -472,8 +642,11 @@ export const studioData = {
       title: 'Packaging Design',
       description: 'Tactile packaging, print collateral, and physical unboxing details designed for real shelves.',
       showOnSite: true,
-      proofProjects: ['blushbook'],
-      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
+      proofProjects: ['blushbook', 'manzil'],
+      proof: [
+        { label: 'Blushbook', href: '/work/blushbook' },
+        { label: 'Manzil', href: '/work/manzil' },
+      ],
       icon: 'package',
     },
     {
@@ -495,8 +668,11 @@ export const studioData = {
       title: 'Websites & Web Apps',
       description: 'Marketing sites, custom storefronts, and full-stack web apps engineered from scratch.',
       showOnSite: true,
-      proofProjects: ['blushbook'],
-      proof: [{ label: 'Blushbook', href: '/work/blushbook' }],
+      proofProjects: ['blushbook', 'manzil'],
+      proof: [
+        { label: 'Blushbook', href: '/work/blushbook' },
+        { label: 'Manzil', href: '/work/manzil' },
+      ],
       icon: 'code',
     },
     {
@@ -505,8 +681,11 @@ export const studioData = {
       title: '3D & Interactive',
       description: 'Custom motion, WebGL, and interactive details that make a product feel alive.',
       showOnSite: true,
-      proofProjects: [],
-      proof: [],
+      proofProjects: ['manzil', 'jal'],
+      proof: [
+        { label: 'Manzil', href: '/work/manzil' },
+        { label: 'Jal', href: '/work/jal' },
+      ],
       icon: 'box',
     },
   ] as ServiceItem[],
@@ -1441,4 +1620,438 @@ export const studioData = {
     },
     privacyNote: "Client details withheld at the client's request.",
   } as ZumloCaseStudyData,
+  conceptCaseStudies: {
+    manzil: {
+      slug: 'manzil',
+      title: 'Manzil',
+      year: '2026',
+      liveUrl: '/concepts/manzil/',
+      homeCard: {
+        year: '2026',
+        middle: 'PRODUCT + BRAND',
+        right: 'SELF-INITIATED CONCEPT',
+        title: 'MANZIL',
+        barBackground: '#1D5A49',
+        barText: '#F3E6CF',
+      },
+      workCard: {
+        meta: '2026 · CONCEPT · BRAND + PRODUCT + WEB',
+        line: 'A lunch carrier designed as a small building',
+      },
+      cover: {
+        alt: 'A street of stacked enamel lunch carriers in different heights and colours against a pale blue wall',
+        width: 2880,
+        height: 1370,
+        src: '/work/manzil/cover-2880x1370.jpg',
+        srcset:
+          '/work/manzil/cover-1280.webp 1280w, /work/manzil/cover-1920.webp 1920w, /work/manzil/cover-2880.webp 2880w',
+      },
+      hero: {
+        desktop: {
+          src: '/work/manzil/hero.webp',
+          alt: 'Four-storey enamelled lunch carrier in window light against a pink and green wall',
+          width: 2880,
+          height: 1620,
+          srcset: '/work/manzil/hero-1440.webp 1440w, /work/manzil/hero.webp 2880w',
+        },
+        mobile: {
+          src: '/work/manzil/hero-mobile.webp',
+          width: 1020,
+          height: 1530,
+          media: '(max-width: 767px), (orientation: portrait)',
+        },
+        titleColor: '#F3E6CF',
+        backgroundFallback: '#1D5A49',
+      },
+      tagline: 'BRAND · PRODUCT CONCEPT · WEBSITE',
+      intro: 'A lunch carrier, designed as a small building.',
+      description:
+        'We invented the product, named it, drew its packaging, rendered every picture and built the website that lets you stack your own.',
+      facts: [
+        { label: 'Type', value: 'Self-initiated concept' },
+        { label: 'Scope', value: 'Product concept, identity, packaging, 3D imagery, website' },
+        { label: 'Built with', value: 'Blender, React, GSAP, Motion' },
+        { label: 'Year', value: '2026' },
+      ],
+      sections: [
+        {
+          label: 'THE IDEA',
+          title: 'One word gave us the whole brand',
+          body: [
+            'Manzil means a storey of a building. It also means a destination. A tiffin is both: floors of food, carried somewhere.',
+            'So the product is treated as architecture throughout. Tiers are storeys, the site is a stairwell and the carton has windows.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/manzil/pack.webp',
+              alt: 'Carton with four die-cut windows beside a three-storey carrier',
+              width: 1600,
+              height: 1200,
+            },
+          ],
+        },
+        {
+          label: 'THE GRID',
+          title: 'The layout comes from painted stairwells',
+          body: [
+            'Across South Asia, stairwells are painted in two tones: hard-wearing oil paint below, softer colour above, and a thin line where they meet. We made that line the grid.',
+            'Headings stand on it. Body copy hangs below it. It runs through the renders and the page at the same height, so photography and type read as one surface.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/manzil/screen-floor.webp',
+              alt: 'Website: storey three, a bowl of chana masala on a terrazzo shelf',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/manzil/screen-floor-1440.webp 1440w, /work/manzil/screen-floor.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'TYPE',
+          title: 'One family, two scripts',
+          body: [
+            'Anek is drawn for both Devanagari and Latin, so the wordmark and the headlines are relatives. We use its widest cut: wide letters sit on a painted line the way a tier sits on a ledge.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/manzil/type.webp',
+              alt: 'The Manzil wordmark in Devanagari on a pink wall, above the words Stand on the line on red',
+              width: 2880,
+              height: 1520,
+            },
+          ],
+        },
+        {
+          label: 'PRODUCT',
+          title: 'We modelled it before we designed the page',
+          body: [
+            'The carrier is a 3D model with real dimensions. Each storey is 120 mm across, with a foot that nests 3 mm into the rim below. Height and capacity on the site come from that model.',
+          ],
+          layout: 'pair',
+          images: [
+            {
+              src: '/work/manzil/clay.webp',
+              alt: 'The hero scene without colour or materials',
+              width: 1200,
+              height: 675,
+              caption: 'Clay: form, light and composition first',
+            },
+            {
+              src: '/work/manzil/final.webp',
+              alt: 'The hero scene with final materials',
+              width: 1200,
+              height: 675,
+              caption: 'Final: enamel, steel, paint and terrazzo',
+            },
+          ],
+        },
+        {
+          label: 'MOTION',
+          title: 'It moves the way a tiffin moves',
+          body: [
+            'The one big animation is the thing the object does. The strap lifts off, the lid follows and the storeys come apart.',
+            'In the builder, new storeys drop onto the stack from above.',
+          ],
+          layout: 'stack',
+          images: [
+            {
+              src: '/work/manzil/screen-unstack.webp',
+              alt: 'Website: the carrier separated into labelled parts',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/manzil/screen-unstack-1440.webp 1440w, /work/manzil/screen-unstack.webp 2880w',
+            },
+            {
+              src: '/work/manzil/screen-build.webp',
+              alt: 'Website: the stack builder, with storeys and colours to choose',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/manzil/screen-build-1440.webp 1440w, /work/manzil/screen-build.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'LUNCH',
+          title: 'The fifth dish is the lid',
+          body: [
+            'There is no stock photography. The food, the terrazzo and the window light were all made for this project.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/manzil/screen-lunch.webp',
+              alt: 'Website: five open dishes seen from above',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/manzil/screen-lunch-1440.webp 1440w, /work/manzil/screen-lunch.webp 2880w',
+            },
+          ],
+        },
+      ],
+      phones: {
+        title: 'On a phone',
+        images: [
+          {
+            src: '/work/manzil/phone-hero.webp',
+            alt: 'Phone: hero',
+            caption: 'Hero',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/manzil/phone-unstack.webp',
+            alt: 'Phone: the carrier comes apart',
+            caption: 'Unstack',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/manzil/phone-floor.webp',
+            alt: 'Phone: storey three',
+            caption: 'Storeys',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/manzil/phone-lunch.webp',
+            alt: 'Phone: lunch from above',
+            caption: 'Lunch',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/manzil/phone-build.webp',
+            alt: 'Phone: stack builder',
+            caption: 'Build your own',
+            width: 1170,
+            height: 2532,
+          },
+        ],
+      },
+      palette: [
+        ['Limewash pink', '#EDB2A4'],
+        ['Dado green', '#1D5A49'],
+        ['Postbox red', '#B32E22'],
+        ['Haldi yellow', '#EDA515'],
+        ['Shutter blue', '#8FC3D9'],
+        ['Milk', '#F3E6CF'],
+      ],
+      disclaimer: 'Self-initiated concept by RASH Studio. Not commissioned, and not for sale.',
+      seo: {
+        title: 'Manzil · RASH Studio',
+        description:
+          'A stacking lunch carrier designed as a small building. A self-initiated concept by RASH Studio: product, identity, packaging, 3D imagery and website.',
+        ogImage: '/og-manzil.jpg',
+      },
+    },
+    jal: {
+      slug: 'jal',
+      title: 'Jal',
+      year: '2026',
+      liveUrl: '/concepts/jal/',
+      homeCard: {
+        year: '2026',
+        middle: 'BRAND + INTERACTIVE',
+        right: 'SELF-INITIATED CONCEPT',
+        title: 'JAL',
+        barBackground: '#0C0B0A',
+        barText: '#ECE7DC',
+      },
+      workCard: {
+        meta: '2026 · CONCEPT · BRAND + WEBGL',
+        line: 'A paper mill whose logo only shows when you hold it to the light',
+      },
+      cover: {
+        alt: 'A glowing sheet of handmade paper with the word jal as a watermark',
+        width: 2880,
+        height: 1370,
+        src: '/work/jal/cover-2880x1370.jpg',
+        srcset:
+          '/work/jal/cover-1280.webp 1280w, /work/jal/cover-1920.webp 1920w, /work/jal/cover-2880.webp 2880w',
+      },
+      hero: {
+        desktop: {
+          src: '/work/jal/hero.webp',
+          alt: 'The word jal bent from brass wire on a papermaking mould',
+          width: 2880,
+          height: 1620,
+          srcset: '/work/jal/hero-1440.webp 1440w, /work/jal/hero.webp 2880w',
+        },
+        mobile: {
+          src: '/work/jal/hero-mobile.webp',
+          width: 960,
+          height: 1280,
+          media: '(max-width: 767px), (orientation: portrait)',
+        },
+        titleColor: '#ECE7DC',
+        backgroundFallback: '#0C0B0A',
+      },
+      tagline: 'IDENTITY · LETTERING · WEBGL',
+      intro: 'A paper mill that signs its work where you can’t see it.',
+      description:
+        'We made the name, the wire alphabet, the pictures and a website that behaves like a sheet of paper.',
+      facts: [
+        { label: 'Type', value: 'Self-initiated concept' },
+        { label: 'Scope', value: 'Naming, identity, lettering, 3D imagery, website' },
+        { label: 'Built with', value: 'Hand-written WebGL, Blender' },
+        { label: 'Year', value: '2026' },
+      ],
+      sections: [
+        {
+          label: 'THE IDEA',
+          title: 'The logo is an absence',
+          body: [
+            'In Nepali, jal is water and jāl is a net. Paper is what stays behind when water runs through a net.',
+            'Mills have long signed sheets with a watermark: a wire stitched to the net, so less fibre settles there. So the page opens almost blank, and the name only appears when light comes through it.',
+          ],
+          layout: 'compare',
+          compareHint: 'Drag to light the sheet',
+          images: [
+            {
+              src: '/work/jal/screen-day.webp',
+              alt: 'The home page by daylight: an almost blank sheet of paper',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/jal/screen-day-1440.webp 1440w, /work/jal/screen-day.webp 2880w',
+            },
+            {
+              src: '/work/jal/screen-lit.webp',
+              alt: 'The same page with a lamp behind it: the word jal glows in the sheet',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/jal/screen-lit-1440.webp 1440w, /work/jal/screen-lit.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'LETTERING',
+          title: 'An alphabet you could bend',
+          body: [
+            'The wordmark is one unbroken wire, with a ring for the dot. We then drew a full single-line alphabet to the same rule: one weight, round turns, no shapes that wire can’t make.',
+          ],
+          layout: 'full',
+          imageBackground: '#C9CDCB',
+          images: [
+            {
+              src: '/work/jal/alphabet.svg',
+              alt: 'The single-line wire alphabet: a to z, numerals and ampersand',
+              width: 1600,
+              height: 1085,
+            },
+          ],
+        },
+        {
+          label: 'WEBGL',
+          title: 'Paper, not a picture of paper',
+          body: [
+            'Each sheet is calculated live. Fibres, wire lines and the watermark make one map of thickness. By day we light its surface from the side. By lamp we work out how much light survives the trip through.',
+            'That is why the weights behave. Slide two thin sheets together on the light table and they darken like a thicker one.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/jal/screen-table.webp',
+              alt: 'Website: four sheets of different weight overlapping on a light table',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/jal/screen-table-1440.webp 1440w, /work/jal/screen-table.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'INTERACTION',
+          title: 'Set your own mark',
+          body: [
+            'Type a word and it is bent in wire and set into the sheet. Choose the weight, the dye and how much light comes through.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/jal/screen-make.webp',
+              alt: 'Website: the watermark maker with the word kathmandu in an indigo sheet',
+              width: 2880,
+              height: 1800,
+              srcset:
+                '/work/jal/screen-make-1440.webp 1440w, /work/jal/screen-make.webp 2880w',
+            },
+          ],
+        },
+        {
+          label: 'ART DIRECTION',
+          title: 'One light source for everything',
+          body: [
+            'The brand has two states: cool grey daylight and amber lamplight. The 3D scenes follow the same rule, so the sheets on the hillside glow because the sun is behind them.',
+          ],
+          layout: 'full',
+          images: [
+            {
+              src: '/work/jal/field.webp',
+              alt: 'Sheets drying on frames on a hillside, lit from behind at dawn',
+              width: 2880,
+              height: 1440,
+              srcset: '/work/jal/field-1440.webp 1440w, /work/jal/field.webp 2880w',
+            },
+          ],
+        },
+      ],
+      phones: {
+        title: 'On a phone',
+        images: [
+          {
+            src: '/work/jal/phone-day.webp',
+            alt: 'Phone: the page by daylight',
+            caption: 'Daylight',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/jal/phone-lit.webp',
+            alt: 'Phone: the watermark lit',
+            caption: 'Lamplight',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/jal/phone-table.webp',
+            alt: 'Phone: light table',
+            caption: 'Weights',
+            width: 1170,
+            height: 2532,
+          },
+          {
+            src: '/work/jal/phone-make.webp',
+            alt: 'Phone: watermark maker',
+            caption: 'Set your mark',
+            width: 1170,
+            height: 2532,
+          },
+        ],
+      },
+      palette: [
+        ['Daylight', '#C9CDCB'],
+        ['Sheet', '#E7E6E0'],
+        ['Ink', '#1D2022'],
+        ['Night', '#0C0B0A'],
+        ['Lamplight', '#FFDF9F'],
+      ],
+      disclaimer: 'Self-initiated concept by RASH Studio. There is no mill, and nothing is for sale.',
+      seo: {
+        title: 'Jal · RASH Studio',
+        description:
+          'A lokta paper mill whose identity is a watermark. A self-initiated concept by RASH Studio: naming, lettering, 3D imagery and a hand-written WebGL website.',
+        ogImage: '/og-jal.jpg',
+      },
+    },
+  } as Record<'manzil' | 'jal', ConceptCaseStudyData>,
 };

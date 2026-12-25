@@ -67,19 +67,21 @@ export const NextProjectBlock: React.FC<NextProjectBlockProps> = ({
                     ? '#EAEEF8'
                     : nextProject.slug === 'zumlo'
                     ? '#EDE7DE'
+                    : nextProject.slug === 'manzil'
+                    ? '#1D5A49'
+                    : nextProject.slug === 'jal'
+                    ? '#0C0B0A'
                     : '#F9F2EA',
               }}
             >
               <picture className="block w-full h-full">
-                {!nextProject.workCover &&
-                  (nextProject.coverSrcSet ||
-                    (nextProject.cover && nextProject.cover.endsWith('.webp'))) && (
-                    <source
-                      srcSet={nextProject.coverSrcSet ?? nextProject.cover}
-                      sizes="160px"
-                      type="image/webp"
-                    />
-                  )}
+                {nextProject.coverSrcSet && (
+                  <source
+                    srcSet={nextProject.coverSrcSet}
+                    sizes="160px"
+                    type="image/webp"
+                  />
+                )}
                 <img
                   src={nextProject.workCover ?? nextProject.coverFallback ?? nextProject.cover}
                   alt={nextProject.workCoverAlt ?? nextProject.coverAlt ?? nextProject.title}

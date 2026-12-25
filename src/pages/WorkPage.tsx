@@ -13,6 +13,8 @@ function getMonoMetaLine(project: ProjectItem): string {
   if (project.slug === 'zumlo' && project.tags) {
     return [year, ...project.tags.map((t) => t.toUpperCase())].join(' · ');
   }
+  if (project.slug === 'manzil') return '2026 · CONCEPT · BRAND + PRODUCT + WEB';
+  if (project.slug === 'jal') return '2026 · CONCEPT · BRAND + WEBGL';
   const typeLabel = getProjectType(project).toUpperCase();
   const primaryCat =
     project.categories.find((c) => c.toLowerCase() !== 'concept')?.toUpperCase() ?? '';
@@ -180,15 +182,24 @@ export const WorkPage: React.FC = () => {
                 className="w-full aspect-[2880/1370] rounded-[20px] overflow-hidden border"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
-                <img
-                  src={imgSrc}
-                  alt={imgAlt}
-                  width={2880}
-                  height={1370}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  style={{ viewTransitionName: `${project.slug}-cover` }}
-                  className="w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-[400ms] motion-safe:ease-out motion-safe:group-hover:scale-[1.02] motion-safe:group-focus-visible:scale-[1.02] motion-reduce:transition-none"
-                />
+                <picture className="block w-full h-full">
+                  {project.coverSrcSet && (
+                    <source
+                      srcSet={project.coverSrcSet}
+                      sizes="(min-width: 1440px) 1360px, 94vw"
+                      type="image/webp"
+                    />
+                  )}
+                  <img
+                    src={imgSrc}
+                    alt={imgAlt}
+                    width={2880}
+                    height={1370}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    style={{ viewTransitionName: `${project.slug}-cover` }}
+                    className="w-full h-full object-cover object-center motion-safe:transition-transform motion-safe:duration-[400ms] motion-safe:ease-out motion-safe:group-hover:scale-[1.02] motion-safe:group-focus-visible:scale-[1.02] motion-reduce:transition-none"
+                  />
+                </picture>
               </div>
 
               {/* Single row below image: Left (Title + Meta + Outcome), Right (Arrow) */}
