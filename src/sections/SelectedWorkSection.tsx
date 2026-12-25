@@ -15,6 +15,7 @@ export const SelectedWorkSection: React.FC = () => {
     []
   );
   const totalCount = featuredProjects.length;
+  const allProjectsCount = studioData.projects.length;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -112,10 +113,10 @@ export const SelectedWorkSection: React.FC = () => {
               style={{ backgroundColor: 'var(--bg-elevated)' }}
             >
               <span
-                className="font-medium text-[13px] uppercase tracking-[0.04em] leading-none"
+                className="font-medium text-[13px] tracking-[0.02em] leading-none"
                 style={{ color: 'var(--fg-muted)' }}
               >
-                {totalCount} {totalCount === 1 ? 'PROJECT' : 'PROJECTS'} · MORE SOON
+                See all {allProjectsCount} {allProjectsCount === 1 ? 'project' : 'projects'}
               </span>
             </div>
 
